@@ -1546,3 +1546,7 @@ body[data-route="cocina"] { background: var(--g-950); }
 .a-top__t h1 { white-space: normal; overflow: visible; }
 .a-top__act { justify-content: flex-start; flex-wrap: wrap; }
 .a-top__act:empty { display: none; }
+/* La fila de botones de cada sección tiene siempre la misma altura, para que las pestañas de abajo no salten */
+.a-top__act, .a-top__act:empty { display: flex; min-height: 46px; align-items: center; }
+.a-top__act > .btn, .a-top__act > .seg { height: 42px; }
+.a-top__act > .seg { padding: 3px; align-items: stretch; } .a-top__act > .seg button { min-height: 0; height: 100%; }
