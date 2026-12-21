@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F8FAFC">
+  <title>Gerad Catering · Portal</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/logo-gerad.png">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Pantalla de carga: estilos en línea para que aparezca al instante -->
+  <style>
+    #loader { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; background: #F8FAFC; transition: opacity .55s ease, visibility .55s ease, background-color .7s ease; }
+    #loader.fly { background-color: rgba(248, 250, 252, 0); pointer-events: none; }
+    #loader.out { opacity: 0; visibility: hidden; }
+    /* «GERAD» se escribe de izquierda a derecha y aparece «CATERING» debajo */
+    .ld { position: relative; width: min(300px, 74vw); aspect-ratio: 615 / 250; transform-origin: center; will-change: transform; }
+    .ld img { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+      -webkit-mask-image: linear-gradient(90deg, #000 46%, transparent 54%); mask-image: linear-gradient(90deg, #000 46%, transparent 54%);
+      -webkit-mask-size: 230% 100%; mask-size: 230% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: 100% 0; mask-position: 100% 0; animation: ldwrite 1.6s cubic-bezier(.45,.05,.35,1) .2s forwards; }
+    .ld span { position: absolute; left: 0; right: 0; top: calc(100% + 10px); text-align: center; font: 600 12px "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: .38em; color: #153121; opacity: 0; transform: translateY(6px); animation: ldsub .7s 1.5s ease forwards; transition: opacity .3s; }
+    #loader.fly .ld span { opacity: 0 !important; animation: none; }
+    @keyframes ldwrite { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+    @keyframes ldsub { to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .ld img, .ld span { animation-duration: .01s !important; animation-delay: 0s !important; } }
+  </style>
+</head>
+<body>
+  <!-- Pantalla de carga: «GERAD» se escribe mientras se cargan fotos, logo, QR y fuentes -->
+  <div id="loader" role="status" aria-label="Cargando">
+    <div class="ld"><img src="assets/logo-gerad.png" alt=""><span>CATERING</span></div>
+  </div>
+  <div id="app" aria-live="polite"></div>
+  <div class="toast-wrap" id="toasts" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+  <script src="assets/vendor/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+  <script src="inventario.js"></script>
+  <script src="pagos.js"></script>
+</body>
+</html>

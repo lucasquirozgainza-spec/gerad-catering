@@ -1,0 +1,2019 @@
+/* ==========================================================================
+   GERAD CATERING — Portal de almuerzos y panel de administración
+   Datos reales en Supabase (base de datos, cuentas y archivos), con permisos por perfil y tiempo real.
+   ========================================================================== */
+{
+  'use strict';
+
+  /* ---------- Utilidades ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const bs = (n) => `${Number.isInteger(n) ? miles(n) : n.toFixed(2).replace('.', ',')} Bs.`;
+  const initials = (n) => n.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+  const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  /* ---------- Iconos (trazo simple, 24px) ---------- */
+  const P = {
+    wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="17" height="11" rx="2"/><path d="M16 13.5h2"/>',
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/>',
+    bag: '<path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    check: '<path d="M5 12.5 9.5 17 19 7.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    upload: '<path d="M12 15.5V4M7 8.5l5-4.5 5 4.5M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/>',
+    building: '<path d="M4 21V5.5L12 3v18M12 9h7.5a.5.5 0 0 1 .5.5V21M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1M2.5 21h19"/>',
+    chart: '<path d="M4 20V11M10 20V5M16 20v-6M21.5 20h-19"/>',
+    pot: '<path d="M4 10h16v5.5a4.5 4.5 0 0 1-4.5 4.5h-7A4.5 4.5 0 0 1 4 15.5z"/><path d="M2 10h20M9 6.5c0-1.2 1-1.3 1-2.5M14 6.5c0-1.2 1-1.3 1-2.5"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .6 3.3 2.4 3.6 5.2"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+    edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/>',
+    image: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8.5 8.5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/>',
+    shield: '<path d="M12 3 19.5 6v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    history: '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/>',
+    print: '<path d="M7 9V3.5h10V9M7 17.5H5a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
+    download: '<path d="M12 4v11.5M7 11l5 4.5 5-4.5M4.5 20h15"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.5 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v.5"/>',
+    logout: '<path d="M15 4h3.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H15M10 16l4-4-4-4M14 12H3.5"/>',
+    truck: '<path d="M2.5 6h11v10.5h-11zM13.5 9.5h4l3.5 3.5v3.5h-7.5"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+    qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19h1.5M19 14h1.5"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    leaf: '<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19 13 11"/>',
+  };
+  const ico = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
+
+  /* Marca: logotipo manuscrito GERAD + «CATERING» */
+  const logo = (href = '#menu') => `<a class="logo-mark" href="${href}" aria-label="Gerad Catering"><img src="assets/logo-gerad.png" alt="Gerad"><small>Catering</small></a>`;
+  /* Configuración del negocio: se edita en el panel (Configuración) y el portal la usa al instante */
+  const CONFIG = {
+    deadline: '10:30',
+    weeklyOn: true, weeklyOff: 3,
+    bank: 'Banco de ejemplo', account: { name: 'Gerad Catering', no: '****8830' },
+    qrUrl: 'assets/qr-demo.png',
+    ocr: { date: true, account: true, amount: true, hour: true, auto: true }, hourFrom: '06:00',
+    adminCodes: ['GERAD-ADMIN'],
+  };
+  const ADMIN_CODES = CONFIG.adminCodes;
+  const WORKER_ROUTES = ['inicio', 'menu', 'carrito', 'postre', 'pago', 'comprobante', 'confirmacion', 'historial', 'editar', 'reporte'];
+
+  /* ---------- Semana de servicio (fechas reales, hora de Bolivia) ----------
+     Se muestra la semana de lunes a viernes que contiene el próximo día con pedidos abiertos.
+     WEEK[i].date es la fecha real (AAAA-MM-DD); TODAY es el índice de hoy en esa semana
+     (-1 si la semana todavía no empezó). La base de datos vuelve a validar la hora límite. */
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIAS = [['Lunes', 'Lun'], ['Martes', 'Mar'], ['Miércoles', 'Mié'], ['Jueves', 'Jue'], ['Viernes', 'Vie']];
+  const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const parseISO = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const nowHM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  let WEEK = [], TODAY = -1, NOW = nowHM(), QR_DATE = '', WEEK_OFFSET = 0;
+  const mondayOf = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; };
+  const buildWeek = (deadline = '10:30') => {
+    const now = new Date(); NOW = nowHM();
+    let mon = mondayOf(now);
+    const wd = (now.getDay() + 6) % 7; // 0 = lunes
+    if (wd > 4 || (wd === 4 && NOW >= deadline)) mon.setDate(mon.getDate() + 7); // fin de semana o viernes pasada la hora: semana siguiente
+    mon.setDate(mon.getDate() + 7 * WEEK_OFFSET);
+    WEEK = DIAS.map(([n, sh], i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return { n, s: sh, d: d.getDate(), m: d.getMonth(), date: isoLocal(d) }; });
+    const today = isoLocal(now);
+    TODAY = WEEK.findIndex((w) => w.date === today);
+    if (TODAY < 0) TODAY = today < WEEK[0].date ? -1 : 5;
+    QR_DATE = today.split('-').reverse().join('/');
+  };
+  buildWeek();
+  const dayLong = (i) => (WEEK[i] ? `${WEEK[i].n.toLowerCase()} ${WEEK[i].d} de ${MESES[WEEK[i].m]}` : '');
+  const dayShort = (i) => (WEEK[i] ? `${WEEK[i].s} ${WEEK[i].d} ${MESES[WEEK[i].m].slice(0, 3)}` : '');
+  const dateShort = (iso) => { const d = parseISO(iso); return `${DIAS[(d.getDay() + 6) % 7]?.[1] || ['Dom', 'Sáb'][d.getDay() ? 1 : 0]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
+  const dayOfDate = (iso) => WEEK.findIndex((w) => w.date === iso);
+
+  /* ---------- Catálogo y menú (se cargan de la base de datos) ----------
+     Clave de un plato del menú: «catálogo~día» (día = índice en la semana). Postre: «catálogo@día».
+     Un plato de otra semana (historial) usa «catálogo#AAAA-MM-DD». */
+  let DISHES = [];
+  let DESSERTS = [];
+  let CATALOG = [];
+  const RETIRED = {}; // platos quitados de un día: los pedidos ya hechos los siguen mostrando
+  const dish = (id) => DISHES.find((d) => d.id === id) || RETIRED[id];
+  const catItem = (id) => CATALOG.find((c) => c.id === id);
+  const syncCat = (id) => {
+    const c = catItem(id); if (!c) return;
+    [...DISHES, ...DESSERTS].filter((x) => x.cat === id).forEach((x) => Object.assign(x, { name: c.name, desc: c.desc, price: c.price, tag: c.tag, img: c.img }));
+  };
+  const daysOfCat = (id) => [...new Set([...DISHES, ...DESSERTS].filter((x) => x.cat === id).map((x) => x.day))].sort();
+  const item = (key) => {
+    key = String(key);
+    if (key.includes('#')) { // plato o postre de otra semana: datos del catálogo
+      const [cid, date] = key.split('#'); const c = catItem(cid) || RETIRED[cid];
+      return c && { id: key, cat: cid, name: c.name, desc: c.desc, price: c.price, img: c.img, tag: c.tag || '', day: dayOfDate(date), date, dessert: c.type === 'postre' };
+    }
+    if (!key.includes('@')) return dish(key);
+    const [pid, day] = key.split('@');
+    const p = DESSERTS.find((x) => x.id === pid && x.day === +day) || DESSERTS.find((x) => x.id === pid) || RETIRED[pid];
+    return p && { ...p, id: key, day: +day, dessert: true };
+  };
+  const itemDate = (key) => { const it = item(key); return it?.date || WEEK[it?.day]?.date; };
+  const itemCat = (key) => { const k = String(key); return k.includes('#') ? k.split('#')[0] : k.includes('@') ? k.split('@')[0] : (dish(k)?.cat || k.split('~')[0]); };
+  let PUBLISHED = [false, false, false, false, false];
+
+  /* ---------- Empresas y trabajadores (de la base de datos) ---------- */
+  let COMPANIES = [];
+  const co = (id) => COMPANIES.find((c) => c.id === id) || COMPANIES[0] || { id: '', name: 'Gerad', code: '', color: '#153121', status: 'Activa', delivery: '', contact: '' };
+  const coLogo = (c, size = 44) => `<span class="co-logo" style="background:${esc(c.color)};width:${size}px;height:${size}px;font-size:${Math.round(size / 3)}px;border-radius:${Math.round(size / 3.6)}px">${esc(initials(c.name))}</span>`;
+  let WORKERS = [];
+  let ORDERS = [];
+  const itemsTotal = (items) => items.reduce((a, [k, q]) => a + (item(k)?.price || 0) * q, 0);
+
+  /* ===== Datos en línea (Supabase) ============================================
+     Todo se guarda en la base de datos y se comparte entre equipos al instante (tiempo real).
+     Los montos de los pedidos, cambios y saldos los calcula la base; el navegador solo los muestra. */
+  const SBC = window.GERAD_SUPABASE || {};
+  const SB = window.supabase ? window.supabase.createClient(SBC.url, SBC.key, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+  let ME = null; // perfil de quien inició sesión
+  const LIVE = { claims: [], wallet: {}, kitchen: {}, feed: [], pays: [], recon: null };
+  const chan = (() => { try { return new BroadcastChannel('gerad-live'); } catch { return null; } })();
+  const liveSave = () => { try { chan && chan.postMessage('upd'); } catch { /* sin canal */ } };
+  const liveOrder = () => liveSave();
+  const errMsg = (e) => { const m = (e && (e.message || e.error_description || e.msg)) || String(e || ''); return /fetch|network|Failed to/i.test(m) ? 'Sin conexión. Revisa tu internet e inténtalo de nuevo.' : m.replace(/^.*?ERROR:\s*/, ''); };
+  const must = ({ data, error }) => { if (error) throw error; return data; };
+  const hm = (ts) => { const d = new Date(ts); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const fullName = (p) => `${p?.nombre || ''} ${p?.apellido || ''}`.trim();
+
+  /* Clave del navegador para un renglón de pedido de la base */
+  const keyOf = (cat, date, postre) => {
+    const day = dayOfDate(date);
+    if (day >= 0) {
+      if (postre && DESSERTS.some((x) => x.id === cat && x.day === day)) return `${cat}@${day}`;
+      if (!postre && DISHES.some((x) => x.id === `${cat}~${day}`)) return `${cat}~${day}`;
+    }
+    return `${cat}#${date}`;
+  };
+  const toDBItems = (pairs) => pairs.map(([k, q]) => ({ fecha: itemDate(k), cat: itemCat(k), cant: q }));
+  const mapOrder = (p) => {
+    const its = (p.pedido_items || []).slice().sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id));
+    const items = [];
+    its.forEach((it) => { const k = keyOf(it.cat_id, it.fecha, it.postre); const ex = items.find((x) => x[0] === k); if (ex) ex[1] += it.cantidad; else items.push([k, it.cantidad]); });
+    const t = hm(p.creado); const [hh, mm] = t.split(':').map(Number);
+    const pr = p.perfiles || {};
+    return { id: p.id, no: p.numero, uid: p.usuario_id, who: fullName(pr) || ME?.nombre || '', email: pr.email || '', cid: p.empresa_id, items,
+      dates: [...new Set(its.map((x) => x.fecha))].sort(), sub: +p.subtotal, discount: +p.descuento, total: +p.total, used: +p.saldo_usado,
+      weekly: p.semanal, edited: p.editado, editTime: p.editado_en ? hm(p.editado_en) : '', replaced: p.reemplazado, oldIssue: p.obs_anterior,
+      issue: p.observacion, pay: p.pago, time: t, min: Math.max(0, Math.min(240, (hh - 8) * 60 + mm)), live: true, created: p.creado };
+  };
+  const mapPay = (c, o) => ({ id: c.id, no: c.numero, kind: c.tipo, who: o?.who || ME && fullName(ME) || '', email: o?.email || '', cid: o?.cid || ME?.empresa_id, expected: +c.esperado,
+    f: c.campos || {}, status: c.estado, checks: c.revisiones || [], file: c.archivo, at: new Date(c.creado).getTime() });
+  const mapClaim = (r, o) => ({ id: r.id, no: o?.no || '', orderId: r.pedido_id, uid: r.usuario_id, who: o?.who || '', email: o?.email || '', cid: o?.cid, reason: r.motivo, note: r.nota,
+    photoPath: r.foto, photo: null, items: o?.items || [], total: o?.total || 0, when: o ? o.dates.map(dateShort).join(', ') : '', at: new Date(r.creado).getTime(),
+    status: r.estado, resolution: r.resolucion, credit: r.devuelto ? +r.devuelto : 0, doneAt: r.resuelto_en ? new Date(r.resuelto_en).getTime() : 0 });
+
+  const DB = {
+    async config() { const c = must(await SB.from('config').select('datos').eq('id', 1).maybeSingle()); if (c?.datos) Object.assign(CONFIG, c.datos); if (CONFIG.qrUrl && CONFIG.qrUrl !== QR_FILE) { QR_FILE = CONFIG.qrUrl; qrBlob = null; try { fetch(QR_FILE).then((r) => r.blob()).then((b) => { qrBlob = b; }).catch(() => {}); } catch { /* */ } } },
+    async catalog() {
+      CATALOG = must(await SB.from('catalogo').select('*').order('nombre')).map((c) => ({ id: c.id, type: c.tipo, name: c.nombre, desc: c.descripcion, price: +c.precio, tag: c.etiqueta, img: c.imagen, active: c.activo }));
+    },
+    async menu() {
+      const from = WEEK[0].date, to = WEEK[4].date;
+      const [rows, days] = await Promise.all([SB.from('menu').select('*').gte('fecha', from).lte('fecha', to).order('orden'), SB.from('menu_dias').select('*').gte('fecha', from).lte('fecha', to)]);
+      DISHES = []; DESSERTS = []; PUBLISHED = [false, false, false, false, false];
+      must(days).forEach((d) => { const i = dayOfDate(d.fecha); if (i >= 0) PUBLISHED[i] = !!d.publicado; });
+      must(rows).forEach((m) => {
+        const i = dayOfDate(m.fecha); const c = catItem(m.cat_id); if (i < 0 || !c) return;
+        const base = { day: i, cat: c.id, name: c.name, desc: c.desc, price: c.price, tag: c.tag, img: c.img };
+        if (c.type === 'postre') DESSERTS.push({ ...base, id: c.id }); else DISHES.push({ ...base, id: `${c.id}~${i}` });
+      });
+    },
+    async companies() {
+      COMPANIES = must(await SB.from('empresas').select('*').order('nombre')).map((e) => ({ id: e.id, name: e.nombre, code: e.codigo, color: e.color, status: e.estado, delivery: e.entrega, contact: e.contacto }));
+    },
+    async staff() {
+      const from = WEEK[0].date, to = WEEK[4].date;
+      const per = must(await SB.from('perfiles').select('*').order('nombre'));
+      const ids = [...new Set(must(await SB.from('pedido_items').select('pedido_id').gte('fecha', from).lte('fecha', to)).map((x) => x.pedido_id))];
+      const ped = ids.length ? must(await SB.from('pedidos').select('*, pedido_items(*), perfiles(nombre,apellido,email)').in('id', ids).order('creado')) : [];
+      ORDERS = ped.map(mapOrder);
+      const counts = {};
+      if (ME.rol === 'admin') {
+        must(await SB.from('pedidos').select('usuario_id')).forEach((x) => (counts[x.usuario_id] = (counts[x.usuario_id] || 0) + 1));
+      }
+      WORKERS = per.filter((x) => x.rol === 'trabajador').map((x) => ({ id: x.id, name: fullName(x), first: x.nombre, last: x.apellido, cid: x.empresa_id, email: x.email, status: x.estado, count: counts[x.id] || 0 }));
+      const byId = Object.fromEntries(ORDERS.map((o) => [o.id, o]));
+      const since = new Date(Date.now() - 45 * 864e5).toISOString();
+      const rep = must(await SB.from('reportes').select('*').or(`estado.eq.abierto,creado.gte.${since}`).order('creado', { ascending: false }));
+      const missing = rep.map((r) => r.pedido_id).filter((id) => !byId[id]);
+      if (missing.length) must(await SB.from('pedidos').select('*, pedido_items(*), perfiles(nombre,apellido,email)').in('id', [...new Set(missing)])).forEach((p) => (byId[p.id] = mapOrder(p)));
+      LIVE.claims = rep.map((r) => mapClaim(r, byId[r.pedido_id]));
+      LIVE.kitchen = {};
+      must(await SB.from('cocina').select('*').gte('fecha', from).lte('fecha', to)).forEach((k) => { LIVE.kitchen[`${dayOfDate(k.fecha)}|${k.clave}`] = { st: k.estado, n: k.cantidad }; });
+      if (ME.rol === 'admin') {
+        LIVE.pays = ids.length ? must(await SB.from('comprobantes').select('*').in('pedido_id', ids).order('creado')).map((c) => mapPay(c, byId[c.pedido_id])) : [];
+        const sal = must(await SB.rpc('saldos')); const em = Object.fromEntries(per.map((x) => [x.id, x.email]));
+        LIVE.wallet = {}; sal.forEach((x) => { if (em[x.usuario_id]) LIVE.wallet[em[x.usuario_id]] = +x.saldo; });
+        LIVE.access = must(await SB.from('accesos_especiales').select('*').order('email'));
+        const docs = must(await SB.from('documentos').select('clave, datos'));
+        LIVE.recon = docs.find((d) => d.clave === 'conciliacion')?.datos || null;
+        window.__geradInvDoc = docs.find((d) => d.clave === 'inventario')?.datos || null;
+      }
+      // Fotos de reportes y comprobantes: enlaces privados temporales (1 hora)
+      const sign = async (bucket, list, key, dest) => {
+        const paths = list.map((x) => x[key]).filter(Boolean); if (!paths.length) return;
+        const { data } = await SB.storage.from(bucket).createSignedUrls(paths, 3600);
+        const m = Object.fromEntries((data || []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+        list.forEach((x) => { if (x[key] && m[x[key]]) x[dest] = m[x[key]]; });
+      };
+      await Promise.all([sign('reportes', LIVE.claims, 'photoPath', 'photo'), ME.rol === 'admin' ? sign('comprobantes', LIVE.pays, 'file', 'img') : null]);
+      LIVE.feed = [...ORDERS.map((o) => ({ id: o.id, at: new Date(o.created).getTime(), t: o.edited ? 'agregado' : 'nuevo', who: o.who, cid: o.cid, items: o.items })),
+        ...LIVE.claims.map((c) => ({ id: c.id, at: c.at, t: 'reporte', who: c.who, cid: c.cid, reason: c.reason }))].sort((a, b) => b.at - a.at).slice(0, 80);
+    },
+    async worker() {
+      const since = new Date(Date.now() - 70 * 864e5).toISOString();
+      const ped = must(await SB.from('pedidos').select('*, pedido_items(*)').eq('usuario_id', ME.id).gte('creado', since).order('creado', { ascending: false }));
+      const mine = ped.map(mapOrder);
+      const today = isoLocal(new Date());
+      state.history = mine.map((o) => {
+        const dayIdx = o.dates.map(dayOfDate).filter((i) => i >= 0);
+        const open = o.dates.some((d) => d > today || (d === today && nowHM() < CONFIG.deadline));
+        return { no: o.no, id: o.id, when: o.dates.map(dateShort).join(', '), dayIdx, dates: o.dates, items: o.items, total: o.total, pay: o.pay, issue: o.issue,
+          st: o.dates.every((d) => d < today) ? 'Entregado' : o.dates.includes(today) ? 'Hoy' : 'Recibido', edit: open };
+      });
+      const byId = Object.fromEntries(mine.map((o) => [o.id, o]));
+      LIVE.claims = must(await SB.from('reportes').select('*').eq('usuario_id', ME.id)).map((r) => mapClaim(r, byId[r.pedido_id]));
+      LIVE.pays = must(await SB.from('comprobantes').select('*').eq('usuario_id', ME.id).order('creado')).map((c) => mapPay(c, byId[c.pedido_id]));
+      LIVE.wallet = { [ME.email]: +(must(await SB.rpc('mi_saldo')) || 0) };
+    },
+    async all() {
+      await DB.config(); buildWeek(CONFIG.deadline);
+      await Promise.all([DB.catalog(), DB.companies()]);
+      await DB.menu();
+      if (ME.rol === 'trabajador') await DB.worker(); else await DB.staff();
+    },
+    async upload(bucket, file, name) {
+      const path = `${ME.id}/${Date.now().toString(36)}-${name || 'archivo'}`;
+      must(await SB.storage.from(bucket).upload(path, file, { contentType: file.type || 'image/jpeg', upsert: false }));
+      return path;
+    },
+    async signed(bucket, path) { if (!path) return ''; const { data } = await SB.storage.from(bucket).createSignedUrl(path, 3600); return data?.signedUrl || ''; },
+    async saveDoc(clave, datos) { must(await SB.from('documentos').upsert({ clave, datos, actualizado: new Date().toISOString(), actualizado_por: ME.id })); },
+  };
+  window.GeradDB = DB;
+  const saveConfig = async () => {
+    const { adminCodes, ...datos } = CONFIG;
+    must(await SB.from('config').update({ datos, actualizado: new Date().toISOString() }).eq('id', 1)); state.cfgDirty = false; liveSave();
+  };
+
+  /* Recarga todo y vuelve a dibujar (tras un cambio propio o de otro equipo) */
+  let reloading = null, reloadAgain = false;
+  const reload = async (quiet = true) => {
+    if (!ME) return;
+    if (reloading) { reloadAgain = true; return reloading; }
+    reloading = (async () => {
+      try { await DB.all(); } catch (e) { if (!quiet) toast(errMsg(e), 'info'); }
+      reloading = null;
+      if (reloadAgain) { reloadAgain = false; return reload(quiet); }
+      const ae = document.activeElement;
+      if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && route() !== 'cocina') return; // no interrumpe a quien está escribiendo
+      if ($('#modalRoot').innerHTML && route() !== 'cocina') return;
+      render(true);
+    })();
+    return reloading;
+  };
+  let rtTimer = 0, rtChannel = null;
+  const listen = () => {
+    if (!SB || rtChannel) return;
+    rtChannel = SB.channel('gerad-cambios');
+    ['pedidos', 'pedido_items', 'reportes', 'comprobantes', 'cocina', 'menu', 'menu_dias', 'catalogo', 'config'].forEach((t) =>
+      rtChannel.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => {
+        clearTimeout(rtTimer); rtTimer = setTimeout(() => { if (route() === 'cocina' && state.kdsSound && t === 'pedidos') beep(); reload(); }, 700);
+      }));
+    rtChannel.subscribe();
+  };
+  if (chan) chan.onmessage = () => reload();
+
+  const price = (o) => o.total;
+  const lunchesOf = (o) => o.items.filter(([k]) => !item(k)?.dessert);
+  const dessertsOf = (o) => o.items.filter(([k]) => item(k)?.dessert);
+  const orderDays = (o) => [...new Set(o.items.map(([k]) => item(k)?.day))].sort();
+
+  const PAY = { ok: ['Verificado', 'ok'], flag: ['Por revisar', 'warn'], invalid: ['No válido', 'bad'], pending: ['Sin comprobante', 'bad'], rejected: ['Rechazado', 'bad'] };
+  const ORDER_ST = (o) => (o.pay === 'ok' ? ['En preparación', 'green'] : ['En espera', 'info']);
+  const chip = ([t, k], plain) => `<span class="chip chip--${k}${plain ? ' chip--plain' : ''}">${esc(t)}</span>`;
+
+  /* ---------- Estado de la pantalla ---------- */
+  const state = {
+    worker: { first: '', last: '', email: '', cid: '', code: '' },
+    session: null,
+    loginErr: '', loginMsg: '', busy: false,
+    cart: {},
+    day: 0,
+    receipt: null,
+    lastOrder: null,
+    history: [],
+    f: { q: '', co: '', day: '', kind: '', pay: '' },
+    w: { q: '', co: '', st: '' }, coSel: '',
+    rvSel: null,
+    rvTab: 'flag',
+    meDay: 0,
+    extraDays: [],
+  };
+  const QR_ISO = () => QR_DATE.split('/').reverse().join('-');
+  const allPays = () => LIVE.pays.map((p) => ({ ...p, company: co(p.cid).name }));
+  const payOf = (no) => [...LIVE.pays].reverse().find((p) => p.no === no) || null;
+  const payToOrder = (st) => (st === 'leido' ? 'ok' : 'flag');
+
+  /* Saldo a favor (lo lleva la base de datos) */
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const wKey = () => state.worker.email;
+  const wallet = () => r2(LIVE.wallet[wKey()] || 0);
+  const addWallet = (n) => { LIVE.wallet[wKey()] = r2((LIVE.wallet[wKey()] || 0) + n); };
+  const workerName = () => `${state.worker.first} ${state.worker.last}`.trim();
+  const canChange = (day) => { NOW = nowHM(); return day >= 0 && day <= 4 && (day > TODAY || (day === TODAY && NOW < CONFIG.deadline)); };
+
+  const cartItems = () => Object.entries(state.cart).filter(([id, q]) => q > 0 && item(id)).map(([id, q]) => ({ d: item(id), q }));
+  const cartCount = () => cartItems().reduce((a, i) => a + i.q, 0);
+  const cartSubtotal = () => cartItems().reduce((a, i) => a + i.q * i.d.price, 0);
+  /* Pedido semanal: con almuerzo para todos los días publicados de lunes a viernes hay un descuento especial.
+     El porcentaje se ajusta en Configuración y no se muestra como número al cliente: solo ve el monto descontado. */
+  const weeklyRate = () => (CONFIG.weeklyOn ? CONFIG.weeklyOff / 100 : 0);
+  const weekDays = () => [0, 1, 2, 3, 4].filter((i) => PUBLISHED[i]);
+  const daysWithLunch = () => weekDays().filter((i) => DISHES.some((d) => d.day === i && state.cart[d.id]));
+  const weeklyDone = () => weekDays().length > 0 && daysWithLunch().length === weekDays().length;
+  const cartDiscount = () => (weeklyDone() ? Math.round(cartSubtotal() * weeklyRate() * 100) / 100 : 0);
+  const cartTotal = () => Math.round((cartSubtotal() - cartDiscount()) * 100) / 100;
+
+  /* ---------- Toast y modal ---------- */
+  const toast = (msg, icon = 'check') => {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `${ico(icon)}<span>${esc(msg)}</span>`;
+    $('#toasts').appendChild(el);
+    setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 1800);
+  };
+  let modalSubmit = null;
+  const openModal = ({ title, body, submit = 'Guardar', onSubmit, demo = false }) => {
+    modalSubmit = onSubmit;
+    $('#modalRoot').innerHTML = `<div class="modal" data-act="modal-bg"><form class="modal__box" data-form="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+      <div class="modal__head"><h2 class="h3" id="mt">${esc(title)}</h2><button type="button" class="icon-btn" data-act="modal-close" aria-label="Cerrar">${ico('x')}</button></div>
+      <div class="modal__body">${body}${demo ? '<p class="demo-label">Demostración: la información no se guarda.</p>' : ''}</div>
+      <div class="modal__foot"><button type="button" class="btn btn--ghost" data-act="modal-close">Cancelar</button><button class="btn">${esc(submit)}</button></div>
+    </form></div>`;
+    setTimeout(() => $('#modalRoot input, #modalRoot select')?.focus(), 50);
+  };
+  const closeModal = () => { $('#modalRoot').innerHTML = ''; modalSubmit = null; };
+
+  /* ==========================================================================
+     PORTAL DEL TRABAJADOR
+     ========================================================================== */
+  const wShell = (route, html) => {
+    const bar = pendingBar; pendingBar = '';
+    const n = cartCount();
+    const c = co(state.worker.cid);
+    const nav = [['menu', 'Menú', 'book'], ['historial', 'Mis pedidos', 'history']];
+    const cur = (r) => (r === route || (r === 'carrito' && ['postre', 'pago', 'comprobante', 'confirmacion'].includes(route)) ? ' aria-current="page"' : '');
+    const showBar = n > 0 && route === 'menu';
+    return `
+    <header class="w-head"><div class="w-head__in">
+      ${logo()}
+      <span class="chip chip--green chip--plain w-head__company">${ico('building').replace('<svg', '<svg style="width:14px;height:14px"')}${esc(c.name)}</span>
+      <nav class="w-nav" aria-label="Principal">${nav.map(([r, t, i]) => `<a href="#${r}"${cur(r)}>${t}${r === 'carrito' && n ? ` <span class="badge">${n}</span>` : ''}</a>`).join('')}</nav>
+      <div class="w-user" style="margin-left:${'auto'}">
+        <span class="avatar" title="${esc(state.worker.first)} ${esc(state.worker.last)}">${esc(initials(`${state.worker.first} ${state.worker.last}`))}</span>
+        <button class="icon-btn" data-act="logout" aria-label="Salir">${ico('logout')}</button>
+      </div>
+    </div></header>
+    <main class="w-main view">${html}</main>
+    ${bar}
+    ${showBar ? `<a class="cartbar" href="#carrito"><span class="cartbar__info"><span class="badge">${n}</span><span>${n === 1 ? 'plato' : 'platos'} · <b class="num">${bs(cartTotal())}</b>${cartDiscount() ? ' <span class="off">Desc.</span>' : ''}</span></span><span class="cartbar__cta">Ver pedido ${ico('right')}</span></a>` : ''}
+    <nav class="w-tabbar" aria-label="Navegación inferior">${nav.map(([r, t, i]) => `<a href="#${r}"${cur(r)}>${ico(i)}<span>${t}</span>${r === 'carrito' && n ? `<span class="badge">${n}</span>` : ''}</a>`).join('')}</nav>`;
+  };
+
+  /* Pantalla 1 · Acceso con correo y contraseña (trabajadores en #acceso, administración en #admin) */
+  const loginNote = () => `${state.loginErr ? `<p class="login__err" id="lerr">${ico('info')}<span>${esc(state.loginErr)}</span></p>` : ''}${state.loginMsg ? `<div class="note">${ico('check')}<span>${esc(state.loginMsg)}</span></div>` : ''}`;
+  const loginBrand = (small) => `<div class="login__brand"><img class="login__logo" src="assets/logo-gerad.png" alt="Gerad" width="615" height="250"${small ? ' style="width:min(180px,48vw)"' : ''}><span class="login__sub">Catering</span></div>`;
+  const vLogin = (kind) => {
+    const admin = kind === 'admin';
+    if (state.mode === 'reset') return `
+  <div class="login view"><div class="login__box">
+    ${loginBrand(true)}
+    <div class="login__title"><span class="eyebrow">Recuperar acceso</span><h1 class="display">Olvidé mi contraseña</h1>
+      <p class="muted small">Te enviaremos un enlace a tu correo para crear una contraseña nueva.</p></div>
+    <form data-form="reset" novalidate>
+      <div class="field"><label for="em">Correo electrónico</label><input id="em" name="email" type="email" class="input" autocomplete="email" inputmode="email" required></div>
+      ${loginNote()}
+      <button class="btn btn--block"${state.busy ? ' disabled' : ''}>Enviar enlace ${ico('right')}</button>
+      <button type="button" class="btn btn--ghost btn--block" data-act="login-mode" data-v="">${ico('left')} Volver</button>
+    </form>
+  </div></div>`;
+    return `
+  <div class="login view"><div class="login__box">
+    ${loginBrand()}
+    <div class="login__title">
+      <span class="eyebrow">${admin ? 'Panel administrativo' : 'Portal de almuerzos'}</span>
+      <h1 class="display">Ingresa a tu cuenta</h1>
+      <p class="muted small">${admin ? 'Con el correo de administración de Gerad.' : 'Con el correo y la contraseña que registraste.'}</p>
+    </div>
+    <form data-form="login" novalidate>
+      <div class="field"><label for="em">Correo electrónico</label><input id="em" name="email" type="email" class="input" autocomplete="email" inputmode="email" required${state.loginErr ? ' aria-invalid="true" aria-describedby="lerr"' : ''}></div>
+      <div class="field"><label for="pw">Contraseña</label><input id="pw" name="password" type="password" class="input" autocomplete="current-password" required></div>
+      ${loginNote()}
+      <button class="btn btn--block"${state.busy ? ' disabled' : ''}>${state.busy ? 'Ingresando…' : `Ingresar ${ico('right')}`}</button>
+      <button type="button" class="linkbtn" data-act="login-mode" data-v="reset">Olvidé mi contraseña</button>
+    </form>
+    <div class="login__foot">
+      ${admin ? '<p class="small muted">¿Eres trabajador? Entra desde el enlace de tu empresa.</p>' : `<p class="small muted">¿Primera vez? Necesitas el código que te compartió tu empresa.</p><a class="btn btn--ghost btn--block" href="#registro">Crear mi cuenta</a>`}
+      <a class="small login__site" href="index.html">${ico('left')} Volver al sitio Gerad</a>
+    </div>
+  </div></div>`;
+  };
+
+  /* Pantalla 2 · Crear cuenta (solo la primera vez): nombre, código de la empresa, correo y contraseña */
+  const vRegistro = () => {
+    const pend = state.session === 'pending'; // ya tiene cuenta (correo confirmado) pero falta completar su perfil
+    return `
+  <div class="login view"><div class="login__box">
+    ${loginBrand(true)}
+    <div class="login__title">
+      <span class="eyebrow">Portal de almuerzos · primer ingreso</span>
+      <h1 class="display">${pend ? 'Completa tus datos' : 'Crea tu cuenta'}</h1>
+      <p class="muted small">Solo te pediremos estos datos la primera vez.</p>
+    </div>
+    <form data-form="registro" novalidate>
+      <div class="row2">
+        <div class="field"><label for="fn">Nombre</label><input id="fn" name="first" class="input" autocomplete="given-name" required></div>
+        <div class="field"><label for="ln">Apellido</label><input id="ln" name="last" class="input" autocomplete="family-name" required></div>
+      </div>
+      <div class="field"><label for="cc">Código empresarial</label><input id="cc" name="code" class="input input--code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Te lo da tu empresa"></div>
+      ${pend ? '' : `<div class="field"><label for="em">Correo electrónico</label><input id="em" name="email" type="email" class="input" autocomplete="email" inputmode="email" required></div>
+      <div class="field"><label for="pw">Contraseña</label><input id="pw" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"></div>`}
+      ${loginNote()}
+      <button class="btn btn--block"${state.busy ? ' disabled' : ''}>${state.busy ? 'Creando tu cuenta…' : `${pend ? 'Entrar a mi portal' : 'Crear cuenta'} ${ico('right')}`}</button>
+      <a href="#acceso" class="btn btn--ghost btn--block"${pend ? ' data-act="logout"' : ''}>${ico('left')} Ya tengo cuenta</a>
+    </form>
+  </div></div>`;
+  };
+
+  /* Contraseña nueva (al volver del enlace de recuperación) */
+  const vClave = () => `
+  <div class="login view"><div class="login__box">
+    ${loginBrand(true)}
+    <div class="login__title"><span class="eyebrow">Recuperar acceso</span><h1 class="display">Crea tu contraseña nueva</h1></div>
+    <form data-form="clave" novalidate>
+      <div class="field"><label for="pw">Contraseña nueva</label><input id="pw" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"></div>
+      ${loginNote()}
+      <button class="btn btn--block"${state.busy ? ' disabled' : ''}>Guardar y entrar ${ico('right')}</button>
+    </form>
+  </div></div>`;
+
+  /* Tarjeta de plato */
+  /* Fila del menú, como en la carta impresa: nombre, descripción, precio y foto. Nada más. */
+  const ornament = (flip) => `<svg class="orn${flip ? ' orn--r' : ''}" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 11C6 4 11 2 15 2c-2 4-6 7-13 9z"/><path d="M2 11c4 7 9 9 13 9-2-4-6-7-13-9z"/><path d="M13 11c4-7 9-9 13-9-2 4-6 7-13 9z" opacity=".75"/><path d="M13 11c4 7 9 9 13 9-2-4-6-7-13-9z" opacity=".75"/></svg>`;
+  const menuRow = (key, p) => {
+    const q = state.cart[key] || 0;
+    const pic = p.img ? `<button class="mrow__pic" data-act="zoom" data-id="${key}" aria-label="Ver foto de ${esc(p.name)}"><img class="mrow__img" src="${esc(p.img)}" alt="${esc(p.name)}"></button>` : `<span class="mrow__img mrow__img--empty">${ico('image')}</span>`;
+    return `<article class="mrow${q ? ' is-in' : ''}">
+      <div class="mrow__t">
+        <h3>${esc(p.name || 'Plato sin nombre')}</h3>
+        <p>${esc(p.desc)}</p>
+        <span class="mprice">${bs(p.price)}</span>
+      </div>
+      <div class="mrow__side">${pic}
+        ${q ? `<span class="qty qty--pill"><button data-act="dec" data-id="${key}" aria-label="Quitar uno">${ico('minus')}</button><span>${q}</span><button data-act="inc" data-id="${key}" aria-label="Añadir uno">${ico('plus')}</button></span>`
+            : `<button class="madd" data-act="inc" data-id="${key}" aria-label="Añadir ${esc(p.name)}">${ico('plus')}</button>`}
+      </div>
+    </article>`;
+  };
+
+  /* Inicio = menú: título, días y platos. */
+  const weeklyBox = () => {
+    if (!CONFIG.weeklyOn) return '';
+    if (!state.weekly) return `<button class="weekly-btn" data-act="weekly-on">${ico('cal')}<span><b>Pedido semanal</b> <small>· descuento especial</small></span><em>${ico('right')}</em></button>`;
+    const done = daysWithLunch().length; const all = weekDays().length;
+    const next = weekDays().find((i) => !daysWithLunch().includes(i));
+    return `<div class="weekly-box${done === all ? ' is-done' : ''}">
+      <div class="weekly-box__top"><b>Pedido semanal · ${done} de ${all} días</b><button class="linkbtn" data-act="weekly-off">Salir</button></div>
+      <div class="weekly-box__bar"><i style="width:${(done / all) * 100}%"></i></div>
+      <span>${done === all ? `¡Listo! Tienes tu descuento especial.` : `Elige el plato del ${esc(WEEK[next].n.toLowerCase())} para tu descuento especial.`}</span>
+    </div>`;
+  };
+  const vMenu = () => {
+    const day = state.day;
+    const list = DISHES.filter((d) => d.day === day);
+    const inCart = (i) => DISHES.some((d) => d.day === i && state.cart[d.id]);
+    const closed = PUBLISHED[day] && !canChange(day);
+    const body = !PUBLISHED[day] || !list.length
+      ? `<p class="muted" style="text-align:center;padding:40px 0">${CONFIG.aviso ? esc(CONFIG.aviso) : 'Menú aún no publicado.'}</p>`
+      : `${closed ? `<p class="note" style="margin-bottom:10px">${ico('clock')}<span>Los pedidos de este día cerraron a las ${esc(CONFIG.deadline)}.</span></p>` : ''}<div class="menu-list fill${closed ? ' is-closed' : ''}">${list.map((d) => menuRow(d.id, d)).join('')}</div>`;
+    return `
+    <header class="mhead">${ornament()}<h1>Menú</h1>${ornament(true)}</header>
+    ${CONFIG.aviso && weekDays().length ? `<div class="note" style="margin-bottom:10px">${ico('info')}<span>${esc(CONFIG.aviso)}</span></div>` : ''}
+    ${weekDays().length > 1 && weekDays().every((i) => canChange(i)) ? weeklyBox() : ''}
+    <div class="days" role="tablist" aria-label="Días de la semana">${WEEK.map((w, i) => `<button class="day" role="tab" data-act="day" data-i="${i}" aria-selected="${i === day}">${inCart(i) ? '<span class="dot" aria-label="Con platos en tu pedido"></span>' : ''}<small>${i === TODAY ? 'Hoy' : w.s}</small><b>${w.d}</b></button>`).join('')}</div>
+    ${body}`;
+  };
+
+  /* Barra de acción fija: el botón para avanzar siempre está a la vista */
+  let pendingBar = '';
+  // Se dibuja fuera del contenido animado para que quede fija abajo de verdad
+  const actionbar = (o) => { pendingBar = barHtml(o); return ''; };
+  const barHtml = ({ back, sum, btn }) => `<div class="actionbar">
+    ${back ? `<a class="actionbar__back" href="#${back}" aria-label="Atrás">${ico('left')}</a>` : ''}
+    ${sum ? `<div class="actionbar__sum"><span>Total</span><b class="num">${sum}</b></div>` : ''}
+    ${btn}
+  </div>`;
+
+  /* Pantalla 6 · Carrito */
+  const flow = (step) => {
+    const s = ['Pedido', 'Postre', 'Pago', 'Comprobante', 'Listo'];
+    return `<div class="flow" aria-label="Progreso">${s.map((t, i) => `${i ? '<hr>' : ''}<span class="${i < step ? 'is-done' : i === step ? 'is-on' : ''}"><i>${i < step ? '✓' : i + 1}</i><em>${t}</em></span>`).join('')}</div>`;
+  };
+  const groupByDay = (items) => {
+    const g = {};
+    items.forEach((it) => { (g[it.d.day] ||= []).push(it); });
+    return Object.entries(g).sort((a, b) => a[0] - b[0]);
+  };
+  const vCarrito = () => {
+    const items = cartItems();
+    if (!items.length) return `${flow(0)}<div class="empty"><span class="empty__ico">${ico('bag')}</span><h1 class="ttl">Tu pedido está vacío</h1><p class="muted">Elige tu plato en el menú.</p></div>
+      ${actionbar({ btn: `<a class="btn" href="#menu">${ico('book')} Ver menú</a>` })}`;
+    const c = co(state.worker.cid);
+    const hour = c.delivery.split('·').pop().trim();
+    const off = cartDiscount();
+    return `${flow(0)}
+    <h1 class="ttl">Tu pedido</h1>
+    <div class="fill cartfill">
+    <div class="cart">
+      ${groupByDay(items).map(([day, its]) => `<div class="cart__day">${ico('cal')} ${esc(dayShort(+day))} · entrega ${esc(hour)}</div>
+        ${its.map(({ d, q }) => `<div class="cline">
+          <img src="${esc(d.img || '')}" alt="">
+          <div class="cline__t"><b>${esc(d.name)}</b><span class="num">${bs(d.price * q)}</span></div>
+          <span class="qty qty--light"><button data-act="dec" data-id="${d.id}" aria-label="Quitar uno">${ico(q === 1 ? 'trash' : 'minus')}</button><span>${q}</span><button data-act="inc" data-id="${d.id}" aria-label="Añadir uno">${ico('plus')}</button></span>
+        </div>`).join('')}`).join('')}
+    </div>
+    <div class="cart__extra">
+      ${off ? `<span class="cart__off">Descuento semanal: <b class="num">−${bs(off)}</b></span>` : ''}
+    </div>
+    </div>
+    ${actionbar({ sum: bs(cartTotal()), btn: `<a class="btn" href="#postre">Continuar ${ico('right')}</a>` })}`;
+  };
+
+  /* Paso intermedio · ¿Deseas postre? (un postre por día) */
+  const vPostre = () => {
+    const lunch = cartItems().filter((i) => !i.d.dessert);
+    if (!lunch.length) return vCarrito();
+    const days = [...new Set(lunch.map((i) => i.d.day))].sort((a, b) => a - b).filter((day) => DESSERTS.some((p) => p.day === day));
+    const nDes = cartItems().filter((i) => i.d.dessert).reduce((a, i) => a + i.q, 0);
+    return `${flow(1)}
+    <h1 class="ttl ttl--c">¿Deseas postre?</h1>
+    <div class="menu-list menu-list--one fill">${days.map((day) => `${days.length > 1 ? `<div class="cart__day">${ico('cal')} ${esc(dayShort(day))}</div>` : ''}${DESSERTS.filter((p) => p.day === day).map((p) => menuRow(`${p.id}@${day}`, p)).join('')}`).join('')}</div>
+    ${actionbar({ back: 'carrito', sum: bs(cartTotal()), btn: `<a class="btn" href="#pago">${nDes ? 'Continuar' : 'No, gracias'} ${ico('right')}</a>` })}`;
+  };
+
+  /* Pantalla 7 · Pago con QR: descargar el QR y seguir los pasos */
+  let QR_FILE = CONFIG.qrUrl;
+  // El QR se carga por adelantado para poder compartirlo/guardarlo en el mismo toque (iOS lo exige).
+  let qrBlob = null;
+  try { fetch(QR_FILE).then((r) => r.blob()).then((b) => { qrBlob = b; }).catch(() => {}); } catch { /* sin red */ }
+  // Nunca navega a la imagen: en celular abre «Guardar imagen» del sistema; en computadora descarga el archivo.
+  // Guardar el QR en la galería. En celular abre la hoja del sistema («Guardar imagen» → Fotos);
+  // en computadora descarga el archivo. Nunca navega a la imagen.
+  // Dentro de la vista previa de Claude el teléfono bloquea ambas cosas: ahí se guarda manteniendo presionado el QR.
+  const downloadQR = (done) => {
+    if (window.self !== window.top || !qrBlob) return 'preview';
+    const name = `QR-Gerad-${cartTotal()}Bs.png`;
+    try {
+      const file = new File([qrBlob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).then(() => done(true)).catch(() => {});
+        return 'share';
+      }
+      const url = URL.createObjectURL(qrBlob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: name });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      done(true);
+      return 'download';
+    } catch { return 'preview'; }
+  };
+  const payable = () => r2(Math.max(0, cartTotal() - wallet()));
+  const vPago = () => {
+    const items = cartItems();
+    const sw = state.swap;
+    if (!items.length && !sw) return vCarrito();
+    const t = sw ? sw.amount : payable();
+    const used = sw ? sw.use : r2(cartTotal() - t);
+    if (!sw && t === 0) return `${flow(2)}
+      <div class="qrcard fill"><span class="label">Total del pedido</span><span class="qrcard__amount num">${bs(cartTotal())}</span>
+        <span class="qrcard__demo is-hint">${ico('check')} Tu saldo a favor cubre todo el pedido</span></div>
+      ${actionbar({ back: state.editing ? 'editar' : 'postre', btn: `<button class="btn" data-act="pay"${state.paying ? ' disabled' : ''}>${state.paying ? 'Guardando…' : `Confirmar con mi saldo ${ico('check')}`}</button>` })}`;
+    // Una sola pantalla: QR + descargar. Los pasos se explican en el video tutorial.
+    const saved = state.qrSaved || state.qrHint;
+    return `${flow(2)}
+      <div class="qrcard fill">
+        <span class="label">${sw ? `Diferencia por cambiar a ${esc(item(sw.to)?.name || '')}` : 'Total a pagar'}</span>
+        <span class="qrcard__amount num">${bs(t)}</span>
+        ${used > 0 ? `<span class="small muted">Se usan ${bs(used)} de tu saldo a favor</span>` : ''}
+        <img src="${QR_FILE}" alt="Código QR de pago de Gerad Catering">
+        <span class="qrcard__demo${saved ? ' is-hint' : ''}">${state.qrHint ? 'Mantén presionado el QR y elige «Guardar en Fotos»' : state.qrSaved ? `${ico('check')} QR guardado · paga desde tu banco` : `QR válido solo hoy, ${esc(dayLong(TODAY))}`}</span>
+      </div>
+      ${actionbar({ back: state.editing || sw ? 'editar' : 'postre', btn: saved ? `<a class="btn" href="#comprobante" data-act="qr-done">Ya pagué ${ico('right')}</a>` : `<button class="btn" data-act="qr-download">${ico('download')} Descargar QR para pagar</button>` })}`;
+  };
+
+  /* Pantalla 7b · Confirmar el pedido subiendo el comprobante */
+  const vComprobante = () => {
+    const items = cartItems();
+    const rep = state.replacing && editOrder();
+    const sw = state.swap;
+    if (!items.length && !rep && !sw) return vCarrito();
+    const r = state.receipt;
+    const msg = rep ? `Nuevo comprobante del pedido ${esc(rep.no)} por <b class="num" style="color:var(--ink)">${bs(rep.total)}</b>.`
+      : sw ? `Para confirmar el cambio a ${esc(item(sw.to)?.name || '')}: <b class="num" style="color:var(--ink)">${bs(sw.amount)}</b>.`
+      : state.editing ? `Para confirmar lo que agregaste: <b class="num" style="color:var(--ink)">${bs(payable())}</b>.`
+      : `Para confirmar tu pedido de <b class="num" style="color:var(--ink)">${bs(payable())}</b>.`;
+    return `${rep ? '' : flow(3)}
+    <h1 class="ttl ttl--c">${rep ? 'Cambiar comprobante' : 'Sube tu pago'}</h1>
+    <p class="muted" style="text-align:center;margin:-4px 0 16px">${msg}</p>
+    <div class="fill upfill">
+    ${r ? `<div class="file-ok${r.check && !r.check.ok ? ' is-bad' : ''}">${r.url ? `<img class="file-ok__thumb" src="${r.url}" alt="">` : `<span class="file-ok__thumb">${ico('receipt')}</span>`}<div><b>${esc(r.name)}</b><span>${!r.check ? 'Subiendo…' : r.check.ok ? 'Listo' : 'No válido'}</span></div><button class="icon-btn" data-act="receipt-clear" aria-label="Quitar comprobante">${ico('x')}</button></div>
+        <div class="verify">
+          ${!r.check ? `<div class="verify__load"><i></i><span id="ocrProg">Leyendo el comprobante…</span></div>`
+            : r.check.ok ? `<div class="verify__ok">${ico('check')} Comprobante recibido${r.check.status === 'revisar' ? ' · lo revisará administración' : ''}</div>`
+            : `<p class="verify__msg">Este comprobante no es válido: ${esc(r.check.checks.filter((x) => x[2] === 'bad').map((x) => x[1]).join(' · '))}. Sube el comprobante del pago que hiciste con este QR.</p>`}
+          ${r.check && r.check.checks ? `<div class="vchecks">${r.check.checks.map(([k, v, st]) => `<div class="is-${st}">${ico(st === 'ok' ? 'check' : st === 'bad' ? 'x' : 'info')}<span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+        </div>`
+        : `<label class="drop drop--big" data-drop>${ico('upload')}<b>Subir comprobante</b><span>Captura o PDF · toca para elegir</span><input type="file" accept="image/*,.pdf" data-file="receipt"></label>`}
+    </div>
+    ${actionbar({ back: rep ? 'editar' : 'pago', btn: `<button class="btn" data-act="pay" ${r && r.check && r.check.ok && !state.paying ? '' : 'disabled'}>${state.paying ? 'Guardando…' : `${rep ? 'Enviar comprobante' : 'Confirmar pedido'} ${ico('check')}`}</button>` })}`;
+  };
+
+  /* Pantalla 8 · Confirmación */
+  const vConfirmacion = () => {
+    const o = state.lastOrder;
+    if (!o) return `<div class="empty"><span class="empty__ico">${ico('receipt')}</span><h1 class="ttl">Aún no registraste un pedido</h1></div>${actionbar({ btn: `<a class="btn" href="#menu">Ir al menú</a>` })}`;
+    const names = o.items.map(([id, q]) => `${q > 1 ? q + ' × ' : ''}${item(id)?.name || ''}`).join(', ');
+    return `${flow(4)}
+    <div class="done fill">
+      <span class="done__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></svg></span>
+      <h1 class="ttl ttl--c">${o.updated ? 'Pedido actualizado' : 'Pedido confirmado'}</h1>
+      <p class="done__note">${o.updated ? 'Tu pedido ya está actualizado.' : 'Tu pedido ya está hecho.'}</p>
+      <div class="ticket">
+        <div><span>Pedido</span><b>${esc(o.no)}</b></div>
+        <div><span>Entrega</span><b>${esc(o.days)}</b></div>
+        <div><span>Platos</span><b>${esc(names)}</b></div>
+        <div><span>Total</span><b class="num">${bs(o.total)}</b></div>
+        <div><span>Pago</span>${(() => { const h = state.history.find((x) => x.no === o.no); return chip(h ? (PAY[h.pay] || PAY.ok) : ['Recibido', 'ok']); })()}</div>
+      </div>
+    </div>
+    ${actionbar({ btn: `<a class="btn" href="#menu">${ico('book')} Volver al menú</a>` })}`;
+  };
+
+  /* Mis pedidos: los de esta semana se pueden editar (agregar postre/plato o cambiar comprobante) */
+  const vHistorial = () => {
+    const row = (h) => {
+      const d = item(h.items[0][0]);
+      const names = h.items.map(([id, q]) => `${q > 1 ? q + ' × ' : ''}${item(id)?.name || 'Plato'}`).join(' + ');
+      return `<div class="hrow">
+        <img src="${esc(d?.img || '')}" alt="">
+        <div class="hrow__t"><b>${esc(names)}</b><span>${esc(h.when)} · ${esc(h.no)}</span>
+          ${h.edit || h.pay !== 'ok' ? chip(h.pay === 'ok' ? ['Pago verificado', 'ok'] : h.pay === 'flag' ? ['Pago en revisión', 'warn'] : PAY[h.pay] || ['Recibido', 'ok']) : chip([h.st, 'ok'])}</div>
+        <div class="hrow__r"><b class="num">${bs(h.total)}</b>${h.edit ? `<button class="hedit" data-act="edit" data-no="${h.no}">${ico('edit')} Editar</button>` : ''}${claimChip(h.no) || `<button class="hedit" data-act="rep-open" data-no="${h.no}">${ico('info')} Reportar</button>`}</div>
+      </div>`;
+    };
+    const now = state.history.filter((h) => h.edit);
+    const past = state.history.filter((h) => !h.edit);
+    return `
+    <h1 class="ttl">Mis pedidos</h1>
+    ${wallet() ? `<div class="saldo">${ico('wallet')}<span><b>Saldo a favor: ${bs(wallet())}</b>Se descuenta solo en tu próximo pago</span></div>` : ''}
+    ${now.length ? `<div class="cart__day">Por entregar</div><div class="hlist">${now.map(row).join('')}</div>` : ''}
+    ${past.length ? `<div class="cart__day">Pedidos anteriores</div><div class="hlist">${past.map(row).join('')}</div>` : ''}
+    ${!now.length && !past.length ? `<div class="empty"><span class="empty__ico">${ico('receipt')}</span><p class="muted">Todavía no tienes pedidos.</p><a class="btn" href="#menu">Ir al menú</a></div>` : ''}`;
+  };
+
+  /* Reportar un problema con un pedido: motivo + foto + comentario. Llega al panel (Pedidos → Reportes) */
+  const REASONS = [['tarde', 'Llegó tarde', 'clock'], ['nollego', 'No llegó', 'x'], ['mal', 'Llegó en mal estado', 'info'], ['distinto', 'No era lo que pedí', 'pot'], ['otro', 'Otro problema', 'edit']];
+  const reasonText = (k) => (REASONS.find((r) => r[0] === k) || ['', 'Problema'])[1];
+  const needsPhoto = (k) => k === 'mal' || k === 'distinto';
+  const claimOf = (no) => LIVE.claims.find((c) => c.no === no && c.email === wKey());
+  const claimChip = (no) => { const c = claimOf(no); if (!c) return ''; return c.status === 'abierto' ? chip(['Reporte enviado', 'warn']) : chip([c.credit ? `Resuelto · ${bs(c.credit)} a tu saldo` : 'Reporte resuelto', 'ok']); };
+  const vReporte = () => {
+    const h = state.history.find((x) => x.no === state.reportNo);
+    if (!h) return vHistorial();
+    const r = state.rep && state.rep.no === h.no ? state.rep : (state.rep = { no: h.no, reason: '', photo: null, note: '' });
+    const names = h.items.map(([id, q]) => `${q > 1 ? q + ' × ' : ''}${item(id)?.name || 'Plato'}`).join(' + ');
+    const ok = r.reason && (!needsPhoto(r.reason) || r.photo);
+    return `
+    <h1 class="ttl">Reportar un problema</h1>
+    <p class="muted" style="margin:-6px 0 16px">${esc(h.no)} · ${esc(h.when)} · ${esc(names)}</p>
+    <div class="rep">
+      <span class="label">¿Qué pasó?</span>
+      <div class="reasons">${REASONS.map(([k, t, i]) => `<button type="button" class="reason" data-act="rep-reason" data-v="${k}" aria-pressed="${r.reason === k}">${ico(i)}<span>${t}</span></button>`).join('')}</div>
+      <span class="label">Foto del pedido${needsPhoto(r.reason) ? '' : ' (opcional)'}</span>
+      ${r.photo ? `<div class="rep__photo"><img src="${r.photo}" alt="Foto del pedido"><button class="linkbtn" data-act="rep-photo-clear">${ico('x')} Quitar foto</button></div>`
+        : `<label class="drop">${ico('image')}<b>Tomar o subir foto</b><span>${needsPhoto(r.reason) ? 'Obligatoria para este motivo' : 'Ayuda a resolver más rápido'}</span><input type="file" accept="image/*" capture="environment" data-file="claim"></label>`}
+      <label class="label" for="repNote">Comentario (opcional)</label>
+      <textarea id="repNote" class="input" rows="3" data-rep="note" placeholder="Cuéntanos qué pasó">${esc(r.note)}</textarea>
+    </div>
+    ${actionbar({ back: 'historial', btn: `<button class="btn" data-act="rep-send" ${ok ? '' : 'disabled'}>Enviar reporte ${ico('check')}</button>` })}`;
+  };
+  const shrinkPhoto = (file) => new Promise((ok, ko) => {
+    const u = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.62)); };
+    im.onerror = () => ko(new Error('No se pudo abrir la foto.')); im.src = u;
+  });
+
+  /* Cambiar un plato del pedido: más barato → la diferencia va al saldo; más caro → se usa el saldo y se paga el resto */
+  const swapItem = (items, from, to) => { const it = items.find(([k]) => k === from); if (!it) return; if (it[1] > 1) { it[1]--; items.push([to, 1]); } else it[0] = to; };
+  /* Cambiar un plato: la base calcula la diferencia. Más barato: vuelve al saldo. Más caro: se usa el saldo
+     y, si no alcanza, se paga la diferencia con un comprobante (el cambio se aplica al pagar). */
+  const swapRPC = async (h, from, to) => {
+    const r = must(await SB.rpc('cambiar_plato', { p_numero: h.no, p_fecha: itemDate(from), p_de: itemCat(from), p_a: itemCat(to) }));
+    const b = item(to);
+    toast(r.diferencia < 0 ? `Cambiaste a ${b.name}: ${bs(-r.diferencia)} se sumaron a tu saldo` : r.saldo_usado > 0 ? `Cambiaste a ${b.name}: se usaron ${bs(+r.saldo_usado)} de tu saldo` : `Cambiaste a ${b.name}`);
+    liveSave();
+    return r;
+  };
+  const startSwap = (h, from, to) => {
+    const a = item(from), b = item(to); if (!a || !b) return;
+    const diff = r2(b.price - a.price);
+    const use = Math.min(wallet(), Math.max(0, diff)), rest = r2(Math.max(0, diff) - use);
+    if (rest > 0) { state.swap = { no: h.no, from, to, diff, use, amount: rest }; state.receipt = null; state.qrSaved = false; state.qrHint = false; go('pago'); return; }
+    swapRPC(h, from, to).then(() => reload()).catch((e) => toast(errMsg(e), 'info'));
+  };
+
+  /* Editar pedido: agregar postre o platos del mismo día y pagar solo la diferencia, o cambiar el comprobante */
+  const editOrder = () => state.history.find((x) => x.no === state.editing);
+  const vEditar = () => {
+    const h = editOrder();
+    if (!h) return vHistorial();
+    const days = h.dayIdx || [0];
+    const adds = days.flatMap((d) => [...DESSERTS.filter((p) => p.day === d).map((p) => [`${p.id}@${d}`, p]), ...DISHES.filter((x) => x.day === d).map((x) => [x.id, x])]);
+    const n = cartCount();
+    return `
+    <h1 class="ttl">Editar pedido</h1>
+    <div class="paid">
+      <div class="paid__h"><span>${esc(h.no)} · ${esc(h.when)}</span><b class="num">${bs(h.total)}</b></div>
+      ${h.items.map(([id, q]) => `<div class="paid__i">${ico('check')} ${q > 1 ? q + ' × ' : ''}${esc(item(id)?.name || '')}</div>`).join('')}
+      <button class="linkbtn" data-act="receipt-replace">${ico('receipt')} Cambiar comprobante</button>
+    </div>
+    <div class="cart__day">Cambiar plato · hasta las ${CONFIG.deadline} del día de entrega</div>
+    <div class="swaps">${h.items.filter(([k]) => !item(k)?.dessert).map(([k]) => { const d = item(k); const ok = canChange(d.day); return `<div class="swap"><img src="${esc(d.img || '')}" alt=""><div><b>${esc(d.name)}</b><span>${esc(dayShort(d.day))} · ${bs(d.price)}</span></div>${ok ? `<button class="hedit" data-act="swap-open" data-k="${k}">${ico('edit')} Cambiar</button>` : '<span class="small muted">Ya cerró</span>'}</div>`; }).join('')}</div>
+    ${wallet() ? `<p class="small muted" style="margin:-4px 0 12px">Saldo a favor: <b>${bs(wallet())}</b>. Si eliges un plato más caro, se usa primero.</p>` : ''}
+    <div class="cart__day">Agregar · hasta las ${CONFIG.deadline} del día de entrega</div>
+    <div class="menu-list fill">${adds.map(([k, p]) => menuRow(k, p)).join('')}</div>
+    ${actionbar({ back: 'historial', sum: n ? bs(cartTotal()) : null, btn: n ? `<a class="btn" href="#pago">Pagar diferencia ${ico('right')}</a>` : `<button class="btn" disabled>Elige qué agregar</button>` })}`;
+  };
+
+  /* ==========================================================================
+     PANTALLA DE COCINA (en vivo): qué preparar hoy, cuántos de cada plato y los cambios al instante
+     ========================================================================== */
+  const KITCHEN_CODES = ['GERAD-COCINA'];
+  let kdsSeen = null, kdsLastFeed = null;
+  const beep = () => { try { const A = new (window.AudioContext || window.webkitAudioContext)(); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, A.currentTime); g.gain.exponentialRampToValueAtTime(0.25, A.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + 0.5); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + 0.55); } catch { /* sin audio */ } };
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'ahora' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`; };
+  const feedText = (f) => {
+    const c = co(f.cid).name; const n = (k) => item(k)?.name || 'plato';
+    if (f.t === 'nuevo') return [`${f.who} · ${c}`, `Nuevo pedido: ${f.items.map(([k, q]) => `${q > 1 ? q + ' × ' : ''}${n(k)}`).join(', ')}`, 'plus'];
+    if (f.t === 'agregado') return [`${f.who} · ${c}`, `Agregó ${f.items.map(([k, q]) => `${q > 1 ? q + ' × ' : ''}${n(k)}`).join(', ')}`, 'plus'];
+    if (f.t === 'cambio') return [`${f.who} · ${c}`, `Cambió ${n(f.from)} por ${n(f.to)}`, 'history'];
+    if (f.t === 'reporte') return [`${f.who} · ${c}`, `Reportó: ${reasonText(f.reason)}`, 'info'];
+    return [f.who || '', '', 'info'];
+  };
+  const vCocina = () => {
+    document.title = 'Gerad Catering · Cocina';
+    const ok = state.session === 'admin' || state.session === 'cocina';
+    if (!ok) return `<div class="kds kds--login"><form class="kds-login" data-form="kds-login"><img src="assets/logo-gerad-marfil.png" alt="Gerad"><h1>Pantalla de cocina</h1><input class="input" name="email" type="email" placeholder="Correo de cocina" autocomplete="email" required><input class="input" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>${state.loginErr ? `<p>${esc(state.loginErr)}</p>` : ''}<button class="btn">Entrar</button></form></div>`;
+    if (TODAY < 0 || TODAY > 4) return `<div class="kds kds--login"><div class="kds-login"><img src="assets/logo-gerad-marfil.png" alt="Gerad"><h1>Hoy no hay servicio</h1><p>La pantalla muestra los pedidos de lunes a viernes.</p></div></div>`;
+    const day = TODAY;
+    const L = prodFor(day), Sw = prodFor(day, true);
+    const all = [...L, ...Sw];
+    const key = (p) => (p.d.dessert ? p.d.id.split('@')[0] + '@' + day : p.d.id);
+    const st = (p) => LIVE.kitchen[`${day}|${key(p)}`] || { st: 'pend', n: 0 };
+    const nL = L.reduce((a, p) => a + p.total, 0), nS = Sw.reduce((a, p) => a + p.total, 0);
+    const ready = all.filter((p) => st(p).st === 'listo').reduce((a, p) => a + Math.min(p.total, st(p).n || p.total), 0);
+    const seen = kdsSeen || {}; const bump = new Set();
+    all.forEach((p) => { if (kdsSeen && seen[key(p)] !== undefined && seen[key(p)] !== p.total) bump.add(key(p)); if (kdsSeen && seen[key(p)] === undefined) bump.add(key(p)); });
+    kdsSeen = Object.fromEntries(all.map((p) => [key(p), p.total]));
+    const fresh = kdsLastFeed === null ? new Set() : new Set(LIVE.feed.filter((f) => f.at > kdsLastFeed).map((f) => f.id));
+    if (fresh.size && state.kdsSound) beep();
+    kdsLastFeed = LIVE.feed[0]?.at || kdsLastFeed || 0;
+    const cos = COMPANIES.filter((c) => all.some((p) => p.by[c.id]));
+    const card = (p) => {
+      const s = st(p), k = key(p); const delta = s.st === 'listo' && s.n ? p.total - s.n : 0;
+      return `<article class="kcard kcard--${s.st}${bump.has(k) ? ' is-bump' : ''}">
+        <img src="${esc(p.d.img || '')}" alt="">
+        <div class="kcard__t"><b>${esc(p.d.name)}</b><span>${cos.filter((c) => p.by[c.id]).map((c) => `${esc(c.name)} ${p.by[c.id]}`).join(' · ')}</span>
+          ${delta > 0 ? `<em class="kcard__delta">+${delta} por preparar</em>` : delta < 0 ? `<em class="kcard__delta">${delta} (cambiaron de plato)</em>` : ''}</div>
+        <span class="kcard__n">${p.total}</span>
+        <button class="kcard__st" data-act="kds-st" data-k="${k}" data-n="${p.total}">${{ pend: 'Pendiente', prep: 'Preparando', listo: 'Listo' }[s.st]}</button>
+      </article>`;
+    };
+    return `<div class="kds">
+      <header class="kds__head">
+        <img src="assets/logo-gerad-marfil.png" alt="Gerad" class="kds__logo">
+        <div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}</span></div>
+        <div class="kds__nums"><div><b>${nL}</b><span>almuerzos</span></div>${nS ? `<div><b>${nS}</b><span>postres</span></div>` : ''}<div><b>${ready}<small>/${nL + nS}</small></b><span>listos</span></div><div><b>${CONFIG.deadline}</b><span>cierre de pedidos</span></div></div>
+        <div class="kds__live"><i></i>En vivo <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
+        <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${!!state.kdsSound}" title="${state.kdsSound ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div>
+      </header>
+      <main class="kds__main">
+        <section class="kds__grid">${L.map(card).join('')}${Sw.length ? `<h2 class="kds__sub">Postres</h2>${Sw.map(card).join('')}` : ''}</section>
+        <aside class="kds__side">
+          <h2>Cambios en vivo</h2>
+          <div class="kds__feed">${LIVE.feed.length ? LIVE.feed.slice(0, 14).map((f) => { const [a, b, i] = feedText(f); return `<div class="kfeed${fresh.has(f.id) ? ' is-new' : ''}">${ico(i)}<div><b>${esc(b)}</b><span>${esc(a)} · ${ago(f.at)}</span></div></div>`; }).join('') : `<p class="kds__empty">Aquí aparecen al instante los pedidos nuevos, los cambios de plato y los reportes.</p>`}</div>
+          <h2>Entregas</h2>
+          ${cos.map((c) => `<div class="kdeliv">${coLogo(c, 34)}<div><b>${esc(c.name)}</b><span>${esc(c.delivery)}</span></div><strong>${sumBy(L, c.id) + sumBy(Sw, c.id)}</strong></div>`).join('')}
+        </aside>
+      </main>
+    </div>`;
+  };
+  setInterval(() => { const c = document.getElementById('kdsClock'); if (c) c.textContent = new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' }); }, 10000);
+  setInterval(() => { if (route() === 'cocina' && !$('#modalRoot').innerHTML) render(true); }, 30000); // refresca «hace N min»
+
+  /* ==========================================================================
+     PANEL ADMINISTRATIVO
+     ========================================================================== */
+  const reviewCount = () => ORDERS.filter((o) => o.pay === 'flag' || o.pay === 'invalid').length;
+  const aShell = (route, html) => {
+    const nav = [
+      ['admin-dashboard', 'Dashboard', 'chart'], ['admin-produccion', 'Producción', 'pot'], ['admin-pedidos', 'Pedidos', 'list'],
+      ['admin-comprobantes', 'Comprobantes', 'receipt'], ['admin-empresas', 'Empresas', 'building'], ['admin-menus', 'Menús', 'book'],
+    ];
+    const rc = reviewCount();
+    return `<div class="a-shell">
+      <aside class="a-side">
+        <div class="a-side__brand">${logo().replace('href="#inicio"', 'href="#admin-dashboard"')}<span class="a-side__sub">Panel de administración</span></div>
+        <nav class="a-nav" aria-label="Panel">
+          <span class="a-nav__lbl">Operación del día</span>
+          ${nav.slice(0, 4).map(([r, t, i]) => `<a href="#${r}"${r === route ? ' aria-current="page"' : ''}>${ico(i)}${t}${r === 'admin-comprobantes' && rc ? `<span class="badge">${rc}</span>` : ''}${r === 'admin-pedidos' && LIVE.claims.some((c) => c.status === 'abierto') ? `<span class="badge">${LIVE.claims.filter((c) => c.status === 'abierto').length}</span>` : ''}</a>`).join('')}
+          <span class="a-nav__lbl">Gestión</span>
+          ${nav.slice(4).map(([r, t, i]) => `<a href="#${r}"${r === route || (r === 'admin-empresas' && route === 'admin-trabajadores') ? ' aria-current="page"' : ''}>${ico(i)}${t}</a>`).join('')}
+          <span class="a-nav__lbl">Almacén</span>
+          <a href="#admin-inventario"${route === 'admin-inventario' ? ' aria-current="page"' : ''}>${ico('box')}Inventario${window.GeradInv?.badge() ? `<span class="badge">${window.GeradInv.badge()}</span>` : ''}</a>
+          <span class="a-nav__lbl">Gerad</span>
+          <a href="index.html">${ico('home')}Sitio web</a>
+          <a href="#admin-config"${route === 'admin-config' ? ' aria-current="page"' : ''}>${ico('sliders')}Configuración</a>
+        </nav>
+        <div class="a-side__foot"><span class="avatar">AG</span><div><b>Administración</b><span>Gerad Catering</span></div><button class="icon-btn" data-act="admin-logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('logout')}</button></div>
+      </aside>
+      <main class="a-main view">${html}</main>
+    </div>`;
+  };
+  const aTop = (crumb, title, actions = '') => `<header class="a-top"><div class="a-top__t"><span class="crumb">${crumb}</span><h1 class="display h2">${title}</h1></div><div class="a-top__act">${actions}</div></header>`;
+  const COLOR = { tigo: 'c-tigo', fama: 'c-fama' };
+  const coDot = (cid) => `<span class="co"><i style="background:${co(cid).color}"></i>${esc(co(cid).name)}</span>`;
+  /* Producción de un día: almuerzos y postres por empresa (incluye pedidos semanales que caen ese día) */
+  const prodFor = (day, desserts = false) => {
+    const m = {};
+    ORDERS.forEach((o) => o.items.forEach(([k, q]) => {
+      const it = item(k);
+      if (!it || it.day !== day || !!it.dessert !== desserts) return;
+      const key = desserts ? it.id.split('@')[0] : k;
+      m[key] ||= { d: it, by: {}, total: 0 };
+      m[key].by[o.cid] = (m[key].by[o.cid] || 0) + q; m[key].total += q;
+    }));
+    return Object.values(m).sort((a, b) => b.total - a.total);
+  };
+  const ordersOn = (day) => ORDERS.filter((o) => orderDays(o).includes(day));
+  const cosIn = (rows) => COMPANIES.filter((c) => rows.some((r) => r.by[c.id]));
+  const sumBy = (rows, cid) => rows.reduce((a, r) => a + (r.by[cid] || 0), 0);
+  const tag = (t) => `<span class="otag">${esc(t)}</span>`;
+  const orderTags = (o) => [o.weekly && tag('Semanal'), dessertsOf(o).length && tag('Postre'), o.edited && tag('Editado'), o.replaced && tag('Comprobante cambiado')].filter(Boolean).join('');
+
+  /* Admin 1 · Dashboard */
+  const vDash = () => {
+    const today = ordersOn(TODAY);
+    const lunches = prodFor(TODAY), sweets = prodFor(TODAY, true);
+    const nL = lunches.reduce((a, r) => a + r.total, 0), nS = sweets.reduce((a, r) => a + r.total, 0);
+    const ok = ORDERS.filter((o) => o.pay === 'ok'), flag = ORDERS.filter((o) => o.pay === 'flag').length, bad = ORDERS.filter((o) => o.pay === 'invalid').length, pend = ORDERS.filter((o) => o.pay === 'pending').length;
+    const cash = ok.reduce((a, o) => a + o.total, 0), expected = ORDERS.reduce((a, o) => a + o.total, 0);
+    const weekly = ORDERS.filter((o) => o.weekly).length;
+    const max = Math.max(1, ...lunches.map((p) => p.total));
+    const buckets = ['08:00', '08:30', '09:00', '09:30', '10:00'].map((t, i) => ({ t, n: today.filter((o) => o.min >= i * 30 && o.min < (i + 1) * 30).length }));
+    const bmax = Math.max(1, ...buckets.map((b) => b.n));
+    const N = ORDERS.length, pct = (n) => `${(n / N) * 100}%`;
+    return `
+    ${aTop(`${dayLong(TODAY).replace(/^./, (c) => c.toUpperCase())} · actualizado ${NOW}`, `${nL} almuerzos y ${nS} postres para hoy`)}
+    <section class="stats">
+      <div class="card stat stat--hero"><span class="stat__k">Recaudado ${ico('chart')}</span><span class="stat__v num"><small>Bs</small>${miles(cash)}</span><span class="stat__s">de <b>${bs(Math.round(expected))}</b> · incluye ${weekly} pedidos semanales</span></div>
+      <div class="card stat"><span class="stat__k">Pedidos de hoy ${ico('list')}</span><span class="stat__v num">${today.length}</span><span class="stat__s">Cierre a las ${CONFIG.deadline}</span></div>
+      <div class="card stat"><span class="stat__k">Almuerzos ${ico('pot')}</span><span class="stat__v num">${nL}</span><span class="stat__s">${lunches.length} platos · ${cosIn(lunches).length} empresas</span></div>
+      <div class="card stat"><span class="stat__k">Postres ${ico('leaf')}</span><span class="stat__v num">${nS}</span><span class="stat__s">${esc(sweets[0]?.d.name || 'Sin postres')}</span></div>
+      <div class="card stat"><span class="stat__k">Comprobantes ${ico('receipt')}</span><span class="stat__v num">${flag + bad}</span><span class="stat__s">${flag} por revisar · ${bad} no válidos</span></div>
+    </section>
+    <div class="grid-2">
+      <section class="card pad">
+        <div class="panel-head"><h2 class="h3">Almuerzos de hoy</h2><div class="legend">${COMPANIES.slice(0, 2).map((c) => `<span><i style="background:${c.color}"></i>${esc(c.name)}</span>`).join('')}</div></div>
+        <div class="bars">${lunches.map((p) => `<div><div class="bar__top"><span>${esc(p.d.name)}</span><b>${p.total} <span class="muted small">platos</span></b></div>
+          <div class="bar__track" style="width:${(p.total / max) * 100}%">${COMPANIES.map((c) => p.by[c.id] ? `<span class="bar__seg" style="width:${(p.by[c.id] / p.total) * 100}%;background:${c.color}" title="${esc(c.name)} ${p.by[c.id]}"></span>` : '').join('')}</div></div>`).join('')}
+          ${sweets.map((p) => `<div class="bar--sweet"><span>${ico('leaf')} ${esc(p.d.name)}</span><b>${p.total} <span class="muted small">postres</span></b></div>`).join('')}</div>
+      </section>
+      <section class="card pad">
+        <div class="panel-head"><h2 class="h3">Comprobantes</h2></div>
+        <div class="meter"><i style="width:${pct(ok.length)};background:var(--ok)"></i><i style="width:${pct(flag)};background:var(--warn)"></i><i style="width:${pct(bad + pend)};background:#cbb8b3"></i></div>
+        <div class="mlist">
+          <div><span><i style="background:var(--ok)"></i>Verificados automáticamente</span><b class="num">${ok.length}</b></div>
+          <div><span><i style="background:var(--warn)"></i>Por revisar</span><b class="num">${flag}</b></div>
+          <div><span><i style="background:#cbb8b3"></i>No válidos · sin comprobante</span><b class="num">${bad} · ${pend}</b></div>
+        </div>
+      </section>
+    </div>
+    <div class="grid-2">
+      <section class="card pad">
+        <div class="panel-head"><h2 class="h3">Pedidos por hora</h2><span class="small muted">Pico a las ${buckets.find((b) => b.n === bmax).t}</span></div>
+        <div class="cols">${buckets.map((b) => `<div class="col"><div class="col__b${b.n === bmax ? ' is-peak' : ''}" style="height:${Math.max(6, Math.round((b.n / bmax) * 110))}px"><span>${b.n}</span></div><small>${b.t}</small></div>`).join('')}</div>
+      </section>
+      <section class="card pad">
+        <div class="panel-head"><h2 class="h3">Últimos movimientos</h2></div>
+        <div class="feed">${ORDERS.slice().sort((a, b) => b.min - a.min).slice(0, 5).map((o) => `<div class="feed__row"><span class="avatar avatar--sm avatar--sage">${esc(initials(o.who))}</span><div><b>${esc(o.who)}</b><span>${esc(lunchesOf(o).map(([k]) => item(k)?.name).slice(0, 1).join(''))}${o.weekly ? ' · semanal' : ''}${o.edited ? ' · agregó postre' : ''} · ${o.time}</span></div>${chip(PAY[o.pay])}</div>`).join('')}</div>
+      </section>
+    </div>
+    `;
+  };
+
+  /* Admin 2 · Producción por día (almuerzos + postres) */
+  const vProd = () => {
+    const day = state.prodDay ?? SDAY();
+    const L = prodFor(day), S = prodFor(day, true);
+    const cos = cosIn([...L, ...S]);
+    const nL = L.reduce((a, r) => a + r.total, 0), nS = S.reduce((a, r) => a + r.total, 0);
+    const wk = ordersOn(day).filter((o) => o.weekly).length;
+    const row = (p) => `<tr><td>${esc(p.d.name)}</td>${cos.map((c) => `<td>${p.by[c.id] || 0}</td>`).join('')}<td class="tot">${p.total}</td></tr>`;
+    return `
+    ${aTop('Producción diaria', `${dayLong(day).replace(/^./, (c) => c.toUpperCase())}`, `<div class="seg" role="group" aria-label="Día">${WEEK.map((w, i) => `<button data-act="prod-day" data-i="${i}" aria-pressed="${i === day}">${w.s} ${w.d}</button>`).join('')}</div><button class="btn btn--ghost btn--sm" data-act="pdf-cocina">${ico('download')} Hoja de cocina (PDF)</button><button class="btn btn--sm" data-act="open-kds">${ico('eye')} Pantalla de cocina</button>`)}
+    ${!nL ? `<div class="card empty"><span class="empty__ico">${ico('pot')}</span><h2 class="h3">Aún no hay pedidos para este día</h2></div>` : `
+    <section class="card prod-hero">
+      <div class="prod-total">
+        <div><div class="prod-total__n num">${nL}</div><div class="prod-total__l">almuerzos${nS ? ` y ${nS} postres` : ''} · cierre a las ${CONFIG.deadline}${wk ? ` · ${wk} de pedidos semanales` : ''}</div></div>
+        <div class="prod-co">${cos.map((c) => `<div><span>${coLogo(c, 30)}</span><span style="flex:1;margin-left:12px">${esc(c.name)}</span><b class="num">${sumBy(L, c.id)}</b></div>`).join('')}</div>
+      </div>
+      <div class="prod-dishes">
+        <h2 class="h3" style="margin-bottom:4px">Almuerzos</h2>
+        ${L.map((p) => `<div class="pd"><img src="${esc(p.d.img || '')}" alt=""><div class="pd__t"><b>${esc(p.d.name)}</b><span>${cos.map((c) => `${esc(c.name)} ${p.by[c.id] || 0}`).join(' · ')}</span></div><span class="pd__n">${p.total}</span></div>`).join('')}
+        ${S.length ? `<h2 class="h3" style="margin:10px 0 4px">Postres</h2>${S.map((p) => `<div class="pd pd--sweet"><img src="${esc(p.d.img || '')}" alt=""><div class="pd__t"><b>${esc(p.d.name)}</b><span>${cos.map((c) => `${esc(c.name)} ${p.by[c.id] || 0}`).join(' · ')}</span></div><span class="pd__n">${p.total}</span></div>`).join('')}` : ''}
+      </div>
+    </section>
+    <section class="card">
+      <div class="panel-head pad" style="margin:0;padding-bottom:0"><h2 class="h3">Detalle por empresa</h2><span class="small muted">Para organizar la preparación y el reparto</span></div>
+      <div class="scroll" style="padding:8px 0 6px"><table class="ptable" style="min-width:460px">
+        <thead><tr><th>Plato</th>${cos.map((c) => `<th>${esc(c.name)}</th>`).join('')}<th>Total</th></tr></thead>
+        <tbody>${L.map(row).join('')}<tr class="ptable__sum"><td>Almuerzos</td>${cos.map((c) => `<td>${sumBy(L, c.id)}</td>`).join('')}<td class="tot">${nL}</td></tr>
+        ${S.length ? S.map(row).join('') + `<tr class="ptable__sum"><td>Postres</td>${cos.map((c) => `<td>${sumBy(S, c.id)}</td>`).join('')}<td class="tot">${nS}</td></tr>` : ''}</tbody>
+      </table></div>
+    </section>
+    <section class="co-cards">
+      ${cos.map((c) => `<div class="card pad">
+        <div class="cocard__head">${coLogo(c)}<div><b>${esc(c.name)}</b><span>${ico('truck').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} ${esc(c.delivery)}</span></div><span class="big num">${sumBy(L, c.id) + sumBy(S, c.id)}</span></div>
+        ${[...L, ...S].filter((p) => p.by[c.id]).map((p) => `<div class="cocard__row"><span>${p.d.dessert ? ico('leaf').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;color:var(--gold)"') : ''}${esc(p.d.name)}</span><b>${p.by[c.id]}</b></div>`).join('')}
+      </div>`).join('')}
+    </section>`}
+    `;
+  };
+
+  /* Reportes de los trabajadores (foto + motivo) y su solución */
+  const vReportes = (ptabs) => {
+    const tab = state.repTab || 'abierto';
+    const list = LIVE.claims.filter((c) => (tab === 'abierto' ? c.status === 'abierto' : c.status !== 'abierto'));
+    const nOpen = LIVE.claims.filter((c) => c.status === 'abierto').length;
+    return `
+    ${aTop('Pedidos', 'Reportes de los trabajadores', `<div class="seg" role="group" aria-label="Estado"><button data-act="rep-tab" data-v="abierto" aria-pressed="${tab === 'abierto'}">Por resolver · ${nOpen}</button><button data-act="rep-tab" data-v="resuelto" aria-pressed="${tab !== 'abierto'}">Resueltos · ${LIVE.claims.length - nOpen}</button></div>`)}
+    ${ptabs}
+    ${list.length ? `<div class="claims">${list.map((c) => `<article class="card claim">
+      ${c.photo ? `<button class="claim__photo" data-act="claim-photo" data-id="${c.id}" aria-label="Ver foto"><img src="${c.photo}" alt="Foto del pedido"></button>` : `<div class="claim__photo claim__photo--none">${ico('image')}<span>Sin foto</span></div>`}
+      <div class="claim__body">
+        <div class="claim__h"><span class="who"><span class="avatar avatar--sm avatar--sage">${esc(initials(c.who))}</span><span><b>${esc(c.who)}</b><span class="small muted">${coDot(c.cid)} · ${esc(c.no)} · ${esc(c.when)}</span></span></span>${chip([reasonText(c.reason), c.status === 'abierto' ? 'warn' : 'ok'])}</div>
+        <p class="claim__items">${c.items.map(([k, q]) => `${q > 1 ? q + ' × ' : ''}${esc(item(k)?.name || '')}`).join(' + ')} · <b>${bs(c.total)}</b></p>
+        ${c.note ? `<p class="claim__note">«${esc(c.note)}»</p>` : ''}
+        <p class="small muted">Recibido ${new Date(c.at).toLocaleString('es-BO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</p>
+        ${c.status === 'abierto' ? `<div class="claim__act"><button class="btn btn--sm" data-act="claim-credit" data-id="${c.id}">${ico('wallet')} Devolver a su saldo</button><button class="btn btn--ghost btn--sm" data-act="claim-close" data-id="${c.id}">${ico('check')} Resolver sin devolución</button></div>`
+          : `<p class="claim__res">${ico('check')} ${esc(c.resolution || 'Resuelto')}</p>`}
+      </div>
+    </article>`).join('')}</div>` : `<div class="card empty"><span class="empty__ico">${ico('info')}</span><h2 class="h3">${tab === 'abierto' ? 'No hay reportes por resolver' : 'Aún no hay reportes resueltos'}</h2><p class="muted">Los trabajadores reportan desde «Mis pedidos» con una foto y el motivo.</p></div>`}
+    <p class="demo-label">Los reportes llegan desde el portal de los trabajadores</p>`;
+  };
+
+  /* Admin 3 · Pedidos */
+  const filteredOrders = () => {
+    const f = state.f; const q = f.q.trim().toLowerCase();
+    return ORDERS.filter((o) => (!f.co || o.cid === f.co) && (f.day === '' || orderDays(o).includes(+f.day)) && (!f.pay || o.pay === f.pay)
+      && (!f.kind || (f.kind === 'weekly' ? o.weekly : f.kind === 'daily' ? !o.weekly : f.kind === 'dessert' ? dessertsOf(o).length : o.edited))
+      && (!q || o.who.toLowerCase().includes(q) || o.no.toLowerCase().includes(q)));
+  };
+  const orderSummary = (o) => {
+    const L = lunchesOf(o), S = dessertsOf(o);
+    const main = o.weekly ? `${L.length} almuerzos · lun a vie` : L.map(([k, q]) => `${q > 1 ? q + ' × ' : ''}${item(k)?.name || ''}`).join(', ');
+    return `${esc(main)}${S.length ? ` <span class="muted">+ ${S.length} ${S.length > 1 ? 'postres' : 'postre'}</span>` : ''}`;
+  };
+  const orderRows = () => {
+    const list = filteredOrders();
+    if (!list.length) return `<tr><td colspan="6" style="text-align:center;padding:40px 16px" class="muted">No hay pedidos con estos filtros.</td></tr>`;
+    return list.map((o) => `<tr>
+      <td><span class="who"><span class="avatar avatar--sm avatar--sage">${esc(initials(o.who))}</span><span><b>${esc(o.who)}</b><small>${o.no} · ${o.time}</small></span></span></td>
+      <td>${coDot(o.cid)}</td><td><div class="osum">${orderSummary(o)}</div><div class="otags">${orderTags(o)}</div></td>
+      <td style="white-space:nowrap">${o.weekly ? 'Lun 7 – Vie 11' : orderDays(o).map((d) => dayShort(d)).join(', ')}</td>
+      <td class="r">${bs(o.total)}${o.discount ? `<small class="disc">−${bs(o.discount)}</small>` : ''}</td><td>${chip(PAY[o.pay])}</td></tr>`).join('');
+  };
+  const vPedidos = () => {
+    const f = state.f;
+    const sel = (k, opts) => opts.map(([v, t]) => `<option value="${v}"${f[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
+    const openClaims = LIVE.claims.filter((c) => c.status === 'abierto').length;
+    const ptabs = `<div class="seg me-tabs" role="tablist"><button data-act="ped-tab" data-v="pedidos" aria-pressed="${state.pedTab !== 'reportes'}">${ico('list')} Pedidos · ${ORDERS.length}</button><button data-act="ped-tab" data-v="reportes" aria-pressed="${state.pedTab === 'reportes'}">${ico('info')} Reportes${openClaims ? ` · ${openClaims}` : ''}</button></div>`;
+    if (state.pedTab === 'reportes') return vReportes(ptabs);
+    return `
+    ${aTop('Pedidos', 'Pedidos recibidos', `<button class="btn btn--ghost btn--sm" data-act="pdf-pedidos">${ico('download')} Exportar PDF</button>`)}
+    ${ptabs}
+    <section class="card" style="overflow:hidden">
+      <div class="filters">
+        <input class="input" type="search" placeholder="Buscar trabajador o número" aria-label="Buscar" data-filter="q" value="${esc(f.q)}">
+        <select class="select" aria-label="Empresa" data-filter="co">${sel('co', [['', 'Todas las empresas'], ...COMPANIES.map((c) => [c.id, c.name])])}</select>
+        <select class="select" aria-label="Día de entrega" data-filter="day">${sel('day', [['', 'Toda la semana'], ...WEEK.map((w, i) => [String(i), `${w.n} ${w.d} dic`])])}</select>
+        <select class="select" aria-label="Tipo" data-filter="kind">${sel('kind', [['', 'Todos los tipos'], ['daily', 'Diarios'], ['weekly', 'Semanales'], ['dessert', 'Con postre'], ['edited', 'Editados']])}</select>
+        <select class="select" aria-label="Comprobante" data-filter="pay">${sel('pay', [['', 'Todos los pagos'], ['ok', 'Verificado'], ['flag', 'Por revisar'], ['invalid', 'No válido'], ['pending', 'Sin comprobante']])}</select>
+        <span class="count" id="ordCount">${filteredOrders().length} de ${ORDERS.length} pedidos</span>
+      </div>
+      <div class="tbl-wrap"><table class="tbl tbl--min">
+        <thead><tr><th>Trabajador</th><th>Empresa</th><th>Pedido</th><th>Entrega</th><th class="r">Importe</th><th>Comprobante</th></tr></thead>
+        <tbody id="ordBody">${orderRows()}</tbody>
+      </table></div>
+    </section>
+    `;
+  };
+
+  /* Admin 4 · Comprobantes: lectura automática (OCR) y casos que necesitan atención */
+  const ocrChecks = (o) => {
+    const rp = payOf(o.no); if (rp && rp.checks) return rp.checks;
+    const i = o.issue || {};
+    const c = [];
+    if (CONFIG.ocr.date) c.push(['Fecha', i.k === 'date' ? '05/12/2026 · distinta al QR' : `${QR_DATE} = fecha del QR`, i.k === 'date' ? 'bad' : 'ok']);
+    if (CONFIG.ocr.hour) c.push(['Hora', `${o.time} · entre ${CONFIG.hourFrom} y ${CONFIG.deadline}`, 'ok']);
+    if (CONFIG.ocr.account) c.push(['Cuenta destino', `${CONFIG.account.name} ${CONFIG.account.no}`, 'ok']);
+    if (CONFIG.ocr.amount) c.push(['Monto', i.k === 'amount' ? `30 Bs. ≠ ${bs(o.total)}` : i.k === 'legible' ? 'No se pudo leer con certeza' : `${bs(o.total)} = importe del pedido`, i.k === 'amount' ? 'bad' : i.k === 'legible' ? 'warn' : 'ok']);
+    c.push(['Ordenante', i.k === 'name' ? 'Carla M. · no coincide' : o.who, i.k === 'name' ? 'warn' : 'ok']);
+    return c;
+  };
+  const receiptHtml = (o) => {
+    const rp = payOf(o.no);
+    if (rp && rp.img) return /\.pdf(\?|$)/i.test(rp.file || '') ? `<a class="btn btn--ghost" href="${esc(rp.img)}" target="_blank" rel="noopener">${ico('receipt')} Abrir comprobante (PDF)</a>` : `<img class="receipt-img" src="${esc(rp.img)}" alt="Comprobante subido por ${esc(o.who)}">`;
+    return `<div class="empty"><span class="empty__ico">${ico('receipt')}</span><p class="muted">${o.pay === 'ok' && o.used >= o.total ? 'Pagado con su saldo a favor.' : 'Todavía no subió comprobante.'}</p></div>`;
+  };
+  const RV_TABS = [['flag', 'Por revisar', (o) => o.pay === 'flag'], ['invalid', 'No válidos', (o) => o.pay === 'invalid'], ['replaced', 'Cambiados', (o) => o.replaced], ['ok', 'Verificados', (o) => o.pay === 'ok']];
+  const vComprobantes = () => {
+    const tab = RV_TABS.find((t) => t[0] === state.rvTab) || RV_TABS[0];
+    const pool = ORDERS.filter(tab[2]);
+    if (!pool.find((o) => o.no === state.rvSel)) state.rvSel = pool[0]?.no || null;
+    const o = ORDERS.find((x) => x.no === state.rvSel);
+    const icon = { ok: 'check', bad: 'x', warn: 'info' };
+    const detail = o ? `<div class="card rv__detail">
+        <div class="rv__img">${receiptHtml(o)}</div>
+        <div class="rv__info">
+          <div class="who"><span class="avatar">${esc(initials(o.who))}</span><span><b style="font-size:17px">${esc(o.who)}</b><small>${esc(co(o.cid).name)} · ${o.no}</small></span><span style="margin-left:auto">${chip(PAY[o.pay])}</span></div>
+          <div class="kv" style="padding:0">
+            <div><span>Pedido</span><b>${orderSummary(o)}</b></div><div><span>Importe</span><b class="num">${bs(o.total)}</b></div>
+            <div><span>Subido</span><b>Hoy, ${o.edited ? o.editTime : o.time}</b></div><div><span>Tipo</span><b>${o.weekly ? 'Semanal' : 'Diario'}${o.edited ? ' · editado' : ''}</b></div>
+          </div>
+          ${o.issue ? `<div class="rv__issue rv__issue--${o.pay === 'invalid' ? 'bad' : 'warn'}">${ico(o.pay === 'invalid' ? 'x' : 'info')}<span>${esc(o.issue.t)}</span></div>` : ''}
+          ${o.replaced ? `<div class="rv__issue rv__issue--info">${ico('history')}<span>Reemplazó un comprobante no válido: ${esc(o.oldIssue)}. El nuevo pasó la verificación.</span></div>` : ''}
+          <div class="ocr"><span class="label">Lectura automática (OCR)</span>
+            ${ocrChecks(o).map(([k, v, s]) => `<div class="ocr__row is-${s}">${ico(icon[s])}<span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+          ${o.pay === 'flag' ? `<div class="rv__actions"><button class="btn" data-act="rv-ok" data-no="${o.no}">${ico('check')} Aprobar pago</button><button class="btn btn--danger" data-act="rv-no" data-no="${o.no}">${ico('x')} Marcar no válido</button></div>`
+            : o.pay === 'invalid' ? `<div class="note">${ico('info')}<span>El trabajador ve «Este comprobante no es válido» y puede subir otro desde Mis pedidos.</span></div><div class="rv__actions"><button class="btn btn--ghost" data-act="rv-ok" data-no="${o.no}">${ico('check')} Aprobar de todos modos</button></div>`
+            : `<div class="note">${ico('check')}<span>${o.reviewed ? 'Revisado por administración en esta sesión.' : 'Verificado automáticamente: todo coincide.'}</span></div>`}
+        </div>
+      </div>`
+      : `<div class="card empty"><span class="empty__ico">${ico('check')}</span><h2 class="h3">Nada en esta lista</h2><p class="muted">Todo al día.</p></div>`;
+    const cbTabs = `<div class="seg me-tabs" role="tablist"><button data-act="cb-tab" data-v="rev" aria-pressed="${state.cbTab !== 'conc'}">${ico('receipt')} Revisión</button><button data-act="cb-tab" data-v="conc" aria-pressed="${state.cbTab === 'conc'}">${ico('wallet')} Conciliación bancaria</button></div>`;
+    if (state.cbTab === 'conc' && window.GeradPagos) return window.GeradPagos.view(cbTabs);
+    return `
+    ${aTop('Comprobantes', 'Revisión de comprobantes', `<div class="seg" role="group" aria-label="Filtro">${RV_TABS.map(([k, t, fn]) => `<button data-act="rv-tab" data-v="${k}" aria-pressed="${k === tab[0]}">${t} · ${ORDERS.filter(fn).length}</button>`).join('')}</div>`)}
+    ${cbTabs}
+    <div class="rv">
+      <div class="rv__list" role="listbox" aria-label="Comprobantes">${pool.length ? pool.map((x) => `<button class="rv__item" role="option" data-act="rv-sel" data-no="${x.no}" aria-selected="${x.no === state.rvSel}"><b>${esc(x.who)}</b><span class="num">${bs(x.total)}</span><span>${x.no} · ${esc(co(x.cid).name)}</span><span>${x.edited ? x.editTime : x.time}</span>${x.issue ? `<em>${esc(x.issue.t)}</em>` : ''}</button>`).join('') : '<p class="muted small" style="padding:8px">Sin elementos.</p>'}</div>
+      ${detail}
+    </div>
+    `;
+  };
+
+  /* Admin 5 · Empresas: cada empresa tiene adentro a sus trabajadores */
+  const filteredWorkers = () => {
+    const q = state.w.q.trim().toLowerCase();
+    return WORKERS.filter((w) => w.cid === state.coSel && (!state.w.st || w.status === state.w.st) && (!q || w.name.toLowerCase().includes(q) || w.email.includes(q)));
+  };
+  const workerRows = () => {
+    const l = filteredWorkers();
+    if (!l.length) return `<tr><td colspan="4" style="text-align:center;padding:40px 16px" class="muted">No hay trabajadores con estos filtros.</td></tr>`;
+    return l.map((w) => `<tr><td><span class="who"><span class="avatar avatar--sm avatar--sage">${esc(initials(w.name))}</span><b>${esc(w.name)}</b></span></td>
+      <td class="muted">${esc(w.email)}</td><td><button class="linkbtn" data-act="w-toggle" data-id="${w.id}" title="${w.status === 'Activo' ? 'Desactivar acceso' : 'Reactivar acceso'}">${chip([w.status, w.status === 'Activo' ? 'ok' : 'info'])}</button></td><td class="r">${w.count}</td></tr>`).join('');
+  };
+  const vEmpresa = (c) => {
+    const W = WORKERS.filter((w) => w.cid === c.id), act = W.filter((w) => w.status === 'Activo').length;
+    const today = ORDERS.filter((o) => o.cid === c.id && orderDays(o).includes(TODAY)).length;
+    const sel = (k, opts) => opts.map(([v, t]) => `<option value="${v}"${state.w[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
+    return `
+    ${aTop(`<a href="#admin-empresas" data-act="co-back" class="crumb-link">Empresas</a> · ${esc(c.name)}`, esc(c.name), `<button class="btn btn--ghost btn--sm" data-act="co-back">${ico('left')} Todas las empresas</button><button class="btn btn--sm" data-act="w-new">${ico('plus')} Agregar trabajador</button>`)}
+    <section class="card pad co-head">
+      <div class="co-head__id">${coLogo(c, 56)}<div><b>${esc(c.name)}</b><span class="small muted">${esc(c.contact)} · ${ico('truck').replace('<svg', '<svg style="width:15px;height:15px;vertical-align:-3px"')} ${esc(c.delivery)}</span></div>${chip([c.status, c.status === 'Activa' ? 'ok' : 'warn'])}</div>
+      <div class="co-head__code"><span class="small muted">Código para sus trabajadores</span><span style="display:flex;gap:6px;align-items:center"><span class="code">${esc(c.code)}</span><button class="icon-btn" style="width:36px;height:36px" data-act="copy" data-v="${esc(c.code)}" aria-label="Copiar código">${ico('copy')}</button></span></div>
+    </section>
+    <section class="stats co-stats">
+      <div class="card stat"><span class="stat__k">Trabajadores</span><span class="stat__v num">${W.length}</span><span class="stat__s">${act} activos · ${W.length - act} invitados</span></div>
+      <div class="card stat"><span class="stat__k">Pedidos de hoy</span><span class="stat__v num">${today}</span><span class="stat__s">Entrega ${esc(c.delivery.split('·').pop().trim())}</span></div>
+      <div class="card stat"><span class="stat__k">Pedidos realizados</span><span class="stat__v num">${W.reduce((a, w) => a + w.count, 0)}</span><span class="stat__s">Desde que se registraron</span></div>
+    </section>
+    <section class="card" style="overflow:hidden">
+      <div class="filters">
+        <input class="input" type="search" placeholder="Buscar trabajador por nombre o correo" aria-label="Buscar" data-wfilter="q" value="${esc(state.w.q)}">
+        <select class="select" aria-label="Estado" data-wfilter="st">${sel('st', [['', 'Todos los estados'], ['Activo', 'Activo'], ['Invitado', 'Invitado']])}</select>
+        <span class="count" id="wCount">${filteredWorkers().length} trabajadores</span>
+      </div>
+      <div class="tbl-wrap"><table class="tbl tbl--min" style="min-width:620px">
+        <thead><tr><th>Nombre completo</th><th>Correo</th><th>Estado</th><th class="r">Pedidos realizados</th></tr></thead>
+        <tbody id="wBody">${workerRows()}</tbody>
+      </table></div>
+    </section>
+    `;
+  };
+  const vEmpresas = () => {
+    const sc = state.coSel && COMPANIES.find((c) => c.id === state.coSel);
+    if (sc) return vEmpresa(sc);
+    return `
+    ${aTop('Empresas', 'Empresas cliente', `<button class="btn btn--sm" data-act="co-new">${ico('plus')} Nueva empresa</button>`)}
+    <div class="companies">
+      ${COMPANIES.map((c) => { const n = WORKERS.filter((w) => w.cid === c.id).length; const t = ORDERS.filter((o) => o.cid === c.id).length; return `<article class="card company company--link" data-act="co-open" data-id="${c.id}" tabindex="0" role="button" aria-label="Ver ${esc(c.name)} y sus trabajadores">
+        <div class="company__h">${coLogo(c, 48)}<div style="flex:1"><b>${esc(c.name)}</b><span class="small muted">${esc(c.contact)}</span></div>${chip([c.status, c.status === 'Activa' ? 'ok' : 'warn'])}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span class="small muted">Código empresarial</span><span class="code">${esc(c.code)}</span></div>
+        <div class="company__stats"><div><span>Trabajadores</span><b class="num">${n}</b></div><div><span>Pedidos hoy</span><b class="num">${t}</b></div></div>
+        <div class="small muted" style="display:flex;gap:6px;align-items:center">${ico('truck').replace('<svg', '<svg style="width:16px;height:16px;flex:none"')} ${esc(c.delivery)}</div>
+        <span class="company__go">Ver trabajadores ${ico('right')}</span>
+      </article>`; }).join('')}
+    </div>
+    `;
+  };
+
+  /* Admin 7 · Menús: «Menú semanal» elige del catálogo y «Platos» es el catálogo (cada foto se sube una vez) */
+  const allDays = () => WEEK.map((w, i) => ({ i, label: w.n, d: w.d, mon: MESES[w.m].slice(0, 3).toUpperCase(), month: MESES[w.m], date: w.date }));
+  const weekTitle = () => { const a = WEEK[0], b = WEEK[4]; return a.m === b.m ? `Semana del ${a.d} al ${b.d} de ${MESES[b.m]}` : `Semana del ${a.d} de ${MESES[a.m]} al ${b.d} de ${MESES[b.m]}`; };
+  const weekNav = () => `<button class="btn btn--ghost btn--sm" data-act="wk" data-v="-1" aria-label="Semana anterior">${ico('left')}</button>${WEEK_OFFSET ? `<button class="btn btn--ghost btn--sm" data-act="wk" data-v="0">Esta semana</button>` : ''}<button class="btn btn--ghost btn--sm" data-act="wk" data-v="1" aria-label="Semana siguiente">${ico('right')}</button>`;
+  const catThumb = (c, size = 56) => c.img ? `<img class="thumb" src="${esc(c.img)}" alt="" style="width:${size}px;height:${size}px">` : `<span class="nophoto" style="width:${size}px;height:${size}px">${ico('image')}</span>`;
+  const catCards = (list) => list.length ? list.map((c) => { const ds = daysOfCat(c.id); return `<button class="cat" data-act="cat-edit" data-id="${c.id}">
+      <span class="cat__pic">${c.img ? `<img src="${esc(c.img)}" alt="">` : `<span class="nophoto">${ico('image')}<small>Sin foto</small></span>`}</span>
+      <span class="cat__t"><b>${esc(c.name)}</b><span>${esc(c.desc)}</span></span>
+      <span class="cat__f"><b class="num">${bs(c.price)}</b>${ds.length ? `<span class="otag">${ds.map((d) => WEEK[d]?.s || 'Extra').join(' · ')}</span>` : '<span class="small muted">Fuera del menú</span>'}</span>
+    </button>`; }).join('') : '<p class="muted">No hay platos con ese nombre.</p>';
+  const catForm = (c = {}) => `
+    <div class="row2"><div class="field"><label for="cf-type">Tipo</label><select id="cf-type" name="type" class="select"><option value="plato"${c.type !== 'postre' ? ' selected' : ''}>Plato</option><option value="postre"${c.type === 'postre' ? ' selected' : ''}>Postre</option></select></div>
+      <div class="field"><label for="cf-price">Precio (Bs)</label><input id="cf-price" name="price" type="number" min="0" step="1" class="input" value="${c.price ?? 30}"></div></div>
+    <div class="field"><label for="cf-name">Nombre</label><input id="cf-name" name="name" class="input" value="${esc(c.name || '')}" placeholder="Ej.: Sajta de pollo" required></div>
+    <div class="field"><label for="cf-desc">Qué lleva</label><textarea id="cf-desc" name="desc" class="textarea" rows="2" placeholder="Ingredientes y guarnición">${esc(c.desc || '')}</textarea></div>
+    <div class="field"><label for="cf-tag">Etiqueta</label><select id="cf-tag" name="tag" class="select">${['', 'Más pedido', 'Nuevo', 'Vegetariano', 'Picante', 'Liviano'].map((t) => `<option value="${t}"${(c.tag || '') === t ? ' selected' : ''}>${t || 'Sin etiqueta'}</option>`).join('')}</select></div>
+    <label class="cf-drop">${c.img ? `<img src="${esc(c.img)}" alt="" class="cf-prev">` : ico('image')}<span><b>${c.img ? 'Cambiar foto' : 'Subir foto'}</b><small>Se sube una vez y se usa en todos los menús</small></span><input type="file" name="photo" accept="image/*" data-file="cat-photo"></label>`;
+  const vMenus = () => {
+    const tab = state.meTab || 'semana';
+    const tabs = `<div class="seg me-tabs" role="tablist"><button data-act="me-tab" data-v="semana" aria-pressed="${tab === 'semana'}">${ico('cal')} Menú semanal</button><button data-act="me-tab" data-v="platos" aria-pressed="${tab === 'platos'}">${ico('book')} Platos · ${CATALOG.length}</button></div>`;
+    if (tab === 'platos') {
+      const kind = state.catKind || 'plato'; const q = (state.catQ || '').toLowerCase();
+      const list = CATALOG.filter((c) => c.type === kind && (!q || c.name.toLowerCase().includes(q)));
+      return `
+      ${aTop('Menús', 'Platos registrados', `<button class="btn btn--sm" data-act="cat-new">${ico('plus')} Añadir plato</button>`)}
+      ${tabs}
+      <div class="cat-bar"><div class="seg"><button data-act="cat-kind" data-v="plato" aria-pressed="${kind === 'plato'}">Platos · ${CATALOG.filter((c) => c.type === 'plato').length}</button><button data-act="cat-kind" data-v="postre" aria-pressed="${kind === 'postre'}">Postres · ${CATALOG.filter((c) => c.type === 'postre').length}</button></div>
+        <input class="input" type="search" placeholder="Buscar plato" aria-label="Buscar plato" data-catq value="${esc(state.catQ || '')}"></div>
+      <div class="cat-grid" id="catGrid">${catCards(list)}</div>
+      <p class="hint">Toca un plato para editarlo. La foto se sube una sola vez y se usa en todos los menús.</p>`;
+    }
+    const days = allDays();
+    const cur = days.find((x) => x.i === state.meDay) || days[0];
+    const list = DISHES.filter((d) => d.day === cur.i);
+    const des = DESSERTS.find((p) => p.day === cur.i);
+    const pub = PUBLISHED[cur.i];
+    return `
+    ${aTop('Menús', weekTitle(), `${weekNav()}<button class="btn btn--sm" data-act="me-copy">${ico('copy')} Copiar semana anterior</button>`)}
+    ${tabs}
+    <div class="me">
+      <div class="me__days" role="listbox" aria-label="Días">${days.map((x) => { const n = DISHES.filter((d) => d.day === x.i).length; return `<button class="me__day" role="option" data-act="me-day" data-i="${x.i}" aria-selected="${x.i === cur.i}"><span class="cal"><small>${x.mon}</small><b>${x.d}</b></span><span class="t"><b>${esc(x.label)}</b><span>${n} ${n === 1 ? 'plato' : 'platos'}</span></span>${chip(PUBLISHED[x.i] ? ['Publicado', 'ok'] : ['Borrador', 'warn'], true)}</button>`; }).join('')}</div>
+      <section class="card pad me__form">
+        <div class="me__head"><div><span class="label">Menú del día</span><h2 class="h3" style="font-size:24px">${esc(cur.label)} ${cur.d} de ${esc(cur.month)}</h2></div>
+          <label class="switch"><input type="checkbox" data-act="publish" data-i="${cur.i}" ${pub ? 'checked' : ''}><i></i><span>${pub ? 'Publicado' : 'Retirado'}</span></label></div>
+        <div class="me__sec"><span class="label">Platos del día</span>
+          ${list.length ? list.map((d) => `<div class="mi">${catThumb(d)}<div class="mi__t"><b>${esc(d.name)}</b><span>${esc(d.desc)}</span></div><b class="num">${bs(d.price)}</b><button class="icon-btn" data-act="menu-rm" data-id="${d.id}" aria-label="Quitar ${esc(d.name)} de este día" title="Quitar de este día">${ico('x')}</button></div>`).join('') : '<p class="muted small">Aún no hay platos para este día.</p>'}
+          <button class="add-dish" data-act="menu-pick" data-i="${cur.i}">${ico('book')} Elegir de Platos</button>
+        </div>
+        <div class="me__sec"><span class="label">Postre del día</span>
+          <div class="mi">${des ? catThumb(des) : `<span class="nophoto" style="width:56px;height:56px">${ico('leaf')}</span>`}
+            <select class="select" aria-label="Postre del día" data-menu-dessert="${cur.i}"><option value="">Sin postre</option>${CATALOG.filter((c) => c.type === 'postre').map((c) => `<option value="${c.id}"${des && des.cat === c.id ? ' selected' : ''}>${esc(c.name)} · ${bs(c.price)}</option>`).join('')}</select></div>
+        </div>
+        <p class="hint">Nombre, precio y foto se cambian en Platos. La hora límite, en Configuración.</p>
+      </section>
+    </div>`;
+  };
+
+  /* ---------- Descargas: PDF generado en la página (jsPDF) ----------
+     Dentro de Claude se usa la capacidad «downloads» (el usuario confirma); en un dominio propio, la descarga normal. */
+  const loadScript = (src) => new Promise((ok, ko) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s);
+  });
+  const libsPDF = async () => {
+    if (!window.jspdf) await loadScript('assets/vendor/jspdf.umd.min.js');
+    await loadScript('assets/vendor/jspdf.plugin.autotable.min.js');
+    return window.jspdf.jsPDF;
+  };
+  const imgData = (src) => fetch(src).then((r) => r.blob()).then((b) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); })).catch(() => null);
+  let dlCap = null;
+  const getDownloads = () => (dlCap ||= (window.claude && window.claude.use ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null)));
+  const saveFile = async (filename, blob) => {
+    const dl = await getDownloads();
+    if (dl) {
+      try { await dl.save({ filename, data: blob }); toast(`${filename} descargado`, 'download'); return true; }
+      catch (e) {
+        const code = e && e.code;
+        if (code === 'declined') { toast('Descarga cancelada', 'info'); return false; }
+        if (code === 'rate_limited') { toast('Espera un momento y vuelve a intentar', 'info'); return false; }
+        if (code === 'host_unavailable') { toast('Esta app no permite descargar: ábrelo en el navegador', 'info'); return false; }
+      }
+    }
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
+      toast(`${filename} descargado`, 'download'); return true;
+    } catch { toast('El navegador bloqueó la descarga', 'info'); return false; }
+  };
+  const GREEN = [47, 74, 59], OLIVE = [111, 112, 95], CREAM = [246, 243, 236], INK = [58, 59, 53];
+  const money = (n) => `${n.toFixed(2).replace('.', ',')} Bs.`;
+  const pdfHead = (doc, logo, title, sub) => {
+    const W = doc.internal.pageSize.getWidth();
+    if (logo) { const p = doc.getImageProperties(logo); doc.addImage(logo, 'PNG', 14, 9, 40, 40 * p.height / p.width); }
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(18); doc.setTextColor(...OLIVE); doc.text(title.toUpperCase(), W - 14, 16, { align: 'right' });
+    doc.setFontSize(10); doc.setTextColor(120); doc.text(sub, W - 14, 22, { align: 'right' });
+    doc.setDrawColor(...OLIVE); doc.setLineWidth(0.3); doc.line(14, 28, W - 14, 28);
+    return 36;
+  };
+  const pdfFoot = (doc) => {
+    const n = doc.getNumberOfPages(), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text(`Gerad Catering · generado el ${dayLong(TODAY)} a las ${NOW} · datos de demostración`, 14, H - 8); doc.text(`${i} / ${n}`, W - 14, H - 8, { align: 'right' }); }
+  };
+  const tableStyle = () => ({ theme: 'grid', styles: { font: 'helvetica', fontSize: 9.5, textColor: INK, lineColor: [225, 222, 214], lineWidth: 0.2, cellPadding: 2.2 },
+    headStyles: { fillColor: GREEN, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: CREAM }, margin: { left: 14, right: 14, bottom: 16 } });
+  const plainSummary = (o) => { const L = lunchesOf(o), S = dessertsOf(o); return (o.weekly ? `${L.length} almuerzos (lun a vie)` : L.map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name || ''}`).join(', ')) + (S.length ? ` + ${S.length} postre${S.length > 1 ? 's' : ''}` : ''); };
+  const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
+  let pdfBusy = false;
+  const pdfCocina = async () => {
+    if (pdfBusy) return; pdfBusy = true;
+    toast('Preparando la hoja de cocina…', 'download');
+    try {
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-gerad.png');
+      const day = state.prodDay ?? SDAY(); const L = prodFor(day), S = prodFor(day, true); const cos = cosIn([...L, ...S]);
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      let y = pdfHead(doc, logo, 'Hoja de cocina', `${cap(dayLong(day))} · cierre de pedidos ${CONFIG.deadline}`);
+      const nL = L.reduce((a, r) => a + r.total, 0), nS = S.reduce((a, r) => a + r.total, 0);
+      doc.setFontSize(13); doc.setTextColor(...INK); doc.text(`${nL} almuerzos${nS ? ` y ${nS} postres` : ''} para preparar`, 14, y);
+      const row = (p, pre = '') => [pre + p.d.name, ...cos.map((c) => p.by[c.id] || 0), p.total];
+      const body = [...L.map((p) => row(p)), [{ content: 'Total almuerzos', styles: { fontStyle: 'bold' } }, ...cos.map((c) => ({ content: sumBy(L, c.id), styles: { fontStyle: 'bold' } })), { content: nL, styles: { fontStyle: 'bold' } }]];
+      S.forEach((p) => body.push(row(p, 'Postre: ')));
+      doc.autoTable({ ...tableStyle(), startY: y + 4, head: [['Plato', ...cos.map((c) => c.name), 'Total']], body, columnStyles: { 0: { cellWidth: 80 } } });
+      y = doc.lastAutoTable.finalY + 12;
+      cos.forEach((c) => {
+        const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
+          const its = o.items.filter(([k]) => item(k)?.day === day);
+          return [o.who, its.filter(([k]) => !item(k)?.dessert).map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name}`).join(', '), its.filter(([k]) => item(k)?.dessert).map(([k]) => item(k)?.name).join(', ') || '-', PAY[o.pay]?.[0] || ''];
+        });
+        if (!rows.length) return;
+        if (y > 250) { doc.addPage(); y = 20; }
+        doc.setFontSize(12); doc.setTextColor(...OLIVE); doc.text(`Reparto · ${c.name} · ${c.delivery} · ${rows.length} pedidos`, 14, y);
+        doc.autoTable({ ...tableStyle(), startY: y + 3, head: [['Trabajador', 'Almuerzo', 'Postre', 'Comprobante']], body: rows });
+        y = doc.lastAutoTable.finalY + 12;
+      });
+      pdfFoot(doc);
+      await saveFile(`Hoja de cocina ${WEEK[day].s} ${WEEK[day].d} dic.pdf`, doc.output('blob'));
+    } catch (e) { console.error(e); toast('No se pudo generar el PDF', 'info'); }
+    pdfBusy = false;
+  };
+  const pdfPedidos = async () => {
+    if (pdfBusy) return; pdfBusy = true;
+    toast('Preparando el PDF de pedidos…', 'download');
+    try {
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-gerad.png');
+      const list = filteredOrders();
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+      const f = state.f || {}; const dayTxt = f.day !== undefined && f.day !== '' ? cap(dayLong(+f.day)) : 'Toda la semana';
+      const y = pdfHead(doc, logo, 'Pedidos', `${dayTxt}${f.co ? ` · ${co(f.co).name}` : ''} · ${list.length} pedidos`);
+      const total = list.reduce((a, o) => a + o.total, 0);
+      doc.autoTable({ ...tableStyle(), startY: y,
+        head: [['N.º', 'Trabajador', 'Empresa', 'Pedido', 'Entrega', 'Importe', 'Comprobante']],
+        body: list.map((o) => [o.no, o.who, co(o.cid).name, plainSummary(o) + (o.edited ? ' (editado)' : ''), o.weekly ? 'Lun 7 a Vie 11' : orderDays(o).map((d) => dayShort(d)).join(', '), money(o.total), PAY[o.pay]?.[0] || '']),
+        foot: [['', '', '', '', 'Total', money(total), '']],
+        showFoot: 'lastPage', footStyles: { fillColor: CREAM, textColor: INK, fontStyle: 'bold' }, columnStyles: { 3: { cellWidth: 92 }, 5: { halign: 'right' } } });
+      pdfFoot(doc);
+      await saveFile(`Pedidos ${dayTxt}.pdf`, doc.output('blob'));
+    } catch (e) { console.error(e); toast('No se pudo generar el PDF', 'info'); }
+    pdfBusy = false;
+  };
+
+
+  /* Admin 9 · Inventario: módulo completo en inventario.js (mismo panel, mismo entorno) */
+  const vInventario = () => (window.GeradInv ? window.GeradInv.view() : '<p class="muted">Cargando inventario…</p>');
+
+  /* Admin 8 · Configuración del negocio */
+  const vConfig = () => {
+    const ex = 181, off = Math.round(ex * CONFIG.weeklyOff) / 100;
+    const sw = (k, on, label) => `<label class="switch"><input type="checkbox" data-cfgb="${k}" ${on ? 'checked' : ''}><i></i><span>${label}</span></label>`;
+    return `
+    ${aTop('Configuración', 'Ajustes del negocio', `<button class="btn btn--sm" data-act="cfg-save">${ico('check')} Guardar cambios</button>`)}
+    <div class="cfg">
+      <section class="card pad cfg__card">
+        <h2 class="h3">${ico('clock')} Pedidos</h2>
+        <div class="field"><label for="c-dl">Hora límite para pedir y editar</label><input id="c-dl" type="time" class="input" data-cfg="deadline" value="${CONFIG.deadline}"></div>
+        <p class="hint">El portal muestra «Pide hasta las ${CONFIG.deadline}» y cierra los pedidos a esa hora.</p>
+      </section>
+      <section class="card pad cfg__card">
+        <h2 class="h3">${ico('cal')} Descuento semanal</h2>
+        ${sw('weeklyOn', CONFIG.weeklyOn, 'Ofrecer pedido semanal con descuento')}
+        <div class="field"><label for="c-off">Porcentaje de descuento</label><div class="suffix"><input id="c-off" type="number" min="0" max="50" step="0.5" class="input" data-cfg="weeklyOff" value="${CONFIG.weeklyOff}"><span>%</span></div></div>
+        <p class="hint" id="cfgPrev">Ejemplo: en un pedido de ${bs(ex)} el descuento es ${bs(off)} El trabajador solo ve «descuento especial» y el monto, nunca el porcentaje.</p>
+      </section>
+      <section class="card pad cfg__card">
+        <h2 class="h3">${ico('qr')} Cobros por QR</h2>
+        <div class="row2"><div class="field"><label for="c-bank">Banco</label><input id="c-bank" class="input" data-cfg="bank" value="${esc(CONFIG.bank)}"></div>
+          <div class="field"><label for="c-no">Número de cuenta</label><input id="c-no" class="input" data-cfg="account.no" value="${esc(CONFIG.account.no)}"></div></div>
+        <div class="field"><label for="c-name">Nombre del titular</label><input id="c-name" class="input" data-cfg="account.name" value="${esc(CONFIG.account.name)}"></div>
+        <div class="cfg__qr"><img src="${esc(QR_FILE)}" alt="QR de cobro actual"><div><b>QR de cobro</b><span class="hint">Se muestra a los trabajadores con la fecha del día («QR válido solo hoy»).</span>
+          <label class="btn btn--ghost btn--sm">${ico('upload')} Subir nuevo QR<input type="file" accept="image/*" data-file="qr" class="sr"></label></div></div>
+      </section>
+      <section class="card pad cfg__card">
+        <h2 class="h3">${ico('shield')} Verificación de comprobantes</h2>
+        <p class="hint" style="margin-top:-4px">Lo que revisa la lectura automática (OCR). El trabajador solo ve «Comprobante recibido» o «no válido».</p>
+        ${sw('ocr.date', CONFIG.ocr.date, 'Fecha del comprobante = fecha del QR')}
+        ${sw('ocr.account', CONFIG.ocr.account, 'Nombre y número de la cuenta destino')}
+        ${sw('ocr.amount', CONFIG.ocr.amount, 'Monto igual al del pedido')}
+        ${sw('ocr.hour', CONFIG.ocr.hour, `Hora razonable (desde ${CONFIG.hourFrom} hasta la hora límite)`)}
+        ${sw('ocr.auto', CONFIG.ocr.auto, 'Aprobar solo si todo coincide; lo dudoso va a «Por revisar»')}
+      </section>
+      <section class="card pad cfg__card">
+        <h2 class="h3">${ico('users')} Accesos</h2>
+        <div class="cfg__codes">${COMPANIES.map((c) => `<div><span class="code">${esc(c.code)}</span><span class="muted small">Trabajadores · ${esc(c.name)}</span></div>`).join('')}</div>
+        <p class="hint">Los trabajadores se registran con el código de su empresa (se crean en Empresas).</p>
+        <span class="label" style="margin-top:10px">Administración y cocina</span>
+        <div class="cfg__codes">${(LIVE.access || []).map((a) => `<div><span class="code" style="letter-spacing:0">${esc(a.email)}</span><span class="muted small">${a.rol === 'admin' ? 'Administración' : 'Pantalla de cocina'}</span>${a.email !== ME?.email ? `<button class="linkbtn" data-act="acc-rm" data-v="${esc(a.email)}">Quitar</button>` : ''}</div>`).join('')}</div>
+        <button class="btn btn--ghost btn--sm" data-act="acc-new">${ico('plus')} Agregar acceso</button>
+        <p class="hint">La persona crea su cuenta en el portal con ese correo (sin código de empresa) y entra directo a su pantalla.</p>
+      </section>
+      <section class="card pad cfg__card">
+        <h2 class="h3">${ico('info')} Aviso en el portal</h2>
+        <div class="field"><label for="c-av">Mensaje para los trabajadores (déjalo vacío para no mostrar nada)</label><input id="c-av" class="input" data-cfg="aviso" value="${esc(CONFIG.aviso || '')}" placeholder="Ej.: El servicio de almuerzo vuelve el lunes 26 de enero"></div>
+      </section>
+    </div>`;
+  };
+
+  /* ==========================================================================
+     Enrutador
+     ========================================================================== */
+  const ROUTES = {
+    acceso: () => vLogin('worker'), admin: () => vLogin('admin'), registro: () => vRegistro(), clave: () => vClave(),
+    inicio: () => wShell('menu', vMenu()), menu: () => wShell('menu', vMenu()), carrito: () => wShell('carrito', vCarrito()), postre: () => wShell('postre', vPostre()),
+    pago: () => wShell('pago', vPago()), comprobante: () => wShell('comprobante', vComprobante()), confirmacion: () => wShell('confirmacion', vConfirmacion()), historial: () => wShell('historial', vHistorial()), editar: () => wShell('editar', vEditar()), reporte: () => wShell('historial', vReporte()),
+    cocina: () => vCocina(),
+    'admin-dashboard': () => aShell('admin-dashboard', vDash()), 'admin-produccion': () => aShell('admin-produccion', vProd()),
+    'admin-pedidos': () => aShell('admin-pedidos', vPedidos()), 'admin-comprobantes': () => aShell('admin-comprobantes', vComprobantes()),
+    'admin-empresas': () => aShell('admin-empresas', vEmpresas()), 'admin-trabajadores': () => aShell('admin-empresas', vEmpresas()),
+    'admin-menus': () => aShell('admin-menus', vMenus()), 'admin-config': () => aShell('admin-config', vConfig()),
+    'admin-inventario': () => aShell('admin-inventario', vInventario()),
+  };
+  const route = () => { const h = location.hash.slice(1); return ROUTES[h] ? h : 'acceso'; };
+  const go = (r) => { if (location.hash.slice(1) === r) render(); else location.hash = r; };
+
+  let lastRoute = null;
+  const render = (keep = false) => {
+    const r = route();
+    const admin = r.startsWith('admin-');
+    // Cada interfaz exige su sesión: sin código válido, vuelve a su pantalla de acceso
+    if (admin && state.session !== 'admin') { location.replace('#admin'); return; }
+    if (WORKER_ROUTES.includes(r) && state.session !== 'worker') { location.replace('#acceso'); return; }
+    if ((r === 'registro' || r === 'acceso' || r === 'admin') && (state.session === 'worker' || state.session === 'admin')) { location.replace(state.session === 'worker' ? '#menu' : '#admin-dashboard'); return; }
+    const y = window.scrollY;
+    $('#app').innerHTML = ROUTES[r]();
+    if (keep && r === lastRoute) { window.scrollTo(0, y); document.querySelectorAll('#app .view').forEach((v) => (v.style.animation = 'none')); }
+    else window.scrollTo(0, 0);
+    lastRoute = r;
+    document.body.dataset.route = r;
+    if (r === 'pago' || r === 'comprobante') window.GeradPagos?.warm(); // prepara el lector de comprobantes mientras paga
+    document.body.classList.toggle('has-cart', cartCount() > 0);
+    document.documentElement.classList.toggle('w-fit', WORKER_ROUTES.includes(r));
+    document.title = r === 'cocina' ? 'Gerad Catering · Cocina' : `Gerad Catering · ${admin || r === 'admin' ? 'Administración' : 'Portal'}`;
+    const sel = $('.day[aria-selected="true"]');
+    if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    fit();
+  };
+
+  /* En el celular cada paso ocupa exactamente la pantalla: el bloque «.fill» crece hasta el botón de abajo */
+  const fit = () => {
+    const main = $('.w-main');
+    if (!main) return;
+    const fill = main.querySelector('.fill');
+    if (innerWidth > 760) { main.style.height = ''; if (fill) fill.style.cssText = ''; return; }
+    const head = $('.w-head')?.getBoundingClientRect().bottom || 0;
+    const tops = [...document.querySelectorAll('.actionbar, .cartbar, .w-tabbar')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.offsetTop); // offsetTop ignora la animación de entrada
+    const vh = window.visualViewport ? window.visualViewport.height : innerHeight;
+    main.style.height = `${Math.max(240, Math.min(vh, ...tops) - head)}px`;
+    if (!fill) return;
+    const h = fill.clientHeight, w = fill.clientWidth;
+    if (fill.classList.contains('menu-list')) {
+      const n = fill.querySelectorAll('.mrow').length || 1;
+      fill.style.setProperty('--img', `${Math.round(Math.max(72, Math.min(h / n - 26, w * 0.38, 170)))}px`);
+      // Pantallas muy bajas: modo compacto (descripción en 2 líneas, foto mínima 64 px) para no generar scroll
+      fill.classList.remove('tight');
+      if (main.scrollHeight > main.clientHeight + 1) { fill.classList.add('tight'); fill.style.setProperty('--img', `${Math.round(Math.max(64, Math.min(h / n - 18, w * 0.3)))}px`); }
+    } else if (fill.classList.contains('cartfill')) {
+      const n = fill.querySelectorAll('.cline').length || 1;
+      fill.style.setProperty('--cimg', `${Math.round(Math.max(52, Math.min((h - 90) / n - 20, 130)))}px`);
+    } else if (fill.classList.contains('qrcard')) {
+      const img = fill.querySelector('img');
+      const other = [...fill.children].filter((c) => c !== img).reduce((a, c) => a + c.offsetHeight + 8, 0);
+      fill.style.setProperty('--qr', `${Math.round(Math.max(150, Math.min(w * 0.86, h - other - 8, 340)))}px`);
+    }
+  };
+  addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => {
+    closeModal();
+    const r = location.hash.slice(1);
+    if (state.editing && !['editar', 'pago', 'comprobante', 'confirmacion'].includes(r)) { state.cart = state.cartBackup || {}; state.cartBackup = null; state.editing = null; state.replacing = false; }
+    if (state.replacing && r !== 'comprobante') state.replacing = false;
+    render();
+  });
+
+  /* ---------- Acciones ---------- */
+  /* Verificación del comprobante. En la etapa funcional un OCR leerá la imagen; aquí se simula el resultado.
+     Revisa: que sea un comprobante, fecha de hoy = fecha del QR, hora razonable, nombre y número de cuenta y monto. */
+  const amountDue = () => (state.replacing && editOrder() ? editOrder().total : cartTotal());
+  const expectedNow = () => (state.swap ? state.swap.amount : state.replacing ? (editOrder()?.total || 0) : payable());
+  const setReceipt = (file) => {
+    if (!file) return;
+    const r = state.receipt = { name: file.name, file, url: file.type && file.type.startsWith('image/') ? URL.createObjectURL(file) : '', check: null };
+    render(true);
+    const expected = expectedNow();
+    const others = new Map(allPays().filter((p) => p.f.txn).map((p) => [p.f.txn, p.no]));
+    const prog = (m) => { const el = $('#ocrProg'); if (!el) return; el.textContent = m.status === 'recognizing text' ? `Leyendo el comprobante… ${Math.round(m.progress * 100)}%` : 'Preparando el lector…'; };
+    if (!window.GeradPagos) { r.check = { ok: true, status: 'revisar', checks: [['Lectura', 'Lector no disponible: lo revisa administración', 'warn']], fields: {}, expected }; render(true); return; }
+    window.GeradPagos.read(file, prog).then((res) => {
+      if (state.receipt !== r) return;
+      const ev = window.GeradPagos.evaluate(res.fields, { expected, who: workerName(), dates: [QR_ISO(), new Date().toLocaleDateString('en-CA')], account: CONFIG.account, otherTxns: others });
+      r.check = { ok: ev.status !== 'no-valido', status: ev.status, checks: ev.checks, fields: res.fields, img: res.img, conf: res.conf, expected };
+      render(true);
+    }).catch(() => {
+      if (state.receipt !== r) return;
+      r.check = { ok: true, status: 'revisar', checks: [['Lectura', 'No se pudo leer automáticamente: lo revisa administración', 'warn']], fields: {}, expected };
+      render(true);
+    });
+  };
+  const sampleReceipt = (bad) => {
+    const now = new Date(); const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    window.GeradPagos?.sample({ amount: r2(expectedNow() - (bad ? 5 : 0)), who: workerName(), date: QR_ISO(), time: t, txn: String(Math.floor(10000000 + Math.random() * 89999999)) }).then(setReceipt);
+  };
+  /* Sube el comprobante a Storage y lo registra en la base: el estado del pedido lo actualiza la base */
+  const recordPay = async (no, kind, expected) => {
+    const c = state.receipt?.check; const file = state.receipt?.file; if (!c || !file) return null;
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+    const path = await DB.upload('comprobantes', file, `${no}.${ext}`);
+    return must(await SB.rpc('registrar_comprobante', { p_numero: no, p_tipo: kind, p_esperado: expected ?? c.expected, p_archivo: path, p_campos: c.fields || {}, p_estado: c.status, p_revisiones: c.checks || [] }));
+  };
+  const doPay = async () => {
+    const done = () => { state.receipt = null; state.qrSaved = false; state.qrHint = false; state.weekly = false; };
+    state.paying = true; render(true);
+    try {
+      if (state.swap) { // paga la diferencia de un cambio de plato
+        const sw = state.swap; const h = state.history.find((x) => x.no === sw.no);
+        const r = await swapRPC(h, sw.from, sw.to);
+        if (+r.por_pagar > 0) await recordPay(sw.no, 'diferencia', +r.por_pagar);
+        state.swap = null; done(); await DB.all();
+        const sh = state.history.find((x) => x.no === sw.no);
+        state.lastOrder = { no: sw.no, items: sh?.items || [], total: sh?.total || +r.total, days: (sh?.dates || []).map((d) => dateShort(d)).join(' · '), updated: true };
+        go('confirmacion'); return;
+      }
+      const h = editOrder();
+      if (state.replacing && h) { // solo cambia el comprobante
+        await recordPay(h.no, 'reemplazo', h.total); state.replacing = false; done(); await DB.all(); liveSave();
+        toast('Comprobante recibido'); go('historial'); return;
+      }
+      const items = cartItems();
+      if (!items.length) { go('menu'); return; }
+      const pairs = items.map(({ d, q }) => [d.id, q]);
+      if (state.editing && h) { // agrega al pedido existente: se paga solo lo agregado
+        const r = must(await SB.rpc('agregar_a_pedido', { p_numero: h.no, p_items: toDBItems(pairs), p_usar_saldo: true }));
+        if (+r.por_pagar > 0) await recordPay(h.no, 'agregado', +r.por_pagar);
+        await DB.all(); liveSave();
+        const nh = state.history.find((x) => x.no === h.no);
+        state.lastOrder = { no: h.no, items: nh?.items || h.items, total: +r.total, days: (nh?.dates || []).map((d) => dateLongISO(d)).join(' · '), updated: true, extra: +r.extra };
+        state.cart = state.cartBackup || {}; state.cartBackup = null; state.editing = null; done();
+        go('confirmacion'); return;
+      }
+      const p = must(await SB.rpc('crear_pedido', { p_items: toDBItems(pairs), p_usar_saldo: true }));
+      const due = r2(+p.total - +p.saldo_usado);
+      if (due > 0) await recordPay(p.numero, 'pedido', due);
+      await DB.all(); liveSave();
+      const nh = state.history.find((x) => x.no === p.numero);
+      state.lastOrder = { no: p.numero, items: nh?.items || pairs, total: +p.total, days: (nh?.dates || []).map((d) => dateLongISO(d)).join(' · ') };
+      state.cart = {}; done();
+      go('confirmacion');
+    } catch (e) {
+      toast(errMsg(e), 'info');
+      reload();
+    } finally { state.paying = false; }
+  };
+  const dateLongISO = (iso) => { const d = parseISO(iso); return `${DIAS[(d.getDay() + 6) % 7]?.[0].toLowerCase() || ''} ${d.getDate()} de ${MESES[d.getMonth()]}`; };
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const a = el.dataset.act;
+    const id = el.dataset.id;
+    switch (a) {
+      case 'inc': {
+        if (item(id) && !canChange(item(id).day)) { toast(`Los pedidos de ese día cerraron a las ${CONFIG.deadline}`, 'info'); break; }
+        const was = weeklyDone();
+        state.cart[id] = (state.cart[id] || 0) + 1;
+        // En modo semanal, al elegir el plato de un día pasa solo al siguiente día pendiente
+        const d = dish(id);
+        if (state.weekly && d && route() === 'menu') { const next = weekDays().find((i) => !daysWithLunch().includes(i)); if (next !== undefined) state.day = next; }
+        if (!was && weeklyDone()) toast('Pedido semanal completo · descuento aplicado');
+        render(true); break;
+      }
+      case 'weekly-on': state.weekly = true; { const next = weekDays().find((i) => !daysWithLunch().includes(i)); if (next !== undefined) state.day = next; } if (route() !== 'menu') { e.preventDefault(); go('menu'); } else render(true); break;
+      case 'qr-again': state.qrSaved = false; state.qrHint = true; render(true); break;
+      case 'weekly-off': state.weekly = false; render(true); break;
+      case 'dec': state.cart[id] = Math.max(0, (state.cart[id] || 0) - 1); if (!state.cart[id]) delete state.cart[id]; render(true); break;
+      case 'day': state.day = +el.dataset.i; render(true); break;
+      case 'logout': e.preventDefault(); logout().then(() => { toast('Sesión cerrada', 'info'); go('acceso'); }); break;
+      case 'admin-logout': logout().then(() => { toast('Sesión de administrador cerrada', 'info'); go('admin'); }); break;
+      case 'login-mode': state.mode = el.dataset.v; state.loginErr = ''; state.loginMsg = ''; render(true); break;
+      case 'qr-download': {
+        const ok = () => { state.qrSaved = true; state.qrHint = false; render(true); };
+        if (qrBlob) { getDownloads().then((dl) => { // dentro de Claude: descarga confirmada por el visor
+          if (dl) return saveFile(`QR-Gerad-${cartTotal()}Bs.png`, qrBlob).then((r) => (r ? ok() : null));
+          const how = downloadQR(() => { toast('QR guardado'); ok(); });
+          if (how === 'preview') { state.qrHint = true; render(true); }
+        }); break; }
+        const how = downloadQR(() => { state.qrSaved = true; state.qrHint = false; toast('QR guardado'); render(true); });
+        if (how === 'preview') { state.qrHint = true; render(true); }
+        break;
+      }
+      case 'qr-done': state.qrSaved = true; state.qrHint = false; break;
+      case 'receipt-sample': sampleReceipt(false); break;
+      case 'receipt-bad': sampleReceipt(true); break;
+      case 'receipt-clear': state.receipt = null; render(true); break;
+      case 'pay': { if (!state.paying) doPay(); break; }
+      case 'edit': // entra a editar: el carrito guarda solo lo que se agrega
+        state.cartBackup = state.cart; state.cart = {}; state.editing = el.dataset.no; state.replacing = false; state.receipt = null; state.qrSaved = false; state.qrHint = false;
+        go('editar'); break;
+      case 'receipt-replace': state.replacing = true; state.receipt = null; go('comprobante'); break;
+      case 'swap-open': {
+        const h = editOrder(); const from = el.dataset.k; const a = item(from); if (!h || !a) break;
+        const opts = DISHES.filter((d) => d.day === a.day && d.id !== from);
+        const w = wallet();
+        openModal({ title: `Cambiar ${a.name}`, submit: 'Cambiar plato', demo: false, body: `<div class="swap-opts">${opts.map((d, i) => { const diff = r2(d.price - a.price); const rest = r2(Math.max(0, diff - w));
+          return `<label class="swap-opt"><input type="radio" name="to" value="${d.id}"${i === 0 ? ' checked' : ''}><img src="${esc(d.img || '')}" alt=""><span><b>${esc(d.name)}</b><small>${bs(d.price)} · ${diff < 0 ? `${bs(-diff)} vuelve a tu saldo` : diff === 0 ? 'mismo precio' : rest === 0 ? `+${bs(diff)} con tu saldo` : `pagas ${bs(rest)} de diferencia`}</small></span></label>`; }).join('')}</div>`,
+          onSubmit: (fd) => { const to = fd.get('to'); closeModal(); startSwap(h, from, to); } });
+        break;
+      }
+      case 'rep-open': state.reportNo = el.dataset.no; state.rep = null; go('reporte'); break;
+      case 'rep-reason': state.rep.reason = el.dataset.v; render(true); break;
+      case 'rep-photo-clear': state.rep.photo = null; render(true); break;
+      case 'rep-send': {
+        const r = state.rep; const h = state.history.find((x) => x.no === r.no); if (!h || !r.reason || state.paying) break;
+        state.paying = true; el.disabled = true;
+        (async () => {
+          let foto = null;
+          if (r.photo) { const blob = await (await fetch(r.photo)).blob(); foto = await DB.upload('reportes', new File([blob], 'foto.jpg', { type: blob.type || 'image/jpeg' }), `${h.no}.jpg`); }
+          must(await SB.from('reportes').insert({ pedido_id: h.id, usuario_id: ME.id, motivo: r.reason, nota: (r.note || '').trim().slice(0, 600), foto }));
+          state.rep = null; liveSave(); await DB.all(); toast('Reporte enviado: te avisaremos la solución'); go('historial');
+        })().catch((e) => { toast(errMsg(e), 'info'); el.disabled = false; }).finally(() => { state.paying = false; });
+        break;
+      }
+      case 'soon': toast(el.dataset.msg || 'Disponible pronto.', 'info'); break;
+      case 'cfg-save': saveConfig().then(() => { toast('Configuración guardada'); reload(); }).catch((er) => toast(errMsg(er), 'info')); break;
+      case 'copy': try { navigator.clipboard.writeText(el.dataset.v).then(() => toast('Código copiado'), () => toast(`Código: ${el.dataset.v}`, 'info')); } catch { toast(`Código: ${el.dataset.v}`, 'info'); } break;
+      case 'rv-tab': state.rvTab = el.dataset.v; state.rvSel = null; render(true); break;
+      case 'ped-tab': state.pedTab = el.dataset.v; render(true); break;
+      case 'cb-tab': state.cbTab = el.dataset.v; render(true); break;
+      case 'rep-tab': state.repTab = el.dataset.v; render(true); break;
+      case 'claim-photo': { const c = LIVE.claims.find((x) => x.id === el.dataset.id); if (c?.photo) { $('#modalRoot').innerHTML = `<div class="modal" data-act="modal-bg"><div class="modal__box" style="max-width:760px"><div class="modal__head"><h2 class="h3">${esc(c.who)} · ${esc(reasonText(c.reason))}</h2><button type="button" class="icon-btn" data-act="modal-close" aria-label="Cerrar">${ico('x')}</button></div><div class="modal__body"><img src="${c.photo}" alt="Foto del pedido" style="width:100%;border-radius:8px"></div></div></div>`; } break; }
+      case 'claim-credit': {
+        const c = LIVE.claims.find((x) => x.id === el.dataset.id); if (!c) break;
+        openModal({ title: `Devolver a ${c.who}`, submit: 'Devolver a su saldo', demo: false, body: `<div class="field"><label for="crAmt">Monto (Bs)</label><input id="crAmt" name="amt" class="input" inputmode="decimal" value="${c.total}"></div><div class="note">${ico('info')}<span>El monto se suma a su saldo a favor y se descuenta solo en su próximo pago.</span></div>`,
+          onSubmit: (fd) => { const amt = r2(Number(String(fd.get('amt')).replace(',', '.')) || 0); if (!(amt > 0)) { toast('Escribe un monto mayor a cero', 'info'); return; }
+            SB.rpc('devolver_saldo', { p_usuario: c.uid, p_monto: amt, p_motivo: `Reporte del pedido ${c.no}: ${reasonText(c.reason)}`, p_reporte: c.id })
+              .then(({ error }) => { if (error) throw error; toast(`${bs(amt)} devueltos al saldo de ${c.who}`); liveSave(); return reload(); }).catch((e) => toast(errMsg(e), 'info')); } });
+        break;
+      }
+      case 'claim-close': {
+        const c = LIVE.claims.find((x) => x.id === el.dataset.id); if (!c) break;
+        openModal({ title: 'Resolver reporte', submit: 'Marcar resuelto', demo: false, body: `<div class="field"><label for="rsN">¿Cómo se resolvió? (queda registrado)</label><input id="rsN" name="note" class="input" value="Se habló con el trabajador"></div>`,
+          onSubmit: (fd) => { const n = String(fd.get('note') || '').trim() || 'Resuelto sin devolución';
+            SB.from('reportes').update({ estado: 'resuelto', resolucion: n, resuelto_en: new Date().toISOString() }).eq('id', c.id)
+              .then(({ error }) => { if (error) throw error; toast('Reporte resuelto'); liveSave(); return reload(); }).catch((e) => toast(errMsg(e), 'info')); } });
+        break;
+      }
+      case 'open-kds': {
+        try { sessionStorage.setItem('gerad-cocina', '1'); } catch { /* sin almacenamiento */ }
+        let url = location.href.split('#')[0] + '#cocina';
+        try { if (window.parent !== window && window.frameElement) url = window.parent.location.href.split('#')[0] + '#portal=cocina'; } catch { /* sin acceso */ }
+        const w = window.open(url, 'gerad-cocina'); if (!w) go('cocina'); break;
+      }
+      case 'kds-st': {
+        const key = `${TODAY}|${el.dataset.k}`; const cur = LIVE.kitchen[key]?.st || 'pend';
+        const next = { pend: 'prep', prep: 'listo', listo: 'pend' }[cur];
+        LIVE.kitchen[key] = { st: next, n: +el.dataset.n }; render(true);
+        SB.from('cocina').upsert({ fecha: WEEK[TODAY].date, clave: el.dataset.k, estado: next, cantidad: +el.dataset.n, actualizado: new Date().toISOString() })
+          .then(({ error }) => { if (error) { toast(errMsg(error), 'info'); reload(); } else liveSave(); });
+        break;
+      }
+      case 'kds-sound': state.kdsSound = !state.kdsSound; if (state.kdsSound) beep(); render(true); break;
+      case 'kds-full': try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch { /* no disponible */ } break;
+      case 'rv-sel': state.rvSel = el.dataset.no; render(true); break;
+      case 'rv-ok': case 'rv-no': {
+        const o = ORDERS.find((x) => x.no === el.dataset.no); if (!o) break;
+        const ok = a === 'rv-ok';
+        const upd = ok ? { pago: 'ok', observacion: null } : { pago: 'invalid', observacion: { k: o.issue?.k || 'admin', t: o.issue?.t ? `${o.issue.t} · marcado no válido por administración` : 'Marcado no válido por administración' } };
+        (async () => {
+          must(await SB.from('pedidos').update(upd).eq('id', o.id));
+          const rp = payOf(o.no); if (rp) must(await SB.from('comprobantes').update({ estado: ok ? 'aprobado' : 'rechazado' }).eq('id', rp.id));
+          toast(ok ? `Pago de ${o.who} aprobado` : `Comprobante de ${o.who} marcado no válido`, ok ? 'check' : 'info');
+          state.rvSel = null; liveSave(); await reload();
+        })().catch((e) => toast(errMsg(e), 'info'));
+        break;
+      }
+      case 'prod-day': state.prodDay = +el.dataset.i; render(true); break;
+      case 'co-workers': case 'co-open': state.coSel = id; state.w.q = ''; state.w.st = ''; go('admin-empresas'); break;
+      case 'co-back': e.preventDefault(); state.coSel = ''; go('admin-empresas'); break;
+      case 'co-new': openModal({
+        title: 'Nueva empresa', submit: 'Crear empresa', demo: false,
+        body: `<div class="field"><label for="cn">Nombre de la empresa</label><input id="cn" name="name" class="input" placeholder="Ej.: Andina Logística" required></div>
+          <div class="row2"><div class="field"><label for="cc2">Código empresarial</label><input id="cc2" name="code" class="input" placeholder="Se genera con el nombre" style="text-transform:uppercase"></div>
+          <div class="field"><label for="ch">Hora de entrega</label><select id="ch" name="hour" class="select"><option>12:00</option><option selected>12:30</option><option>13:00</option></select></div></div>
+          <div class="field"><label for="cd">Lugar de entrega</label><input id="cd" name="place" class="input" placeholder="Ej.: Recepción, piso 2"></div>
+          <div class="field"><label for="cr">Contacto responsable</label><input id="cr" name="contact" class="input" placeholder="Nombre o área"></div>`,
+        onSubmit: (fd) => {
+          const name = String(fd.get('name') || '').trim(); if (!name) { toast('Escribe el nombre de la empresa', 'info'); return; }
+          const base = slug(name).split('.').filter(Boolean).join('-').slice(0, 20) || 'empresa';
+          const id = COMPANIES.some((c) => c.id === base) ? `${base}-${Date.now().toString(36).slice(-3)}` : base;
+          const code = (String(fd.get('code') || '').trim() || `${base.replace(/-/g, '').slice(0, 6)}-${new Date().getFullYear()}`).toUpperCase();
+          SB.from('empresas').insert({ id, nombre: name, codigo: code, color: '#57534d', estado: 'Activa', entrega: `${String(fd.get('place') || '').trim() || 'Por definir'} · ${fd.get('hour')}`, contacto: String(fd.get('contact') || '').trim() })
+            .then(({ error }) => { if (error) throw error; toast(`${name} creada · código ${code}`); return reload(); })
+            .catch((er) => toast(/duplicate|unique/i.test(er.message) ? 'Ese código ya existe. Elige otro.' : errMsg(er), 'info'));
+        },
+      }); break;
+      case 'w-new': {
+        const c = co(state.coSel || COMPANIES[0]?.id); const link = location.href.split('#')[0] + '#registro';
+        openModal({ title: 'Agregar trabajadores', submit: 'Listo', demo: false,
+          body: `<p>Cada trabajador crea su propia cuenta con el código de su empresa. Comparte este mensaje con ${esc(c.name)}:</p>
+            <div class="note" style="display:block;user-select:all">Pide tu almuerzo en Gerad Catering: entra a ${esc(link)} y regístrate con el código <b>${esc(c.code)}</b>.</div>
+            <button type="button" class="btn btn--ghost btn--sm" data-act="copy" data-v="${esc(`Pide tu almuerzo en Gerad Catering: entra a ${link} y regístrate con el código ${c.code}.`)}">${ico('copy')} Copiar mensaje</button>`,
+          onSubmit: () => {} });
+        break;
+      }
+      case 'acc-new': openModal({ title: 'Agregar acceso', submit: 'Agregar',
+        body: `<div class="field"><label for="acE">Correo</label><input id="acE" name="email" type="email" class="input" required></div><div class="field"><label for="acR">Perfil</label><select id="acR" name="rol" class="select"><option value="cocina">Pantalla de cocina</option><option value="admin">Administración</option></select></div>`,
+        onSubmit: (fd) => { const email = String(fd.get('email') || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Revisa el correo', 'info'); return; }
+          SB.from('accesos_especiales').upsert({ email, rol: fd.get('rol') }).then(({ error }) => { if (error) throw error; toast('Acceso agregado'); return reload(); }).catch((er) => toast(errMsg(er), 'info')); } }); break;
+      case 'acc-rm': { const em = el.dataset.v; SB.from('accesos_especiales').delete().eq('email', em).then(({ error }) => { if (error) throw error; toast('Acceso quitado (si ya tenía cuenta, desactívala en su perfil)', 'info'); return reload(); }).catch((er) => toast(errMsg(er), 'info')); break; }
+      case 'w-toggle': {
+        const w = WORKERS.find((x) => x.id === id); if (!w) break;
+        const on = w.status !== 'Activo';
+        openModal({ title: on ? `Reactivar a ${w.name}` : `Desactivar a ${w.name}`, submit: on ? 'Reactivar' : 'Desactivar', demo: false,
+          body: `<p>${on ? 'Podrá volver a ingresar y hacer pedidos.' : 'No podrá ingresar ni hacer pedidos. Sus pedidos anteriores se conservan.'}</p>`,
+          onSubmit: () => SB.from('perfiles').update({ estado: on ? 'Activo' : 'Inactivo' }).eq('id', w.id)
+            .then(({ error }) => { if (error) throw error; toast(on ? `${w.name} reactivado` : `${w.name} desactivado`, 'info'); return reload(); }).catch((er) => toast(errMsg(er), 'info')) });
+        break;
+      }
+      case 'wk': { const v = +el.dataset.v; WEEK_OFFSET = v === 0 ? 0 : WEEK_OFFSET + v; buildWeek(CONFIG.deadline); state.meDay = 0; reload(false); break; }
+      case 'me-copy': {
+        const prev = WEEK.map((w) => { const d = parseISO(w.date); d.setDate(d.getDate() - 7); return isoLocal(d); });
+        (async () => {
+          const rows = must(await SB.from('menu').select('*').in('fecha', prev));
+          if (!rows.length) { toast('La semana anterior no tiene menú para copiar', 'info'); return; }
+          const map = Object.fromEntries(prev.map((p, i) => [p, WEEK[i].date]));
+          must(await SB.from('menu').upsert(rows.map((r) => ({ fecha: map[r.fecha], cat_id: r.cat_id, orden: r.orden })), { onConflict: 'fecha,cat_id', ignoreDuplicates: true }));
+          must(await SB.from('menu_dias').upsert(WEEK.map((w) => ({ fecha: w.date, publicado: false })), { onConflict: 'fecha', ignoreDuplicates: true }));
+          toast('Menú copiado como borrador: revísalo y publícalo'); await reload();
+        })().catch((er) => toast(errMsg(er), 'info'));
+        break;
+      }
+      case 'me-day': state.meDay = +el.dataset.i; render(true); break;
+      case 'me-tab': state.meTab = el.dataset.v; render(true); break;
+      case 'cat-kind': state.catKind = el.dataset.v; render(true); break;
+      case 'cat-new': case 'cat-edit': {
+        const c = a === 'cat-edit' ? catItem(id) : null;
+        openModal({
+          title: c ? 'Editar plato' : 'Añadir plato', submit: c ? 'Guardar' : 'Añadir a Platos', demo: false,
+          body: catForm(c || { type: state.catKind || 'plato' }),
+          onSubmit: (fd) => {
+            const f = fd.get('photo');
+            const v = { tipo: fd.get('type'), nombre: String(fd.get('name') || '').trim(), descripcion: String(fd.get('desc') || '').trim(), precio: Math.max(0, Math.round((+fd.get('price') || 0) * 100) / 100), etiqueta: fd.get('tag') || '' };
+            if (!v.nombre) { toast('Escribe el nombre del plato', 'info'); return; }
+            (async () => {
+              const cid = c ? c.id : `${slug(v.nombre).split('.').filter(Boolean).join('-').slice(0, 30) || 'plato'}-${Date.now().toString(36).slice(-4)}`;
+              if (f && f.size) {
+                const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+                const path = `${cid}-${Date.now().toString(36)}.${ext}`;
+                must(await SB.storage.from('platos').upload(path, f, { contentType: f.type, upsert: true }));
+                v.imagen = SB.storage.from('platos').getPublicUrl(path).data.publicUrl;
+              }
+              if (c) must(await SB.from('catalogo').update(v).eq('id', c.id)); else must(await SB.from('catalogo').insert({ id: cid, ...v }));
+              state.catKind = v.tipo; state.catQ = '';
+              toast(c ? `${v.nombre} actualizado en todos los menús` : `${v.nombre} añadido a Platos`); await reload();
+            })().catch((er) => toast(errMsg(er), 'info'));
+          },
+        });
+        break;
+      }
+      case 'menu-pick': {
+        const day = +el.dataset.i;
+        const inDay = new Set(DISHES.filter((d) => d.day === day).map((d) => d.cat));
+        openModal({
+          title: 'Elegir platos del día', submit: 'Listo', demo: false,
+          body: `<div class="pick">${CATALOG.filter((c) => c.type === 'plato' && c.active !== false).map((c) => `<label class="pick__i"><input type="checkbox" name="cat" value="${c.id}"${inDay.has(c.id) ? ' checked' : ''}>${catThumb(c, 44)}<span><b>${esc(c.name)}</b><small>${bs(c.price)}</small></span></label>`).join('')}</div>
+            <p class="hint" style="margin-top:10px">¿Falta un plato? Regístralo en Platos con «Añadir plato».</p>`,
+          onSubmit: (fd) => {
+            const want = new Set(fd.getAll('cat')); const date = WEEK[day].date;
+            const out = [...inDay].filter((x) => !want.has(x)), add = [...want].filter((x) => !inDay.has(x));
+            (async () => {
+              if (out.length) must(await SB.from('menu').delete().eq('fecha', date).in('cat_id', out));
+              if (add.length) must(await SB.from('menu').insert(add.map((x, k) => ({ fecha: date, cat_id: x, orden: inDay.size + k }))));
+              must(await SB.from('menu_dias').upsert({ fecha: date, publicado: PUBLISHED[day] }, { onConflict: 'fecha' }));
+              toast('Menú del día actualizado'); await reload();
+            })().catch((er) => toast(errMsg(er), 'info'));
+          },
+        });
+        break;
+      }
+      case 'menu-rm': {
+        const d = dish(id); if (!d) break;
+        SB.from('menu').delete().eq('fecha', WEEK[d.day].date).eq('cat_id', d.cat)
+          .then(({ error }) => { if (error) throw error; toast(`${d.name} quitado de este día`, 'info'); return reload(); }).catch((er) => toast(errMsg(er), 'info'));
+        break;
+      }
+      case 'pdf-cocina': pdfCocina(); break;
+      case 'pdf-pedidos': pdfPedidos(); break;
+      case 'preview': state.day = +el.dataset.i; go('menu'); break;
+      case 'zoom': {
+        const p = item(id); if (!p) break;
+        $('#modalRoot').innerHTML = `<div class="modal zoom" data-act="modal-bg" role="dialog" aria-modal="true" aria-label="${esc(p.name)}">
+          <div class="zoom__box">
+            <button type="button" class="icon-btn zoom__x" data-act="modal-close" aria-label="Cerrar">${ico('x')}</button>
+            <img class="zoom__img" src="${esc(p.img)}" alt="${esc(p.name)}">
+            <div class="zoom__t">
+              <div class="mrow__h"><h2>${esc(p.name)}</h2><span class="mprice">${bs(p.price)}</span></div>
+              <p>${esc(p.desc)}</p>
+              <button type="button" class="btn btn--block" data-act="zoom-add" data-id="${id}">${ico('plus')} Añadir al pedido</button>
+            </div>
+          </div></div>`;
+        setTimeout(() => $('.zoom__x')?.focus(), 30);
+        break;
+      }
+      case 'zoom-add': closeModal(); if (item(id) && !canChange(item(id).day)) { toast(`Los pedidos de ese día cerraron a las ${CONFIG.deadline}`, 'info'); break; } state.cart[id] = (state.cart[id] || 0) + 1; render(true); break;
+      case 'modal-close': closeModal(); break;
+      case 'modal-bg': if (e.target === el) closeModal(); break;
+      default: break;
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.menuDessert !== undefined) {
+      const day = +t.dataset.menuDessert; const date = WEEK[day].date; const old = DESSERTS.filter((x) => x.day === day).map((x) => x.cat);
+      const c = catItem(t.value);
+      (async () => {
+        if (old.length) must(await SB.from('menu').delete().eq('fecha', date).in('cat_id', old));
+        if (c) must(await SB.from('menu').insert({ fecha: date, cat_id: c.id, orden: 99 }));
+        must(await SB.from('menu_dias').upsert({ fecha: date, publicado: PUBLISHED[day] }, { onConflict: 'fecha' }));
+        toast(c ? `Postre del día: ${c.name}` : 'Día sin postre'); await reload();
+      })().catch((er) => toast(errMsg(er), 'info'));
+    }
+    if (t.matches('[data-file="cat-photo"]') && t.files[0]) {
+      const lab = t.closest('label'); const url = URL.createObjectURL(t.files[0]);
+      lab.querySelector('svg, img')?.replaceWith(Object.assign(document.createElement('img'), { src: url, className: 'cf-prev', alt: '' }));
+      lab.querySelector('b').textContent = 'Foto lista';
+    }
+    if (t.matches('[data-act="publish"]')) {
+      const i = +t.dataset.i; const on = t.checked;
+      if (on && !DISHES.some((d) => d.day === i)) { t.checked = false; toast('Agrega al menos un plato antes de publicar', 'info'); return; }
+      SB.from('menu_dias').upsert({ fecha: WEEK[i].date, publicado: on }, { onConflict: 'fecha' })
+        .then(({ error }) => { if (error) throw error; toast(on ? 'Menú publicado: ya lo ven los trabajadores' : 'Menú retirado del portal', on ? 'check' : 'info'); return reload(); })
+        .catch((er) => { toast(errMsg(er), 'info'); reload(); });
+    }
+    if (t.matches('[data-file="receipt"]')) setReceipt(t.files[0]);
+    if (t.matches('[data-file="claim"]') && t.files[0]) shrinkPhoto(t.files[0]).then((u) => { if (state.rep) { state.rep.photo = u; render(true); } }).catch((er) => toast(er.message, 'info'));
+    if (t.matches('[data-file="dessert"]') && t.files[0]) { const p = DESSERTS.find((x) => x.id === t.dataset.id); if (p) { p.img = URL.createObjectURL(t.files[0]); toast('Foto del postre actualizada'); render(true); } }
+    if (t.dataset.cfgb) { const path = t.dataset.cfgb.split('.'); let o = CONFIG; while (path.length > 1) o = o[path.shift()]; o[path[0]] = t.checked; state.cfgDirty = true; render(true); }
+    if (t.matches('[data-file="qr"]') && t.files[0]) {
+      const f = t.files[0]; const ext = (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+      const path = `qr-cobro-${Date.now().toString(36)}.${ext}`;
+      SB.storage.from('platos').upload(path, f, { contentType: f.type, upsert: true }).then(({ error }) => {
+        if (error) throw error;
+        CONFIG.qrUrl = SB.storage.from('platos').getPublicUrl(path).data.publicUrl; QR_FILE = CONFIG.qrUrl; qrBlob = f;
+        return saveConfig().then(() => toast('Nuevo QR de cobro guardado'));
+      }).catch((er) => toast(errMsg(er), 'info'));
+    }
+    if (t.matches('[data-file="dish"]') && t.files[0]) {
+      const d = dish(t.dataset.id); if (d) { d.img = URL.createObjectURL(t.files[0]); toast('Fotografía actualizada en la vista previa'); render(true); }
+    }
+    if (t.matches('[data-ed="tag"]')) { const d = dish(t.dataset.id); if (d) d.tag = t.value; }
+  });
+
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.dataset.catq !== undefined) {
+      state.catQ = t.value; const kind = state.catKind || 'plato'; const q = t.value.toLowerCase();
+      const g = document.getElementById('catGrid'); if (g) g.innerHTML = catCards(CATALOG.filter((c) => c.type === kind && (!q || c.name.toLowerCase().includes(q))));
+    }
+    if (t.dataset.cfg) {
+      const path = t.dataset.cfg.split('.'); let o = CONFIG; while (path.length > 1) o = o[path.shift()];
+      o[path[0]] = t.type === 'number' ? Math.max(0, Math.min(50, +t.value || 0)) : t.value; state.cfgDirty = true;
+      const pv = document.getElementById('cfgPrev');
+      if (pv) pv.textContent = `Ejemplo: en un pedido de ${bs(181)} el descuento es ${bs(Math.round(181 * CONFIG.weeklyOff) / 100)} El trabajador solo ve «descuento especial» y el monto, nunca el porcentaje.`;
+    }
+    if (t.dataset.filter) {
+      state.f[t.dataset.filter] = t.value;
+      $('#ordBody').innerHTML = orderRows();
+      $('#ordCount').textContent = `${filteredOrders().length} de ${ORDERS.length} pedidos`;
+    }
+    if (t.dataset.rep && state.rep) state.rep[t.dataset.rep] = t.value;
+    if (t.dataset.wfilter) {
+      state.w[t.dataset.wfilter] = t.value;
+      $('#wBody').innerHTML = workerRows();
+      $('#wCount').textContent = `${filteredWorkers().length} trabajadores`;
+    }
+    if (t.dataset.ded) { const p = DESSERTS.find((x) => x.id === t.dataset.id); if (p) p[t.dataset.ded] = t.dataset.ded === 'price' ? Math.max(0, Math.round(+t.value || 0)) : t.value; }
+    if (t.dataset.ed && t.dataset.ed !== 'tag') {
+      const d = dish(t.dataset.id); if (!d) return;
+      d[t.dataset.ed] = t.dataset.ed === 'price' ? Math.max(0, Math.round(+t.value || 0)) : t.value;
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    const f = e.target.dataset.form;
+    if (!f) return;
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const busy = (v) => { state.busy = v; render(true); };
+    if (f === 'login' || f === 'kds-login') {
+      const email = String(fd.get('email') || '').trim().toLowerCase(), password = String(fd.get('password') || '');
+      state.loginMsg = '';
+      if (!email || !password) { state.loginErr = 'Escribe tu correo y tu contraseña.'; render(true); return; }
+      state.loginErr = ''; busy(true);
+      SB.auth.signInWithPassword({ email, password }).then(async ({ data, error }) => {
+        if (error) { state.busy = false; state.loginErr = /confirm/i.test(error.message) ? 'Primero confirma tu correo: abre el enlace que te enviamos.' : 'Correo o contraseña incorrectos.'; render(true); return; }
+        const want = f === 'kds-login' ? 'cocina' : route() === 'admin' ? 'admin' : 'worker';
+        const to = await enter(data.user);
+        state.busy = false;
+        if (want === 'admin' && state.session !== 'admin') { state.loginErr = 'Esta cuenta no tiene acceso a la administración.'; await logout(true); go('admin'); return; }
+        if (want === 'cocina') { render(); return; }
+        go(to);
+      }).catch((e) => { state.busy = false; state.loginErr = errMsg(e); render(true); });
+      return;
+    }
+    if (f === 'reset') {
+      const email = String(fd.get('email') || '').trim().toLowerCase();
+      if (!email) { state.loginErr = 'Escribe tu correo.'; render(true); return; }
+      state.loginErr = ''; busy(true);
+      SB.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] }).then(({ error }) => {
+        state.busy = false;
+        if (error) state.loginErr = errMsg(error); else { state.mode = ''; state.loginMsg = 'Si el correo está registrado, te llegará un enlace para crear tu contraseña nueva. Revisa también Spam.'; }
+        render(true);
+      });
+      return;
+    }
+    if (f === 'clave') {
+      const password = String(fd.get('password') || '');
+      if (password.length < 8) { state.loginErr = 'La contraseña debe tener al menos 8 caracteres.'; render(true); return; }
+      busy(true);
+      SB.auth.updateUser({ password }).then(async ({ data, error }) => {
+        state.busy = false;
+        if (error) { state.loginErr = errMsg(error); render(true); return; }
+        state.loginErr = ''; toast('Contraseña actualizada'); go(await enter(data.user));
+      });
+      return;
+    }
+    if (f === 'registro') {
+      const first = String(fd.get('first') || '').trim(), last = String(fd.get('last') || '').trim(), code = String(fd.get('code') || '').trim().toUpperCase();
+      state.loginMsg = '';
+      if (!first) { state.loginErr = 'Escribe tu nombre.'; render(true); return; }
+      if (state.session === 'pending') { // ya confirmó su correo: solo falta el perfil
+        busy(true);
+        SB.rpc('completar_registro', { p_nombre: first, p_apellido: last, p_codigo: code }).then(async ({ error }) => {
+          state.busy = false;
+          if (error) { state.loginErr = errMsg(error); render(true); return; }
+          state.loginErr = ''; const { data } = await SB.auth.getUser(); go(await enter(data.user)); toast(`Bienvenido, ${first}`);
+        });
+        return;
+      }
+      const email = String(fd.get('email') || '').trim().toLowerCase(), password = String(fd.get('password') || '');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { state.loginErr = 'Revisa tu correo electrónico.'; render(true); return; }
+      if (password.length < 8) { state.loginErr = 'La contraseña debe tener al menos 8 caracteres.'; render(true); return; }
+      state.loginErr = ''; busy(true);
+      SB.auth.signUp({ email, password, options: { data: { first, last, code }, emailRedirectTo: location.href.split('#')[0] } }).then(async ({ data, error }) => {
+        state.busy = false;
+        if (error) { state.loginErr = /registered|exists/i.test(error.message) ? 'Ese correo ya tiene cuenta. Ingresa con tu contraseña.' : errMsg(error); render(true); return; }
+        if (!data.session) { state.loginMsg = `Te enviamos un correo a ${email}. Ábrelo y toca el enlace para activar tu cuenta; después ingresa aquí.`; go('acceso'); return; }
+        const to = await enter(data.user);
+        if (state.session !== 'worker' && state.session !== 'admin') { render(true); return; }
+        toast(`Bienvenido, ${first}`); go(to);
+      }).catch((e) => { state.busy = false; state.loginErr = errMsg(e); render(true); });
+      return;
+    }
+    if (f === 'modal' && modalSubmit) { modalSubmit(fd); closeModal(); render(true); }
+  });
+
+  // Arrastrar y soltar comprobante
+  document.addEventListener('dragover', (e) => { const d = e.target.closest?.('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('is-over'); } });
+  document.addEventListener('dragleave', (e) => { e.target.closest?.('[data-drop]')?.classList.remove('is-over'); });
+  document.addEventListener('drop', (e) => { const d = e.target.closest?.('[data-drop]'); if (d) { e.preventDefault(); setReceipt(e.dataTransfer.files[0]); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('#modalRoot').innerHTML) closeModal();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); }
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.classList?.contains('day')) {
+      state.day = Math.min(4, Math.max(0, state.day + (e.key === 'ArrowRight' ? 1 : -1))); render(true); $('.day[aria-selected="true"]')?.focus();
+    }
+  });
+
+  /* ---------- Sesión ----------
+     Al entrar se busca el perfil; si la cuenta es nueva se completa con los datos del registro.
+     Cada perfil abre su interfaz: trabajador (portal), administración (panel) o cocina (pantalla de cocina). */
+  const firstOpenDay = () => { const d = weekDays().find((i) => canChange(i)); return d === undefined ? Math.max(0, Math.min(4, TODAY)) : d; };
+  async function enter(user) {
+    let prof = must(await SB.from('perfiles').select('*').eq('id', user.id).maybeSingle());
+    if (!prof) {
+      const md = user.user_metadata || {};
+      if (md.code || md.first) { const r = await SB.rpc('completar_registro', { p_nombre: md.first || '', p_apellido: md.last || '', p_codigo: md.code || '' }); if (r.error) state.loginErr = errMsg(r.error); else prof = r.data; }
+    }
+    if (!prof) { ME = null; state.session = 'pending'; return 'registro'; }
+    if (prof.estado !== 'Activo') { await logout(true); state.loginErr = 'Tu cuenta está desactivada. Habla con Gerad.'; return 'acceso'; }
+    ME = prof; state.loginErr = ''; state.loginMsg = '';
+    state.worker = { first: prof.nombre, last: prof.apellido, email: prof.email, cid: prof.empresa_id, code: '' };
+    state.session = prof.rol === 'trabajador' ? 'worker' : prof.rol === 'admin' ? 'admin' : 'cocina';
+    await DB.all(); listen();
+    state.day = firstOpenDay(); state.meDay = 0;
+    return state.session === 'worker' ? 'menu' : state.session === 'admin' ? 'admin-dashboard' : 'cocina';
+  }
+  async function logout(silent) {
+    try { await SB?.auth.signOut(); } catch { /* sin conexión */ }
+    if (rtChannel) { try { SB.removeChannel(rtChannel); } catch { /* */ } rtChannel = null; }
+    ME = null; state.session = null; state.cart = {}; state.history = []; ORDERS = []; LIVE.claims = []; LIVE.pays = []; LIVE.wallet = {};
+    if (!silent) state.loginErr = '';
+  }
+  const booted = (async () => {
+    if (!SB) { state.loginErr = 'No se pudo cargar la conexión con la base de datos. Revisa tu internet y recarga la página.'; return; }
+    SB.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { state.session = 'recovery'; setTimeout(() => go('clave'), 0); } });
+    try {
+      const { data } = await SB.auth.getSession();
+      if (data.session && route() !== 'clave') {
+        const to = await enter(data.session.user);
+        const r = route();
+        const fits = (state.session === 'worker' && WORKER_ROUTES.includes(r)) || (state.session === 'admin' && (r.startsWith('admin-') || r === 'cocina')) || (state.session === 'cocina' && r === 'cocina');
+        if (!fits) location.replace(`#${to}`);
+      }
+    } catch (e) { state.loginErr = errMsg(e); }
+    render();
+  })();
+  // Al volver a la pestaña (por ejemplo, después de la hora límite) se actualizan semana y pedidos
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) reload(); });
+  setInterval(() => { if (ME && !document.hidden) { const was = TODAY; buildWeek(CONFIG.deadline); if (was !== TODAY) reload(); else if (route() !== 'cocina' && !$('#modalRoot').innerHTML && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) render(true); } }, 60000);
+
+  // Sin zoom: bloquea el gesto de pellizcar en iOS (el doble toque lo evita touch-action en CSS)
+  /* Pantalla de carga: se va cuando todo está listo (fotos, logo, QR y fuentes) y la escritura terminó */
+  {
+    const srcs = ['assets/logo-gerad.png', QR_FILE].filter(Boolean);
+    const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; });
+    const minShow = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 2300));
+    const ready = Promise.all([...srcs.map(load), document.fonts ? document.fonts.ready.catch(() => {}) : null, minShow, booted]);
+    const limit = new Promise((ok) => setTimeout(ok, 8000)); // nunca más de 8 s, aunque la red esté lenta
+    Promise.race([ready, limit]).then(() => {
+      const l = $('#loader');
+      if (!l) return;
+      fit();
+      const finish = () => { l.classList.add('out'); setTimeout(() => l.remove(), 600); };
+      // Segunda animación: el logo de la carga viaja hasta su lugar en la pantalla (logo de acceso o del encabezado)
+      const ld = l.querySelector('.ld');
+      const target = $('.login__logo') || $('.w-head .logo-mark img') || $('.a-side .logo-mark img');
+      if (!ld || !target || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+      const a = ld.getBoundingClientRect(), b = target.getBoundingClientRect();
+      const s = b.width / a.width;
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      target.style.opacity = '0';
+      ld.style.transition = 'transform .9s cubic-bezier(.65, 0, .25, 1)';
+      requestAnimationFrame(() => { l.classList.add('fly'); ld.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`; });
+      // Al llegar, la imagen es idéntica al logo de destino: el cambio es invisible
+      setTimeout(() => { target.style.opacity = ''; l.remove(); }, 920);
+    });
+  }
+  ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+  // Herramientas compartidas con el módulo de inventario (inventario.js)
+  window.__gerad = { rerender: () => render(true), toast, ico, esc, aTop, chip, miles, initials, saveFile, libsPDF, loadScript, live: () => LIVE, liveSave: () => { liveSave(); if (ME?.rol === 'admin') DB.saveDoc('conciliacion', LIVE.recon).catch((e) => toast(errMsg(e), 'info')); }, pays: allPays, db: DB, sb: SB, me: () => ME, signed: (b, p) => DB.signed(b, p) };
+  render();
+}
