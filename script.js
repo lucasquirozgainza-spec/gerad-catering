@@ -793,8 +793,8 @@
   };
   const vCocina = () => {
     document.title = 'Gerad Catering · Cocina';
-    const ok = state.session === 'admin' || state.session === 'cocina';
-    if (!ok) return `<div class="kds kds--login"><form class="kds-login" data-form="kds-login"><img src="assets/logo-gerad-marfil.png" alt="Gerad"><h1>Pantalla de cocina</h1><input class="input" name="email" type="email" placeholder="Correo de cocina" autocomplete="email" required><input class="input" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>${state.loginErr ? `<p>${esc(state.loginErr)}</p>` : ''}<button class="btn">Entrar</button></form></div>`;
+    const ok = state.session === 'admin';
+    if (!ok) { state.after = 'cocina'; setTimeout(() => go('admin'), 0); return ''; } // entra con la misma cuenta de administración
     if (TODAY < 0 || TODAY > 4) return `<div class="kds kds--login"><div class="kds-login"><img src="assets/logo-gerad-marfil.png" alt="Gerad"><h1>Hoy no hay servicio</h1><p>La pantalla muestra los pedidos de lunes a viernes.</p></div></div>`;
     const day = TODAY;
     const L = prodFor(day), Sw = prodFor(day, true);
@@ -1366,10 +1366,10 @@
         <h2 class="h3">${ico('users')} Accesos</h2>
         <div class="cfg__codes">${COMPANIES.map((c) => `<div><span class="code">${esc(c.code)}</span><span class="muted small">Trabajadores · ${esc(c.name)}</span></div>`).join('')}</div>
         <p class="hint">Los trabajadores se registran con el código de su empresa (se crean en Empresas).</p>
-        <span class="label" style="margin-top:10px">Administración y cocina</span>
-        <div class="cfg__codes">${(LIVE.access || []).map((a) => `<div><span class="code" style="letter-spacing:0">${esc(a.email)}</span><span class="muted small">${a.rol === 'admin' ? 'Administración' : 'Pantalla de cocina'}</span>${a.email !== ME?.email ? `<button class="linkbtn" data-act="acc-rm" data-v="${esc(a.email)}">Quitar</button>` : ''}</div>`).join('')}</div>
+        <span class="label" style="margin-top:10px">Administración</span>
+        <div class="cfg__codes">${(LIVE.access || []).filter((a) => a.rol === 'admin').map((a) => `<div><span class="code" style="letter-spacing:0">${esc(a.email)}</span><span class="muted small">Administración</span>${a.email !== ME?.email ? `<button class="linkbtn" data-act="acc-rm" data-v="${esc(a.email)}">Quitar</button>` : ''}</div>`).join('')}</div>
         <button class="btn btn--ghost btn--sm" data-act="acc-new">${ico('plus')} Agregar acceso</button>
-        <p class="hint">La persona crea su cuenta en el portal con ese correo (sin código de empresa) y entra directo a su pantalla.</p>
+        <p class="hint">Con la cuenta de administración se entra al panel y a la pantalla de cocina.</p>
       </section>
       <section class="card pad cfg__card">
         <h2 class="h3">${ico('shield')} Mi cuenta</h2>
@@ -1731,9 +1731,9 @@
         break;
       }
       case 'acc-new': openModal({ title: 'Agregar acceso', submit: 'Agregar',
-        body: `<div class="field"><label for="acE">Correo</label><input id="acE" name="email" type="email" class="input" required></div><div class="field"><label for="acR">Perfil</label><select id="acR" name="rol" class="select"><option value="cocina">Pantalla de cocina</option><option value="admin">Administración</option></select></div>`,
+        body: `<div class="field"><label for="acE">Correo</label><input id="acE" name="email" type="email" class="input" required></div>`,
         onSubmit: (fd) => { const email = String(fd.get('email') || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Revisa el correo', 'info'); return; }
-          SB.from('accesos_especiales').upsert({ email, rol: fd.get('rol') }).then(({ error }) => { if (error) throw error; toast('Acceso agregado'); return reload(); }).catch((er) => toast(errMsg(er), 'info')); } }); break;
+          SB.from('accesos_especiales').upsert({ email, rol: 'admin' }).then(({ error }) => { if (error) throw error; toast('Acceso agregado'); return reload(); }).catch((er) => toast(errMsg(er), 'info')); } }); break;
       case 'acc-rm': { const em = el.dataset.v; SB.from('accesos_especiales').delete().eq('email', em).then(({ error }) => { if (error) throw error; toast('Acceso quitado (si ya tenía cuenta, desactívala en su perfil)', 'info'); return reload(); }).catch((er) => toast(errMsg(er), 'info')); break; }
       case 'w-toggle': {
         const w = WORKERS.find((x) => x.id === id); if (!w) break;
@@ -1926,8 +1926,8 @@
         const to = await enter(data.user);
         state.busy = false;
         if (want === 'admin' && state.session !== 'admin') { state.loginErr = 'Esta cuenta no tiene acceso a la administración.'; await logout(true); go('admin'); return; }
-        if (want === 'cocina') { render(); return; }
-        go(to);
+        const back = state.session === 'admin' && state.after; state.after = '';
+        go(back || to);
       }).catch((e) => { state.busy = false; state.loginErr = errMsg(e); render(true); });
       return;
     }
