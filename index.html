@@ -759,7 +759,6 @@ function renderCotizar(sub) {
   const res = sub === 'reservar'; const key = res ? 'evt' : 'cat';
   const bg = COT_BG[key];
   document.body.style.backgroundColor = bg; document.body.style.setProperty('--neu-bg', bg);
-  const eb = $('#cotEyebrow'); eb.textContent = res ? 'Eventos' : 'Catering empresarial';
   [['tabCot', !res], ['tabRes', res]].forEach(([id, on]) => { const t = $('#' + id); t.className = `rounded-full px-5 py-3 text-sm font-semibold text-bosque transition${on ? ' neu' : ''}`; t.setAttribute('aria-selected', String(on)); });
   const box = $('#cotBox');
   if (cotShown === key && box.innerHTML) return;
