@@ -198,8 +198,9 @@
     },
     async staff() {
       const from = WEEK[0].date, to = WEEK[4].date;
-      const per = must(await SB.from('perfiles').select('*').order('nombre'));
-      const ids = [...new Set(must(await SB.from('pedido_items').select('pedido_id').gte('fecha', from).lte('fecha', to)).map((x) => x.pedido_id))];
+      const [perR, idsR] = await Promise.all([SB.from('perfiles').select('*').order('nombre'), SB.from('pedido_items').select('pedido_id').gte('fecha', from).lte('fecha', to)]);
+      const per = must(perR);
+      const ids = [...new Set(must(idsR).map((x) => x.pedido_id))];
       const ped = ids.length ? must(await SB.from('pedidos').select('*, pedido_items(*), perfiles(nombre,apellido,email)').in('id', ids).order('creado')) : [];
       ORDERS = ped.map(mapOrder);
       const counts = {};
@@ -423,7 +424,7 @@
     </div>
     <form data-form="login" novalidate>
       <div class="field"><label for="em">Correo electrónico</label><input id="em" name="email" type="email" class="input" autocomplete="email" inputmode="email" required${state.loginErr ? ' aria-invalid="true" aria-describedby="lerr"' : ''}></div>
-      <div class="field"><label for="pw">Contraseña</label><input id="pw" name="password" type="password" class="input" autocomplete="current-password" required></div>
+      <div class="field"><label for="pw">Contraseña</label><span class="pw"><input id="pw" name="password" type="password" class="input" autocomplete="current-password" required><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>
       ${loginNote()}
       <button class="btn btn--block"${state.busy ? ' disabled' : ''}>${state.busy ? 'Ingresando…' : `Ingresar ${ico('right')}`}</button>
       <button type="button" class="linkbtn" data-act="login-mode" data-v="reset">Olvidé mi contraseña</button>
@@ -453,7 +454,7 @@
       </div>
       <div class="field"><label for="cc">Código empresarial</label><input id="cc" name="code" class="input input--code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Te lo da tu empresa"></div>
       ${pend ? '' : `<div class="field"><label for="em">Correo electrónico</label><input id="em" name="email" type="email" class="input" autocomplete="email" inputmode="email" required></div>
-      <div class="field"><label for="pw">Contraseña</label><input id="pw" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"></div>`}
+      <div class="field"><label for="pw">Contraseña</label><span class="pw"><input id="pw" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`}
       ${loginNote()}
       <button class="btn btn--block"${state.busy ? ' disabled' : ''}>${state.busy ? 'Creando tu cuenta…' : `${pend ? 'Entrar a mi portal' : 'Crear cuenta'} ${ico('right')}`}</button>
       <a href="#acceso" class="btn btn--ghost btn--block"${pend ? ' data-act="logout"' : ''}>${ico('left')} Ya tengo cuenta</a>
@@ -467,7 +468,7 @@
     ${loginBrand(true)}
     <div class="login__title"><span class="eyebrow">Recuperar acceso</span><h1 class="display">Crea tu contraseña nueva</h1></div>
     <form data-form="clave" novalidate>
-      <div class="field"><label for="pw">Contraseña nueva</label><input id="pw" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"></div>
+      <div class="field"><label for="pw">Contraseña nueva</label><span class="pw"><input id="pw" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>
       ${loginNote()}
       <button class="btn btn--block"${state.busy ? ' disabled' : ''}>Guardar y entrar ${ico('right')}</button>
     </form>
@@ -1551,6 +1552,7 @@
       case 'day': state.day = +el.dataset.i; render(true); break;
       case 'logout': e.preventDefault(); logout().then(() => { toast('Sesión cerrada', 'info'); go('acceso'); }); break;
       case 'admin-logout': logout().then(() => { toast('Sesión de administrador cerrada', 'info'); go('admin'); }); break;
+      case 'pw-eye': { const inp = el.parentElement.querySelector('input'); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña'); el.classList.toggle('is-on', show); inp.focus(); break; }
       case 'login-mode': state.mode = el.dataset.v; state.loginErr = ''; state.loginMsg = ''; render(true); break;
       case 'qr-download': {
         const ok = () => { state.qrSaved = true; state.qrHint = false; render(true); };
