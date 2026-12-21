@@ -1378,9 +1378,9 @@
         <div class="cfg__codes">${COMPANIES.map((c) => `<div><span class="code">${esc(c.code)}</span><span class="muted small">Trabajadores · ${esc(c.name)}</span></div>`).join('')}</div>
         <p class="hint">Los trabajadores se registran con el código de su empresa (se crean en Empresas).</p>
         <span class="label" style="margin-top:10px">Administración</span>
-        <div class="cfg__codes">${(LIVE.access || []).filter((a) => a.rol === 'admin').map((a) => `<div><span class="code" style="letter-spacing:0">${esc(a.email)}</span><span class="muted small">Administración</span>${a.email !== ME?.email ? `<button class="linkbtn" data-act="acc-rm" data-v="${esc(a.email)}">Quitar</button>` : ''}</div>`).join('')}</div>
+        <div class="cfg__codes">${(LIVE.access || []).filter((a) => a.rol === 'admin').map((a) => `<div><span class="code" style="letter-spacing:0">${esc(a.email)}</span><span class="muted small">Administración</span>${a.email !== ME?.email ? `<button class="linkbtn" data-act="acc-pw" data-v="${esc(a.email)}">Contraseña</button><button class="linkbtn" data-act="acc-rm" data-v="${esc(a.email)}">Quitar</button>` : ''}</div>`).join('')}</div>
         <button class="btn btn--ghost btn--sm" data-act="acc-new">${ico('plus')} Agregar acceso</button>
-        <p class="hint">Con la cuenta de administración se entra al panel y a la pantalla de cocina.</p>
+        <p class="hint">Tú pones el correo y la contraseña; con esa cuenta se entra al panel, a la cocina y al menú.</p>
       </section>
       <section class="card pad cfg__card">
         <h2 class="h3">${ico('shield')} Mi cuenta</h2>
@@ -1758,11 +1758,25 @@
           onSubmit: () => {} });
         break;
       }
-      case 'acc-new': openModal({ title: 'Agregar acceso', submit: 'Agregar',
-        body: `<div class="field"><label for="acE">Correo</label><input id="acE" name="email" type="email" class="input" required></div>`,
-        onSubmit: (fd) => { const email = String(fd.get('email') || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Revisa el correo', 'info'); return; }
-          SB.from('accesos_especiales').upsert({ email, rol: 'admin' }).then(({ error }) => { if (error) throw error; toast('Acceso agregado'); return reload(); }).catch((er) => toast(errMsg(er), 'info')); } }); break;
-      case 'acc-rm': { const em = el.dataset.v; SB.from('accesos_especiales').delete().eq('email', em).then(({ error }) => { if (error) throw error; toast('Acceso quitado (si ya tenía cuenta, desactívala en su perfil)', 'info'); return reload(); }).catch((er) => toast(errMsg(er), 'info')); break; }
+      case 'acc-new': openModal({ title: 'Agregar administrador', submit: 'Agregar',
+        body: `<div class="field"><label for="acN">Nombre</label><input id="acN" name="first" class="input" required></div><div class="field"><label for="acL">Apellido</label><input id="acL" name="last" class="input"></div><div class="field"><label for="acE">Correo</label><input id="acE" name="email" type="email" class="input" autocomplete="off" required></div><div class="field"><label for="acP">Contraseña</label><span class="pw"><input id="acP" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`,
+        onSubmit: (fd) => { const email = String(fd.get('email') || '').trim().toLowerCase(), pass = String(fd.get('password') || ''), first = String(fd.get('first') || '').trim(), last = String(fd.get('last') || '').trim();
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Revisa el correo', 'info'); return false; }
+          if (pass.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', 'info'); return false; }
+          SB.rpc('admin_dar_acceso', { p_email: email, p_clave: pass }).then(async ({ data, error }) => {
+            if (error) throw error;
+            if (data === 'nuevo') { // la cuenta no existe: se crea aquí con la contraseña elegida, sin tocar tu sesión
+              const tmp = window.supabase.createClient(SBC.url, SBC.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'gerad-alta' } });
+              const r = await tmp.auth.signUp({ email, password: pass, options: { data: { first, last } } });
+              if (r.error) throw r.error;
+            }
+            toast(`Listo: ${email} ya puede entrar con esa contraseña`); return reload();
+          }).catch((er) => toast(errMsg(er), 'info')); } }); break;
+      case 'acc-pw': { const em = el.dataset.v; openModal({ title: 'Nueva contraseña', submit: 'Guardar',
+        body: `<p class="muted small" style="margin:0 0 12px">${esc(em)}</p><div class="field"><label for="acP2">Contraseña nueva</label><span class="pw"><input id="acP2" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`,
+        onSubmit: (fd) => { const pass = String(fd.get('password') || ''); if (pass.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', 'info'); return false; }
+          SB.rpc('admin_dar_acceso', { p_email: em, p_clave: pass }).then(({ error }) => { if (error) throw error; toast('Contraseña cambiada'); }).catch((er) => toast(errMsg(er), 'info')); } }); break; }
+      case 'acc-rm': { const em = el.dataset.v; SB.rpc('admin_quitar_acceso', { p_email: em }).then(({ error }) => { if (error) throw error; toast('Acceso quitado: ahora es una cuenta de cliente', 'info'); return reload(); }).catch((er) => toast(errMsg(er), 'info')); break; }
       case 'w-toggle': {
         const w = WORKERS.find((x) => x.id === id); if (!w) break;
         const on = w.status !== 'Activo';
