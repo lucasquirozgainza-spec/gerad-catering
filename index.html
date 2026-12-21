@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/500-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/web/web.css?v=202612210037">
+<link rel="stylesheet" href="assets/web/web.css?v=202612211303">
 <style>
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
   .gerad { display: inline-block; aspect-ratio: 615 / 250; height: var(--h, 40px); background: currentColor;
@@ -57,6 +57,15 @@
   .neu-green { background: #153121; color: #fff; border: 0; box-shadow: 6px 6px 14px rgba(21,49,33,.28), -6px -6px 14px rgba(255,255,255,.9); transition: box-shadow .25s ease, transform .25s ease, background .2s; }
   .neu-green:hover { background: #1d4430; transform: translateY(-1px); box-shadow: 8px 8px 18px rgba(21,49,33,.32), -8px -8px 18px rgba(255,255,255,1); }
   .neu-green:active { box-shadow: inset 4px 4px 10px rgba(0,0,0,.35), inset -3px -3px 8px rgba(255,255,255,.08); transform: none; }
+  /* Menú del celular: no pasa del alto de la pantalla; si hace falta se desplaza por dentro */
+  .mob-panel { background: #F4F7F5; max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 18px 30px -18px rgba(21,49,33,.35); }
+  .mob-panel .neu-soft, .mob-divs button { background: #F4F7F5; box-shadow: 4px 4px 10px rgba(21,49,33,.10), -4px -4px 10px rgba(255,255,255,.95); }
+  .mob-panel .neu-soft:active, .mob-divs button:active, #mobDivBtn[aria-expanded="true"] { box-shadow: inset 3px 3px 7px rgba(21,49,33,.12), inset -3px -3px 7px rgba(255,255,255,.95); }
+  .mob-divs { padding: 4px 2px 6px 10px; gap: 8px; }
+  .mob-divs button { padding: 10px 12px; border-radius: 16px; }
+  .mob-divs button .block.truncate { display: none; }
+  .mob-divs button .h-10 { height: 22px; }
+  #mobDivBtn[aria-expanded="true"] .mob-chev { transform: rotate(180deg); }
   #cotBox > div { margin-top: 2.5rem; padding-top: 2.5rem; }
   #cotBox { transition: opacity .35s ease, transform .35s ease; }
   #cotBox.is-out { opacity: 0; transform: translateY(10px); }
@@ -132,14 +141,15 @@
     </div>
   </nav>
   <!-- Menú móvil -->
-  <div id="mobMenu" hidden class="border-t border-bosque/10 bg-white px-5 pb-6 pt-3 lg:hidden">
-    <div class="grid gap-1 pb-3">
-      <a href="#inicio" data-close-mob class="rounded-xl px-3 py-3 text-[15px] font-semibold text-bosque">Inicio</a>
-      <a href="#nosotros" data-close-mob class="rounded-xl px-3 py-3 text-[15px] font-semibold text-bosque">Nosotros</a>
-      <a href="#contacto" data-close-mob class="rounded-xl px-3 py-3 text-[15px] font-semibold text-bosque">Contacto</a>
+  <div id="mobMenu" hidden class="mob-panel px-5 pb-6 pt-4 lg:hidden">
+    <div class="grid gap-2">
+      <a href="#inicio" data-close-mob class="neu-soft rounded-2xl px-4 py-3.5 text-[15px] font-semibold text-bosque">Inicio</a>
+      <button type="button" id="mobDivBtn" aria-expanded="false" aria-controls="mobList" class="neu-soft flex items-center justify-between rounded-2xl px-4 py-3.5 text-left text-[15px] font-semibold text-bosque">Divisiones
+        <svg class="mob-chev h-4 w-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div id="mobList" hidden class="mob-divs grid gap-1 pl-2"></div>
+      <a href="#nosotros" data-close-mob class="neu-soft rounded-2xl px-4 py-3.5 text-[15px] font-semibold text-bosque">Nosotros</a>
+      <a href="#contacto" data-close-mob class="neu-soft rounded-2xl px-4 py-3.5 text-[15px] font-semibold text-bosque">Contacto</a>
     </div>
-    <p class="border-t border-bosque/10 px-2 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-[.25em] text-bosque/60">Divisiones</p>
-    <div id="mobList" class="grid gap-1"></div>
     <div class="mt-5 grid">
       <a href="#cotizar" data-close-mob class="neu-green rounded-full px-4 py-3.5 text-center text-sm font-semibold">Cotizar</a>
     </div>
@@ -651,7 +661,13 @@ const divBtn = $('#divBtn'), divPop = $('#divPop');
 const setDiv = (open) => { divPop.hidden = !open; divBtn.setAttribute('aria-expanded', open); $('#divChev').style.transform = open ? 'rotate(180deg)' : ''; };
 divBtn.addEventListener('click', () => setDiv(divPop.hidden));
 const mobBtn = $('#mobBtn'), mob = $('#mobMenu');
-const setMob = (open) => { mob.hidden = !open; mobBtn.setAttribute('aria-expanded', open); };
+const setMobDiv = (open) => { const l = $('#mobList'), b = $('#mobDivBtn'); if (!l || !b) return; l.hidden = !open; b.setAttribute('aria-expanded', open); };
+const setMob = (open) => { mob.hidden = !open; mobBtn.setAttribute('aria-expanded', open); if (!open) setMobDiv(false); };
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#mobDivBtn')) { setMobDiv($('#mobList').hidden); return; }
+  if (!mob.hidden && !e.target.closest('#mobMenu') && !e.target.closest('#mobBtn')) setMob(false); // tocar fuera cierra el menú
+  if (e.target.closest('#mobList [data-go]')) setMob(false);
+});
 mobBtn.addEventListener('click', () => setMob(mob.hidden));
 
 /* ---------- Cotizar ---------- */
