@@ -1508,3 +1508,5 @@ body[data-route="cocina"] { background: var(--g-950); }
 .pick { width: 100%; justify-self: stretch; } .pick__b { width: 100%; }
 .login__box > [data-act="logout"] { border: 0; background: none; box-shadow: none; color: var(--muted, #6B7A71); }
 .pick { background: none; overflow: visible; box-shadow: none; padding: 0; }
+.kds:not(.kds--login) .kcard__n { color: var(--kcol); }
+.kds:not(.kds--login) .kcard--listo .kcard__n { color: var(--kg-mute); }
