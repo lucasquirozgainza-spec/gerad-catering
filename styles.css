@@ -1517,3 +1517,15 @@ body[data-route="cocina"] { background: var(--g-950); }
 .kds:not(.kds--login) .kcard--prep::after { box-shadow: inset 0 0 0 3px var(--kg-green); border-radius: inherit; }
 .kds:not(.kds--login) .kcard:active { box-shadow: inset 6px 6px 14px rgba(20, 39, 28, .13), inset -6px -6px 14px rgba(255, 255, 255, .95); }
 .kds:not(.kds--login) .kds__head, .kds:not(.kds--login) .kds__side { background: #F7F9F8; }
+/* Cocina: textos más grandes para leer de lejos */
+.kds:not(.kds--login) .kcard__t b { font-size: clamp(24px, min(23cqh, 13.5cqw), 104px); line-height: 1.02; }
+.kds:not(.kds--login) .kcard__state { font-size: clamp(15px, min(10cqh, 5.6cqw), 32px); }
+.kds:not(.kds--login) .kcard__t .kcard__by { font-size: clamp(14px, min(9cqh, 5cqw), 28px); }
+.kds:not(.kds--login) .kcard__t .kcard__tag { font-size: clamp(13px, 8cqh, 22px); }
+.kds:not(.kds--login) .kcard__delta { font-size: clamp(14px, 8cqh, 24px); }
+.kds:not(.kds--login) .kds__day b { font-size: clamp(24px, 2.2vw, 34px); } .kds:not(.kds--login) .kds__day span { font-size: clamp(14px, 1.1vw, 18px); }
+.kds:not(.kds--login) .kds__nums b { font-size: clamp(26px, 2.8vw, 46px); } .kds:not(.kds--login) .kds__nums span { font-size: clamp(11px, .9vw, 15px); }
+.kds:not(.kds--login) .kds__live { font-size: clamp(14px, 1.1vw, 19px); }
+.kds:not(.kds--login) .kds__side h2 { font-size: clamp(12px, .9vw, 15px); }
+.kds:not(.kds--login) .kfeed b { font-size: clamp(15px, 1.1vw, 19px); } .kds:not(.kds--login) .kfeed span { font-size: clamp(13px, .9vw, 16px); }
+.kds:not(.kds--login) .kdeliv b { font-size: clamp(16px, 1.2vw, 20px); } .kds:not(.kds--login) .kdeliv strong { font-size: clamp(26px, 2.2vw, 38px); }
