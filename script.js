@@ -1396,8 +1396,9 @@
   const route = () => { const h = location.hash.slice(1); return ROUTES[h] ? h : 'acceso'; };
   const go = (r) => { if (location.hash.slice(1) === r) render(); else location.hash = r; };
 
-  let lastRoute = null;
+  let lastRoute = null, bootDone = false;
   const render = (keep = false) => {
+    if (!bootDone) return; // hasta saber si hay sesión no se redirige a ningún lado
     const r = route();
     const admin = r.startsWith('admin-');
     // Cada interfaz exige su sesión: sin código válido, vuelve a su pantalla de acceso
@@ -1984,7 +1985,7 @@
     if (!silent) state.loginErr = '';
   }
   const booted = (async () => {
-    if (!SB) { state.loginErr = 'No se pudo cargar la conexión con la base de datos. Revisa tu internet y recarga la página.'; return; }
+    if (!SB) { state.loginErr = 'No se pudo cargar la conexión con la base de datos. Revisa tu internet y recarga la página.'; bootDone = true; render(); return; }
     SB.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { state.session = 'recovery'; setTimeout(() => go('clave'), 0); } });
     try {
       const { data } = await SB.auth.getSession();
@@ -1995,7 +1996,7 @@
         if (!fits) location.replace(`#${to}`);
       }
     } catch (e) { state.loginErr = errMsg(e); }
-    render();
+    bootDone = true; render();
   })();
   // Al volver a la pestaña (por ejemplo, después de la hora límite) se actualizan semana y pedidos
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) reload(); });
