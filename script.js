@@ -337,6 +337,7 @@
   const wallet = () => r2(LIVE.wallet[wKey()] || 0);
   const addWallet = (n) => { LIVE.wallet[wKey()] = r2((LIVE.wallet[wKey()] || 0) + n); };
   const workerName = () => `${state.worker.first} ${state.worker.last}`.trim();
+  const SDAY = () => (TODAY >= 0 && TODAY <= 4 ? TODAY : 0); // día que muestran panel y producción (hoy, o el lunes si la semana aún no empieza)
   const canChange = (day) => { NOW = nowHM(); return day >= 0 && day <= 4 && (day > TODAY || (day === TODAY && NOW < CONFIG.deadline)); };
 
   const cartItems = () => Object.entries(state.cart).filter(([id, q]) => q > 0 && item(id)).map(([id, q]) => ({ d: item(id), q }));
@@ -890,18 +891,18 @@
 
   /* Admin 1 · Dashboard */
   const vDash = () => {
-    const today = ordersOn(TODAY);
-    const lunches = prodFor(TODAY), sweets = prodFor(TODAY, true);
+    const today = ordersOn(SDAY());
+    const lunches = prodFor(SDAY()), sweets = prodFor(SDAY(), true);
     const nL = lunches.reduce((a, r) => a + r.total, 0), nS = sweets.reduce((a, r) => a + r.total, 0);
     const ok = ORDERS.filter((o) => o.pay === 'ok'), flag = ORDERS.filter((o) => o.pay === 'flag').length, bad = ORDERS.filter((o) => o.pay === 'invalid').length, pend = ORDERS.filter((o) => o.pay === 'pending').length;
     const cash = ok.reduce((a, o) => a + o.total, 0), expected = ORDERS.reduce((a, o) => a + o.total, 0);
     const weekly = ORDERS.filter((o) => o.weekly).length;
     const max = Math.max(1, ...lunches.map((p) => p.total));
-    const buckets = ['08:00', '08:30', '09:00', '09:30', '10:00'].map((t, i) => ({ t, n: today.filter((o) => o.min >= i * 30 && o.min < (i + 1) * 30).length }));
+    const buckets = [6, 7, 8, 9, 10, 11].map((h) => ({ t: `${String(h).padStart(2, '0')}:00`, n: today.filter((o) => +o.time.slice(0, 2) === h || (h === 6 && +o.time.slice(0, 2) < 6) || (h === 11 && +o.time.slice(0, 2) > 11)).length }));
     const bmax = Math.max(1, ...buckets.map((b) => b.n));
-    const N = ORDERS.length, pct = (n) => `${(n / N) * 100}%`;
+    const N = ORDERS.length, pct = (n) => `${N ? (n / N) * 100 : 0}%`;
     return `
-    ${aTop(`${dayLong(TODAY).replace(/^./, (c) => c.toUpperCase())} · actualizado ${NOW}`, `${nL} almuerzos y ${nS} postres para hoy`)}
+    ${aTop(`${dayLong(SDAY()).replace(/^./, (c) => c.toUpperCase())} · actualizado ${nowHM()}`, `${nL} almuerzos y ${nS} postres para ${SDAY() === TODAY ? 'hoy' : 'el ' + dayLong(SDAY())}`)}
     <section class="stats">
       <div class="card stat stat--hero"><span class="stat__k">Recaudado ${ico('chart')}</span><span class="stat__v num"><small>Bs</small>${miles(cash)}</span><span class="stat__s">de <b>${bs(Math.round(expected))}</b> · incluye ${weekly} pedidos semanales</span></div>
       <div class="card stat"><span class="stat__k">Pedidos de hoy ${ico('list')}</span><span class="stat__v num">${today.length}</span><span class="stat__s">Cierre a las ${CONFIG.deadline}</span></div>
@@ -928,7 +929,7 @@
     </div>
     <div class="grid-2">
       <section class="card pad">
-        <div class="panel-head"><h2 class="h3">Pedidos por hora</h2><span class="small muted">Pico a las ${buckets.find((b) => b.n === bmax).t}</span></div>
+        <div class="panel-head"><h2 class="h3">Pedidos por hora</h2><span class="small muted">${today.length ? `Pico a las ${(buckets.find((b) => b.n === bmax) || buckets[0]).t}` : 'Sin pedidos todavía'}</span></div>
         <div class="cols">${buckets.map((b) => `<div class="col"><div class="col__b${b.n === bmax ? ' is-peak' : ''}" style="height:${Math.max(6, Math.round((b.n / bmax) * 110))}px"><span>${b.n}</span></div><small>${b.t}</small></div>`).join('')}</div>
       </section>
       <section class="card pad">
@@ -1114,7 +1115,7 @@
   };
   const vEmpresa = (c) => {
     const W = WORKERS.filter((w) => w.cid === c.id), act = W.filter((w) => w.status === 'Activo').length;
-    const today = ORDERS.filter((o) => o.cid === c.id && orderDays(o).includes(TODAY)).length;
+    const today = ORDERS.filter((o) => o.cid === c.id && orderDays(o).includes(SDAY())).length;
     const sel = (k, opts) => opts.map(([v, t]) => `<option value="${v}"${state.w[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
     return `
     ${aTop(`<a href="#admin-empresas" data-act="co-back" class="crumb-link">Empresas</a> · ${esc(c.name)}`, esc(c.name), `<button class="btn btn--ghost btn--sm" data-act="co-back">${ico('left')} Todas las empresas</button><button class="btn btn--sm" data-act="w-new">${ico('plus')} Agregar trabajador</button>`)}
@@ -1258,7 +1259,7 @@
   };
   const pdfFoot = (doc) => {
     const n = doc.getNumberOfPages(), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text(`Gerad Catering · generado el ${dayLong(TODAY)} a las ${NOW} · datos de demostración`, 14, H - 8); doc.text(`${i} / ${n}`, W - 14, H - 8, { align: 'right' }); }
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text(`Gerad Catering · generado el ${new Date().toLocaleDateString('es-BO')} a las ${nowHM()} · datos de demostración`, 14, H - 8); doc.text(`${i} / ${n}`, W - 14, H - 8, { align: 'right' }); }
   };
   const tableStyle = () => ({ theme: 'grid', styles: { font: 'helvetica', fontSize: 9.5, textColor: INK, lineColor: [225, 222, 214], lineWidth: 0.2, cellPadding: 2.2 },
     headStyles: { fillColor: GREEN, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: CREAM }, margin: { left: 14, right: 14, bottom: 16 } });
@@ -1398,7 +1399,7 @@
     if (WORKER_ROUTES.includes(r) && state.session !== 'worker') { location.replace('#acceso'); return; }
     if ((r === 'registro' || r === 'acceso' || r === 'admin') && (state.session === 'worker' || state.session === 'admin')) { location.replace(state.session === 'worker' ? '#menu' : '#admin-dashboard'); return; }
     const y = window.scrollY;
-    $('#app').innerHTML = ROUTES[r]();
+    try { $('#app').innerHTML = ROUTES[r](); } catch (err) { console.error(err); $('#app').innerHTML = `<div class="empty" style="padding:60px 16px"><span class="empty__ico">${ico('info')}</span><p>Algo no se pudo mostrar en esta pantalla.</p><p class="small muted">${esc(err.message)}</p><a class="btn" href="#${state.session === 'worker' ? 'menu' : state.session === 'admin' ? 'admin-dashboard' : 'acceso'}">Volver</a></div>`; }
     if (keep && r === lastRoute) { window.scrollTo(0, y); document.querySelectorAll('#app .view').forEach((v) => (v.style.animation = 'none')); }
     else window.scrollTo(0, 0);
     lastRoute = r;
@@ -1993,7 +1994,7 @@
     const srcs = ['assets/logo-gerad.png', QR_FILE].filter(Boolean);
     const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; });
     const minShow = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 2300));
-    const ready = Promise.all([...srcs.map(load), document.fonts ? document.fonts.ready.catch(() => {}) : null, minShow, booted]);
+    const ready = Promise.all([...srcs.map(load), document.fonts ? document.fonts.ready.catch(() => {}) : null, minShow, booted.catch(() => {})]);
     const limit = new Promise((ok) => setTimeout(ok, 8000)); // nunca más de 8 s, aunque la red esté lenta
     Promise.race([ready, limit]).then(() => {
       const l = $('#loader');
