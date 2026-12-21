@@ -388,7 +388,7 @@
       <span class="chip chip--green chip--plain w-head__company">${ico('building').replace('<svg', '<svg style="width:14px;height:14px"')}${esc(c.name)}</span>
       <nav class="w-nav" aria-label="Principal">${nav.map(([r, t, i]) => `<a href="#${r}"${cur(r)}>${t}${r === 'carrito' && n ? ` <span class="badge">${n}</span>` : ''}</a>`).join('')}</nav>
       <div class="w-user" style="margin-left:${'auto'}">
-        <span class="avatar" title="${esc(state.worker.first)} ${esc(state.worker.last)}">${esc(initials(`${state.worker.first} ${state.worker.last}`))}</span>
+        <button type="button" class="avatar avatar--btn" data-act="profile" aria-label="Mi perfil" title="Mi perfil">${esc(initials(`${state.worker.first} ${state.worker.last}`))}</button>
         <button class="icon-btn" data-act="logout" aria-label="Salir">${ico('logout')}</button>
       </div>
     </div></header>
@@ -696,7 +696,6 @@
     ${wallet() ? `<div class="saldo">${ico('wallet')}<span><b>Saldo a favor: ${bs(wallet())}</b>Se descuenta solo en tu próximo pago</span></div>` : ''}
     ${now.length ? `<div class="cart__day">Por entregar</div><div class="hlist">${now.map(row).join('')}</div>` : ''}
     ${past.length ? `<div class="cart__day">Pedidos anteriores</div><div class="hlist">${past.map(row).join('')}</div>` : ''}
-    <div class="cart__day">Mi cuenta</div><div class="hlist"><div class="hrow"><div class="hrow__t"><b>${esc(workerName())}</b><span>${esc(state.worker.email)}</span></div><div class="hrow__r"><button class="hedit" data-act="pw-change">${ico('edit')} Cambiar contraseña</button><button class="hedit" data-act="logout">${ico('logout')} Salir</button></div></div></div>
     ${!now.length && !past.length ? `<div class="empty"><span class="empty__ico">${ico('receipt')}</span><p class="muted">Todavía no tienes pedidos.</p><a class="btn" href="#menu">Ir al menú</a></div>` : ''}`;
   };
 
@@ -1581,6 +1580,22 @@
       case 'day': state.day = +el.dataset.i; render(true); break;
       case 'logout': e.preventDefault(); logout().then(() => { toast('Sesión cerrada', 'info'); go('acceso'); }); break;
       case 'admin-logout': logout().then(() => { toast('Sesión de administrador cerrada', 'info'); go('admin'); }); break;
+      case 'profile': { const w = state.worker;
+        const pwField = (id, name, label, ph = '') => `<div class="field"><label for="${id}">${label}</label><span class="pw"><input id="${id}" name="${name}" type="password" class="input" autocomplete="new-password" minlength="8"${ph ? ` placeholder="${ph}"` : ''}><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`;
+        openModal({ title: 'Mi perfil', submit: 'Guardar',
+          body: `<dl class="prof">
+              <div><dt>Nombre</dt><dd>${esc(`${w.first} ${w.last}`.trim())}</dd></div>
+              <div><dt>Correo</dt><dd>${esc(w.email)}</dd></div>
+              <div><dt>Empresa</dt><dd>${esc(co(w.cid).name || 'Sin empresa')}</dd></div>
+            </dl>
+            <p class="prof__h">Cambiar contraseña</p>
+            ${pwField('npw', 'password', 'Contraseña nueva', 'Mínimo 8 caracteres')}${pwField('npw2', 'password2', 'Repítela')}`,
+          onSubmit: (fd) => { const a = String(fd.get('password') || ''), b = String(fd.get('password2') || '');
+            if (!a && !b) return;
+            if (a.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', 'info'); return false; }
+            if (a !== b) { toast('Las dos contraseñas no coinciden', 'info'); return false; }
+            SB.auth.updateUser({ password: a }).then(({ error }) => { if (error) throw error; toast('Contraseña actualizada'); }).catch((er) => toast(/different|same/i.test(er.message || '') ? 'La contraseña nueva debe ser distinta a la anterior' : errMsg(er), 'info')); } });
+        setTimeout(() => $('#modalRoot [data-act="modal-close"].icon-btn')?.focus(), 60); break; }
       case 'pw-change': openModal({ title: 'Cambiar mi contraseña', submit: 'Guardar contraseña',
         body: `<div class="field"><label for="npw">Contraseña nueva</label><span class="pw"><input id="npw" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>
           <div class="field"><label for="npw2">Repítela</label><span class="pw"><input id="npw2" name="password2" type="password" class="input" autocomplete="new-password" minlength="8" required><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`,
@@ -1965,7 +1980,7 @@
       }).catch((e) => { state.busy = false; state.loginErr = errMsg(e); render(true); });
       return;
     }
-    if (f === 'modal' && modalSubmit) { modalSubmit(fd); closeModal(); render(true); }
+    if (f === 'modal' && modalSubmit) { if (modalSubmit(fd) !== false) { closeModal(); render(true); } }
   });
 
   // Arrastrar y soltar comprobante

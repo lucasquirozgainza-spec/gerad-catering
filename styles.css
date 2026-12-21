@@ -1458,3 +1458,12 @@ body[data-route="cocina"] { background: var(--g-950); }
 .kfeed b { font-size: 14px; font-weight: 600; } .kfeed.is-new { background: rgba(163, 131, 73, .22); }
 .kdeliv { background: none; padding: 6px 2px; } .kdeliv .co-logo { display: none; }
 @media (max-width: 1000px) { .kds__main { grid-template-columns: minmax(0, 1fr) 0; } .kds__side { display: none; } }
+
+/* Perfil del trabajador: se abre tocando sus iniciales */
+.avatar--btn { border: 0; cursor: pointer; font: inherit; font-weight: 700; transition: box-shadow .2s, transform .2s; }
+.avatar--btn:hover { box-shadow: 0 0 0 4px rgba(21, 49, 33, .12); }
+.prof { display: grid; gap: 0; margin: 0 0 18px; }
+.prof div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line, rgba(21, 49, 33, .1)); }
+.prof dt { color: var(--muted, #6B7A71); font-size: 13px; }
+.prof dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.prof__h { font-weight: 700; margin: 4px 0 10px; }
