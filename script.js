@@ -294,7 +294,7 @@
     rtChannel = SB.channel('gerad-cambios');
     ['pedidos', 'pedido_items', 'reportes', 'comprobantes', 'cocina', 'menu', 'menu_dias', 'catalogo', 'config'].forEach((t) =>
       rtChannel.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => {
-        clearTimeout(rtTimer); rtTimer = setTimeout(() => { if (route() === 'cocina' && state.kdsSound && t === 'pedidos') beep(); reload(); }, 700);
+        clearTimeout(rtTimer); rtTimer = setTimeout(() => reload(), 700);
       }));
     rtChannel.subscribe();
   };
@@ -779,7 +779,10 @@
      ========================================================================== */
   const KITCHEN_CODES = ['GERAD-COCINA'];
   let kdsSeen = null, kdsLastFeed = null;
-  const beep = () => { try { const A = new (window.AudioContext || window.webkitAudioContext)(); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, A.currentTime); g.gain.exponentialRampToValueAtTime(0.25, A.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + 0.5); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + 0.55); } catch { /* sin audio */ } };
+  let audio = null;
+  const audioCtx = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch { /* sin audio */ } return audio; };
+  addEventListener('pointerdown', () => { if (route() === 'cocina') audioCtx(); }, { passive: true });
+  const beep = () => { const A = audioCtx(); if (!A) return; try { [0, 0.18].forEach((t, k) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.value = k ? 1175 : 880; g.gain.setValueAtTime(0.0001, A.currentTime + t); g.gain.exponentialRampToValueAtTime(0.35, A.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + t + 0.35); o.connect(g).connect(A.destination); o.start(A.currentTime + t); o.stop(A.currentTime + t + 0.4); }); } catch { /* sin audio */ } };
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'ahora' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`; };
   const feedText = (f) => {
     const c = co(f.cid).name; const n = (k) => item(k)?.name || 'plato';
@@ -802,28 +805,31 @@
     const nL = L.reduce((a, p) => a + p.total, 0), nS = Sw.reduce((a, p) => a + p.total, 0);
     const ready = all.filter((p) => st(p).st === 'listo').reduce((a, p) => a + Math.min(p.total, st(p).n || p.total), 0);
     const seen = kdsSeen || {}; const bump = new Set();
-    all.forEach((p) => { if (kdsSeen && seen[key(p)] !== undefined && seen[key(p)] !== p.total) bump.add(key(p)); if (kdsSeen && seen[key(p)] === undefined) bump.add(key(p)); });
+    let more = false;
+    all.forEach((p) => { if (kdsSeen && (seen[key(p)] === undefined || seen[key(p)] !== p.total)) { bump.add(key(p)); if ((seen[key(p)] || 0) < p.total) more = true; } });
+    if (more && state.kdsSound !== false) beep(); // suena cada vez que sube la cantidad de un plato
     kdsSeen = Object.fromEntries(all.map((p) => [key(p), p.total]));
     const fresh = kdsLastFeed === null ? new Set() : new Set(LIVE.feed.filter((f) => f.at > kdsLastFeed).map((f) => f.id));
-    if (fresh.size && state.kdsSound) beep();
     kdsLastFeed = LIVE.feed[0]?.at || kdsLastFeed || 0;
     const cos = COMPANIES.filter((c) => all.some((p) => p.by[c.id]));
+    // Un color por plato: se mantiene igual para el mismo plato y no se repite en el mismo día
+    const PAL = ['#2F6B4F', '#9A5B2E', '#5E3B5C', '#2C5876', '#8A3434', '#5C6331', '#3D4A70', '#866A2F', '#2E6A6A', '#6E4A3A'];
+    const used = new Set(), colOf = {};
+    all.forEach((p) => { const id = p.d.cat || key(p); let h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PAL.length; while (used.has(h) && used.size < PAL.length) h = (h + 1) % PAL.length; used.add(h); colOf[key(p)] = PAL[h]; });
     const card = (p) => {
       const s = st(p), k = key(p); const delta = s.st === 'listo' && s.n ? p.total - s.n : 0;
-      return `<article class="kcard kcard--${s.st}${bump.has(k) ? ' is-bump' : ''}" data-act="kds-st" data-k="${k}" data-n="${p.total}" role="button" tabindex="0" aria-label="${esc(p.d.name)}: ${p.total}. Tocar para cambiar estado">
-        <img src="${esc(p.d.img || '')}" alt="">
-        <div class="kcard__t">${p.d.dessert ? '<span class="kcard__tag">Postre</span>' : ''}<b>${esc(p.d.name)}</b><span class="kcard__by">${cos.length > 1 ? cos.filter((c) => p.by[c.id]).map((c) => `${esc(c.name)} ${p.by[c.id]}`).join(' · ') : ''}</span><span class="kcard__state">${{ pend: 'Pendiente', prep: 'Preparando', listo: 'Listo' }[s.st]}</span>
-          ${delta > 0 ? `<em class="kcard__delta">+${delta} por preparar</em>` : delta < 0 ? `<em class="kcard__delta">${delta} (cambiaron de plato)</em>` : ''}</div>
-        <span class="kcard__n">${p.total}</span>
+      return `<article class="kcard kcard--${s.st}${bump.has(k) ? ' is-bump' : ''}" style="--kcol:${colOf[k]}" data-act="kds-st" data-k="${k}" data-n="${p.total}" role="button" tabindex="0" aria-label="${esc(p.d.name)}: ${p.total}. Tocar para cambiar estado">
+        <div class="kcard__t">${p.d.dessert ? '<span class="kcard__tag">Postre</span>' : ''}<b>${esc(p.d.name)}</b>${cos.length > 1 ? `<span class="kcard__by">${cos.filter((c) => p.by[c.id]).map((c) => `${esc(c.name)} ${p.by[c.id]}`).join(' · ')}</span>` : ''}
+          ${delta > 0 ? `<em class="kcard__delta">+${delta} por preparar</em>` : delta < 0 ? `<em class="kcard__delta">${delta} cambiaron de plato</em>` : ''}</div>
+        <div class="kcard__foot"><span class="kcard__state">${{ pend: 'Pendiente', prep: 'Preparando', listo: 'Listo' }[s.st]}</span><span class="kcard__n">${p.total}</span></div>
       </article>`;
     };
     return `<div class="kds">
       <header class="kds__head">
-        <img src="assets/logo-gerad-marfil.png" alt="Gerad" class="kds__logo">
-        <div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}</span></div>
-        <div class="kds__nums"><div><b>${nL}</b><span>almuerzos</span></div>${nS ? `<div><b>${nS}</b><span>postres</span></div>` : ''}<div><b>${ready}<small>/${nL + nS}</small></b><span>listos</span></div><div><b>${CONFIG.deadline}</b><span>cierre de pedidos</span></div></div>
-        <div class="kds__live"><i></i>En vivo <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
-        <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${!!state.kdsSound}" title="${state.kdsSound ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div>
+        <div class="kds__brand"><img src="assets/logo-gerad-marfil.png" alt="Gerad" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}</span></div></div>
+        <div class="kds__nums"><div><b>${nL}</b><span>almuerzos</span></div>${nS ? `<div><b>${nS}</b><span>postres</span></div>` : ''}<div><b>${ready}<small>/${nL + nS}</small></b><span>listos</span></div><div><b>${CONFIG.deadline}</b><span>cierre</span></div></div>
+        <div class="kds__end"><div class="kds__live"><i></i><b>En vivo</b> <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
+        <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${state.kdsSound !== false}" title="${state.kdsSound !== false ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound !== false ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div></div>
       </header>
       <main class="kds__main">
         <section class="kds__grid" id="kdsGrid">${all.length ? all.map(card).join('') : '<p class="kds__empty" style="grid-column:1/-1;align-self:center;text-align:center;font-size:20px">Todavía no hay pedidos para hoy.</p>'}</section>
@@ -1451,10 +1457,13 @@
   const fitKds = () => {
     const g = document.getElementById('kdsGrid'); if (!g) return;
     const n = g.querySelectorAll('.kcard').length || 1;
-    const W = g.clientWidth, H = g.clientHeight; let best = null;
+    const gap = parseFloat(getComputedStyle(g).columnGap) || 12;
+    const W = g.clientWidth - parseFloat(getComputedStyle(g).paddingLeft) * 2, H = g.clientHeight - parseFloat(getComputedStyle(g).paddingTop) * 2;
+    const R = 1.5; let best = null; // proporción ideal de tarjeta (ancho : alto)
     for (let c = 1; c <= n; c++) {
-      const r = Math.ceil(n / c); const w = W / c, h = H / r;
-      const score = Math.min(w, h * 2.6) * Math.min(h, w / 2.6); // área útil de una tarjeta con la proporción ideal
+      const r = Math.ceil(n / c); const w = (W - gap * (c - 1)) / c, h = (H - gap * (r - 1)) / r;
+      const used = Math.min(w, h * R) * Math.min(h, w / R);
+      const score = used * (1 - 0.12 * (c * r - n) / (c * r)); // prefiere grillas completas (simétricas)
       if (!best || score > best.score) best = { c, r, score };
     }
     g.style.setProperty('--kc', best.c); g.style.setProperty('--kr', best.r);
@@ -1662,7 +1671,7 @@
           .then(({ error }) => { if (error) { toast(errMsg(error), 'info'); reload(); } else liveSave(); });
         break;
       }
-      case 'kds-sound': state.kdsSound = !state.kdsSound; if (state.kdsSound) beep(); render(true); break;
+      case 'kds-sound': state.kdsSound = state.kdsSound === false; if (state.kdsSound) beep(); render(true); break;
       case 'kds-full': try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch { /* no disponible */ } break;
       case 'rv-sel': state.rvSel = el.dataset.no; render(true); break;
       case 'rv-ok': case 'rv-no': {
