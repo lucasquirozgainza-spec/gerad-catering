@@ -812,7 +812,7 @@
     kdsLastFeed = LIVE.feed[0]?.at || kdsLastFeed || 0;
     const cos = COMPANIES.filter((c) => all.some((p) => p.by[c.id]));
     // Un color por plato: se mantiene igual para el mismo plato y no se repite en el mismo día
-    const PAL = ['#BFE3D0', '#FFD6C9', '#D9CCF2', '#C7DDF5', '#FFE9A8', '#F7C9DC', '#CFEBC0', '#FBD3A9', '#BCE6E9', '#E6D5C3'];
+    const PAL = ['#6FBF93', '#F29E80', '#A994DA', '#80B1E3', '#EFC64E', '#E991B6', '#9BCB7F', '#F2AD62', '#6FC4CB', '#C9AE8C'];
     const used = new Set(), colOf = {};
     all.forEach((p) => { const id = p.d.cat || key(p); let h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PAL.length; while (used.has(h) && used.size < PAL.length) h = (h + 1) % PAL.length; used.add(h); colOf[key(p)] = PAL[h]; });
     const card = (p) => {
@@ -825,7 +825,7 @@
     };
     return `<div class="kds">
       <header class="kds__head">
-        <div class="kds__brand"><img src="assets/logo-gerad-marfil.png" alt="Gerad" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}</span></div></div>
+        <div class="kds__brand"><img src="assets/logo-gerad.png" alt="Gerad" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}</span></div></div>
         <div class="kds__nums"><div><b>${nL}</b><span>almuerzos</span></div>${nS ? `<div><b>${nS}</b><span>postres</span></div>` : ''}<div><b>${ready}<small>/${nL + nS}</small></b><span>listos</span></div><div><b>${CONFIG.deadline}</b><span>cierre</span></div></div>
         <div class="kds__end"><div class="kds__live"><i></i><b>En vivo</b> <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
         <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${state.kdsSound !== false}" title="${state.kdsSound !== false ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound !== false ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div></div>
