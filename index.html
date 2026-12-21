@@ -76,6 +76,15 @@
   dialog::backdrop { background: rgb(11 26 21 / .55); backdrop-filter: blur(4px); }
   dialog[open] { animation: panelIn .35s cubic-bezier(.2,.7,.2,1) both; }
   body { transition: background-color .6s ease; }
+  /* Neumorfismo: relieve con sombras suaves, sin bordes */
+  .neu { background: #F4F7F5; color: #153121; border: 0; box-shadow: 6px 6px 14px rgba(21,49,33,.13), -6px -6px 14px rgba(255,255,255,.95); transition: box-shadow .25s ease, transform .25s ease, color .2s; }
+  .neu:hover { box-shadow: 8px 8px 18px rgba(21,49,33,.16), -8px -8px 18px rgba(255,255,255,1); transform: translateY(-1px); }
+  .neu:active, .neu[aria-current="true"], .neu[aria-pressed="true"] { box-shadow: inset 4px 4px 9px rgba(21,49,33,.14), inset -4px -4px 9px rgba(255,255,255,.95); transform: none; }
+  .neu-soft { background: transparent; border: 0; box-shadow: none; transition: box-shadow .25s ease, background .25s; }
+  .neu-soft:hover { background: #F4F7F5; box-shadow: 4px 4px 10px rgba(21,49,33,.10), -4px -4px 10px rgba(255,255,255,.95); }
+  .neu-soft[aria-current="true"] { background: #F4F7F5; box-shadow: inset 3px 3px 7px rgba(21,49,33,.12), inset -3px -3px 7px rgba(255,255,255,.95); }
+  .neu-well { background: #F4F7F5; border-radius: 999px; padding: 6px; box-shadow: inset 4px 4px 10px rgba(21,49,33,.10), inset -4px -4px 10px rgba(255,255,255,.95); }
+  .dark .neu, .dark .neu-soft:hover, .dark .neu-soft[aria-current="true"], .dark .neu-well { background: #13281b; color: #F8FAFC; box-shadow: 6px 6px 14px rgba(0,0,0,.45), -6px -6px 14px rgba(255,255,255,.04); }
   .f-lbl { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
   .f-in { border: 1px solid #dfe4e1; border-radius: 16px; background: #fff; padding: 14px 16px; font: 400 15px/1.4 inherit; font-family: inherit; color: #242424; outline: none; transition: border-color .2s; width: 100%; }
   .f-in:focus { border-color: #153121; }
@@ -110,7 +119,7 @@
 <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-bosque focus:px-4 focus:py-2 focus:text-marfil">Saltar al contenido</a>
 
 <!-- ============ NAVBAR ============ -->
-<header id="top" class="sticky top-0 z-50 border-b border-bosque/10 bg-crema/85 backdrop-blur-xl dark:border-marfil/10 dark:bg-bosque-950/80">
+<header id="top" class="sticky top-0 z-50 border-b border-bosque/10 bg-[#F4F7F5]/90 backdrop-blur-xl dark:border-marfil/10 dark:bg-bosque-950/80">
   <nav class="mx-auto flex h-[76px] max-w-7xl items-center gap-4 px-5 sm:px-8" aria-label="Principal">
     <a href="#inicio" class="flex shrink-0 items-center gap-3 text-bosque dark:text-marfil" aria-label="Gerad Catering, inicio">
       <span class="gerad" style="--h:44px" aria-hidden="true"></span>
@@ -118,10 +127,10 @@
     </a>
 
     <div class="ml-auto hidden items-center gap-1 lg:flex">
-      <a href="#inicio" data-nav="inicio" class="rounded-full px-4 py-2.5 text-sm font-semibold text-bosque transition hover:bg-bosque/5 aria-[current=true]:bg-bosque/[.07]">Inicio</a>
-      <a href="#catering" data-nav="catering" class="rounded-full px-4 py-2.5 text-sm font-semibold text-bosque transition hover:bg-bosque/5 aria-[current=true]:bg-bosque/[.07]">Catering empresarial</a>
+      <a href="#inicio" data-nav="inicio" class="neu-soft rounded-full px-4 py-2.5 text-sm font-semibold text-bosque dark:text-marfil">Inicio</a>
+      <a href="#cotizar" data-nav="cotizar" class="neu-soft rounded-full px-4 py-2.5 text-sm font-semibold text-bosque dark:text-marfil">Cotizar y reservar</a>
       <div class="relative" id="divMenu">
-        <button type="button" id="divBtn" aria-expanded="false" aria-controls="divPop" data-nav="divisiones" class="flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-bosque transition hover:bg-bosque/5 aria-[current=true]:bg-bosque/[.07]">
+        <button type="button" id="divBtn" aria-expanded="false" aria-controls="divPop" data-nav="divisiones" class="neu-soft flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-bosque aria-[current=true]:bg-bosque/[.07]">
           Divisiones
           <svg class="h-4 w-4 transition-transform" id="divChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
@@ -129,15 +138,13 @@
           <div id="divPopList" class="grid gap-1"></div>
         </div>
       </div>
-      <a href="#nosotros" data-nav="nosotros" class="rounded-full px-4 py-2.5 text-sm font-semibold text-bosque transition hover:bg-bosque/5 aria-[current=true]:bg-bosque/[.07]">Nosotros</a>
-      <a href="#contacto" data-nav="contacto" class="rounded-full px-4 py-2.5 text-sm font-semibold text-bosque transition hover:bg-bosque/5 aria-[current=true]:bg-bosque/[.07]">Contacto</a>
+      <a href="#nosotros" data-nav="nosotros" class="neu-soft rounded-full px-4 py-2.5 text-sm font-semibold text-bosque dark:text-marfil">Nosotros</a>
+      <a href="#contacto" data-nav="contacto" class="neu-soft rounded-full px-4 py-2.5 text-sm font-semibold text-bosque dark:text-marfil">Contacto</a>
     </div>
 
     <div class="ml-auto flex items-center gap-2 lg:ml-3">
-      <a href="portal.html#acceso" class="mr-1 hidden rounded-full px-3 py-2.5 text-sm font-semibold text-bosque/75 transition hover:text-bosque lg:inline-block" title="Portal de almuerzos para trabajadores de empresas cliente">Ingresar</a>
-      <a href="#eventos/fecha" class="save-date mr-3 hidden font-serif text-[19px] italic text-oro sm:inline-block">Guardar fecha</a>
-      <a href="#catering/contratar" class="hidden rounded-full bg-bosque px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(21,49,33,.8)] transition hover:-translate-y-0.5 hover:bg-bosque-900 sm:inline-flex">Contratar catering</a>
-      <button type="button" id="mobBtn" class="grid h-11 w-11 place-items-center rounded-full text-bosque lg:hidden" aria-expanded="false" aria-controls="mobMenu" aria-label="Abrir menú">
+      <a href="#cotizar/reservar" class="neu hidden items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold sm:inline-flex"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Reservar fecha</a>
+      <button type="button" id="mobBtn" class="neu grid h-11 w-11 place-items-center rounded-full lg:hidden" aria-expanded="false" aria-controls="mobMenu" aria-label="Abrir menú">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       </button>
     </div>
@@ -146,19 +153,14 @@
   <div id="mobMenu" hidden class="border-t border-bosque/10 bg-white px-5 pb-6 pt-3 lg:hidden">
     <div class="grid gap-1 pb-3">
       <a href="#inicio" data-close-mob class="rounded-xl px-3 py-3 text-[15px] font-semibold text-bosque">Inicio</a>
-      <a href="#catering" data-close-mob class="rounded-xl px-3 py-3 text-[15px] font-semibold text-bosque">Catering empresarial</a>
+      <a href="#cotizar" data-close-mob class="rounded-xl px-3 py-3 text-[15px] font-semibold text-bosque">Cotizar y reservar</a>
       <a href="#nosotros" data-close-mob class="rounded-xl px-3 py-3 text-[15px] font-semibold text-bosque">Nosotros</a>
       <a href="#contacto" data-close-mob class="rounded-xl px-3 py-3 text-[15px] font-semibold text-bosque">Contacto</a>
     </div>
     <p class="border-t border-bosque/10 px-2 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-[.25em] text-bosque/60">Divisiones</p>
     <div id="mobList" class="grid gap-1"></div>
-    <div class="mt-4 grid grid-cols-2 gap-2">
-      <a href="#eventos/fecha" data-close-mob class="save-date self-center justify-self-center font-serif text-[19px] italic text-oro">Guardar fecha</a>
-      <a href="#catering/contratar" data-close-mob class="rounded-full bg-bosque px-4 py-3 text-center text-sm font-semibold text-white">Contratar catering</a>
-    </div>
-    <div class="mt-4 grid grid-cols-2 gap-2 border-t border-bosque/10 pt-4 text-center text-sm font-semibold text-bosque">
-      <a href="portal.html#acceso" class="rounded-xl px-3 py-3 hover:bg-bosque/5">Pedir almuerzo</a>
-      <a href="portal.html#admin" class="rounded-xl px-3 py-3 hover:bg-bosque/5">Administración</a>
+    <div class="mt-5 grid">
+      <a href="#cotizar/reservar" data-close-mob class="neu rounded-full px-4 py-3.5 text-center text-sm font-semibold">Reservar fecha</a>
     </div>
   </div>
 </header>
@@ -255,6 +257,20 @@
   </div>
 </section>
 
+<!-- ============ COTIZAR Y RESERVAR ============ -->
+<section id="v-cotizar" data-view="cotizar" hidden class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
+  <div class="max-w-3xl">
+    <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-oro">Cotizar y reservar</p>
+    <h1 class="mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.03em] text-bosque sm:text-6xl">Tu catering, para la empresa o para tu evento.</h1>
+    <p class="mt-6 max-w-2xl text-[17px] leading-relaxed text-carbon/70">Pide una cotización del almuerzo diario para tu equipo o aparta la fecha de tu evento. Te respondemos con una propuesta y confirmamos por WhatsApp.</p>
+  </div>
+  <div class="neu-well mt-10 inline-flex gap-1" role="tablist" aria-label="Tipo de solicitud">
+    <a href="#cotizar" id="tabCot" role="tab" class="rounded-full px-5 py-3 text-sm font-semibold text-bosque">Catering empresarial</a>
+    <a href="#cotizar/reservar" id="tabRes" role="tab" class="rounded-full px-5 py-3 text-sm font-semibold text-bosque">Reservar fecha de evento</a>
+  </div>
+  <div id="cotBox"></div>
+</section>
+
 <!-- ============ CONTACTO ============ -->
 <section id="v-contacto" data-view="contacto" hidden class="text-white">
   <div class="mx-auto grid max-w-7xl gap-14 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-28">
@@ -268,8 +284,8 @@
         <div><dt class="text-white/50">Ciudad</dt><dd id="cCity" class="mt-1 font-semibold"></dd></div>
       </dl>
       <div class="mt-10 grid gap-3 text-[15px]">
-        <a href="#catering/contratar" class="font-semibold text-[#9FC2AE] hover:underline">¿Para tu empresa? Contratar catering empresarial</a>
-        <a href="#eventos/fecha" class="font-semibold text-[#D8BA82] hover:underline">¿Tienes un evento? Guardar fecha</a>
+        <a href="#cotizar" class="font-semibold text-[#9FC2AE] hover:underline">¿Para tu empresa? Cotizar catering empresarial</a>
+        <a href="#cotizar/reservar" class="font-semibold text-[#D8BA82] hover:underline">¿Tienes un evento? Reservar una fecha</a>
       </div>
     </div>
     <form id="cForm" class="rounded-[28px] bg-white p-7 text-carbon sm:p-10 lg:col-span-7" novalidate>
@@ -319,7 +335,7 @@
   <div class="border-t border-white/10">
     <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-[13px] text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-8">
       <p>© <span id="year"></span> Gerad Catering. Todos los derechos reservados.</p>
-      <p class="flex flex-wrap gap-x-5 gap-y-1"><a href="portal.html#acceso" class="hover:text-white">Portal de almuerzos</a><a href="portal.html#admin" class="hover:text-white">Administración</a><span>Catering · Fast Food · Grill · Light · Eventos</span></p>
+      <p class="flex flex-wrap gap-x-5 gap-y-1"><span>Catering · Fast Food · Grill · Light · Eventos</span></p>
     </div>
   </div>
 </footer>
@@ -712,10 +728,7 @@ document.addEventListener('pointermove', (e) => {
 
 /* ---------- Formularios propios: Catering empresarial y Guardar fecha ---------- */
 const field = (lbl, inner, cls = '') => `<label class="f-lbl ${cls}">${lbl}${inner}</label>`;
-function renderExtra() {
-  const box = $('#extra');
-  if (current === 'catering') {
-    box.innerHTML = `<div id="contratar" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
+const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
       <div class="lg:col-span-5">
         <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-bosque/60">Catering empresarial</p>
         <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque">Contrata el almuerzo diario de tu equipo.</h2>
@@ -738,8 +751,7 @@ function renderExtra() {
         <p class="mt-3 text-center text-xs text-carbon/55">Se abre WhatsApp con tus datos listos para enviar.</p>
       </form>
     </div>`;
-  } else if (current === 'eventos') {
-    box.innerHTML = `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
+const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
       <div class="lg:col-span-5">
         <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-oro">Guardar fecha</p>
         <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque">Aparta el día de tu evento.</h2>
@@ -761,12 +773,19 @@ function renderExtra() {
         <p class="mt-3 text-center text-xs text-carbon/55">Se abre WhatsApp con los datos de tu evento.</p>
       </form>
     </div>`;
-  } else box.innerHTML = '';
+function renderExtra() {
+  const box = $('#extra');
+  box.innerHTML = current === 'catering' ? formCatering() : current === 'eventos' ? formEvento() : '';
+}
+function renderCotizar(sub) {
+  const res = sub === 'reservar';
+  $('#cotBox').innerHTML = res ? formEvento() : formCatering();
+  [['tabCot', !res], ['tabRes', res]].forEach(([id, on]) => { const t = $('#' + id); t.className = `rounded-full px-5 py-3 text-sm font-semibold text-bosque${on ? ' neu' : ''}`; t.setAttribute('aria-selected', String(on)); });
 }
 
 /* ---------- Secciones: cada botón abre su propia vista con su fondo ---------- */
-const VIEW_BG = { inicio: '#FFFFFF', catering: '#EEF3EF', grill: '#242424', fastfood: '#C24D36', light: '#F3F6F2', eventos: '#FBF8F1', nosotros: '#F8FAFC', contacto: '#153121' };
-const TITLES = { inicio: 'Gerad Catering', nosotros: 'Nosotros · Gerad Catering', contacto: 'Contacto · Gerad Catering' };
+const VIEW_BG = { inicio: '#FFFFFF', cotizar: '#F4F7F5', catering: '#EEF3EF', grill: '#242424', fastfood: '#C24D36', light: '#F3F6F2', eventos: '#FBF8F1', nosotros: '#F8FAFC', contacto: '#153121' };
+const TITLES = { inicio: 'Gerad Catering', cotizar: 'Cotizar y reservar · Gerad Catering', nosotros: 'Nosotros · Gerad Catering', contacto: 'Contacto · Gerad Catering' };
 function route() {
   let [v, sub] = location.hash.slice(1).split('/');
   if (!v) v = 'inicio';
@@ -776,6 +795,7 @@ function route() {
   document.body.style.backgroundColor = VIEW_BG[v];
   document.body.dataset.page = v;
   if (isDiv) { current = v; renderTabs(); renderPanel(true); renderExtra(); }
+  if (v === 'cotizar') { renderCotizar(sub); sub = ''; }
   const d = DIVS.find((x) => x.id === v);
   document.title = d ? `Gerad ${d.name}` : TITLES[v];
   document.querySelectorAll('[data-nav]').forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === v || (a.dataset.nav === 'divisiones' && isDiv && v !== 'catering'))));
