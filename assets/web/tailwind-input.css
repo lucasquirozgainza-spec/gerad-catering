@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@source "/home/claude/gerad-catering/index.html";
+
+  @custom-variant dark (&:where(.dark, .dark *));
+  @theme {
+    --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Cormorant Garamond", Georgia, serif;
+    --font-slab: "Roboto Slab", Georgia, serif;
+    --color-bosque: #153121;
+    --color-bosque-900: #0E2216;
+    --color-bosque-950: #0A1A10;
+    --color-marfil: #F8FAFC;
+    --color-crema: #FFFFFF;
+    --color-suave: #F8FAFC;
+    --color-madera: #A38349;
+    --color-carbon: #242424;
+    --color-salvia: #6B866B;
+    --color-tomate: #C24D36;
+    --color-oro: #A38349;
+  }
+  @layer base {
+    body { @apply bg-crema text-carbon font-sans antialiased dark:bg-bosque-950 dark:text-marfil; }
+    ::selection { @apply bg-bosque text-marfil; }
+    :focus-visible { outline: 2px solid var(--acc, #A77C54); outline-offset: 3px; border-radius: 10px; }
+  }
