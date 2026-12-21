@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/500-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/web/web.css?v=202612210023">
+<link rel="stylesheet" href="assets/web/web.css?v=202612210037">
 <style>
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
   .gerad { display: inline-block; aspect-ratio: 615 / 250; height: var(--h, 40px); background: currentColor;
@@ -57,6 +57,7 @@
   .neu-green { background: #153121; color: #fff; border: 0; box-shadow: 6px 6px 14px rgba(21,49,33,.28), -6px -6px 14px rgba(255,255,255,.9); transition: box-shadow .25s ease, transform .25s ease, background .2s; }
   .neu-green:hover { background: #1d4430; transform: translateY(-1px); box-shadow: 8px 8px 18px rgba(21,49,33,.32), -8px -8px 18px rgba(255,255,255,1); }
   .neu-green:active { box-shadow: inset 4px 4px 10px rgba(0,0,0,.35), inset -3px -3px 8px rgba(255,255,255,.08); transform: none; }
+  #cotBox > div { margin-top: 2.5rem; padding-top: 2.5rem; }
   #cotBox { transition: opacity .35s ease, transform .35s ease; }
   #cotBox.is-out { opacity: 0; transform: translateY(10px); }
   .neu { background: var(--neu-bg, #F4F7F5); color: #153121; border: 0; box-shadow: 6px 6px 14px rgba(21,49,33,.13), -6px -6px 14px rgba(255,255,255,.95); transition: box-shadow .25s ease, transform .25s ease, color .2s; }
@@ -242,9 +243,8 @@
 <!-- ============ COTIZAR Y RESERVAR ============ -->
 <section id="v-cotizar" data-view="cotizar" hidden class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
   <div class="max-w-3xl">
-    <p id="cotEyebrow" class="text-[11px] font-semibold uppercase tracking-[.3em] text-oro transition-colors duration-500">Cotizar</p>
+    <p id="cotEyebrow" class="text-[11px] font-semibold uppercase tracking-[.3em] text-carbon/50">Cotizar</p>
     <h1 class="mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.03em] text-bosque sm:text-6xl">¿Qué quieres cotizar?</h1>
-    <p class="mt-6 max-w-2xl text-[17px] leading-relaxed text-carbon/70">Elige el almuerzo diario para tu empresa o el catering de tu evento. Te respondemos con una propuesta y confirmamos por WhatsApp.</p>
   </div>
   <div class="neu-well mt-10 inline-flex gap-1" role="tablist" aria-label="Tipo de solicitud">
     <a href="#cotizar" id="tabCot" role="tab" class="rounded-full px-5 py-3 text-sm font-semibold text-bosque">Catering empresarial</a>
@@ -712,10 +712,8 @@ document.addEventListener('pointermove', (e) => {
 const field = (lbl, inner, cls = '') => `<label class="f-lbl ${cls}">${lbl}${inner}</label>`;
 const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
       <div class="lg:col-span-5">
-        <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-bosque/60">Catering empresarial</p>
-        <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque">Contrata el almuerzo diario de tu equipo.</h2>
-        <p class="mt-6 text-[17px] leading-relaxed text-carbon/70">Llevamos el almuerzo a tu empresa de lunes a viernes. Cada semana publicamos el menú con fotos, cada trabajador elige su plato desde el celular hasta media mañana y paga con QR. Al mediodía entregamos todo en tu oficina, listo para servir.</p>
-        <p class="mt-4 text-[17px] leading-relaxed text-carbon/70">Cuéntanos cuántas personas son y dónde están, y te enviamos una propuesta para empezar.</p>
+        <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-carbon/50">Catering empresarial</p>
+        <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque">Almuerzo diario para tu equipo</h2>
       </div>
       <form data-form="catering" class="rounded-[28px] border border-bosque/10 bg-white p-7 sm:p-10 lg:col-span-7" novalidate>
         <div class="grid gap-5 sm:grid-cols-2">
@@ -729,18 +727,15 @@ const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 g
           ${field('Comentarios', '<textarea name="mensaje" rows="3" class="f-in resize-none" placeholder="Turnos, dietas especiales, lo que debamos saber"></textarea>', 'sm:col-span-2')}
         </div>
         <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Escribe el nombre de la empresa y tu nombre.</p>
-        <button class="mt-6 w-full rounded-full bg-bosque px-6 py-4 text-[15px] font-semibold text-white transition hover:bg-bosque-900">Solicitar propuesta por WhatsApp</button>
-        <p class="mt-3 text-center text-xs text-carbon/55">Se abre WhatsApp con tus datos listos para enviar.</p>
+        <button class="neu-green mt-6 w-full rounded-full px-6 py-4 text-[15px] font-semibold">Enviar por WhatsApp</button>
       </form>
     </div>`;
 const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
       <div class="lg:col-span-5">
-        <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-oro">Guardar fecha</p>
-        <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque">Aparta el día de tu evento.</h2>
-        <p class="mt-6 text-[17px] leading-relaxed text-carbon/70">Las fechas de fin de semana se ocupan rápido. Déjanos el día, el tipo de evento y la cantidad de invitados, y te confirmamos disponibilidad con una propuesta de menú.</p>
-        <p class="mt-4 text-[15px] leading-relaxed text-carbon/55">La fecha queda guardada cuando te la confirmamos por WhatsApp.</p>
+        <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-carbon/50">Eventos</p>
+        <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque">Catering para tu evento</h2>
       </div>
-      <form data-form="evento" class="rounded-[28px] bg-white p-7 sm:p-10 lg:col-span-7" style="border:1px solid #A38349" novalidate>
+      <form data-form="evento" class="rounded-[28px] border border-bosque/10 bg-white p-7 sm:p-10 lg:col-span-7" novalidate>
         <div class="grid gap-5 sm:grid-cols-2">
           ${field('Fecha del evento', '<input name="fecha" type="date" required class="f-in">')}
           ${field('Tipo de evento', '<select name="tipo" class="f-in"><option>Matrimonio</option><option>Aniversario</option><option>Cumpleaños</option><option>Evento corporativo</option><option>Coffee break</option><option>Otro</option></select>')}
@@ -751,21 +746,20 @@ const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 
           ${field('Detalles', '<textarea name="mensaje" rows="3" class="f-in resize-none" placeholder="Horario, estilo, lo que imaginas"></textarea>', 'sm:col-span-2')}
         </div>
         <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Elige la fecha y escribe tu nombre.</p>
-        <button class="mt-6 w-full rounded-full px-6 py-4 text-[15px] font-semibold text-white transition hover:brightness-110" style="background:#A38349">Guardar fecha por WhatsApp</button>
-        <p class="mt-3 text-center text-xs text-carbon/55">Se abre WhatsApp con los datos de tu evento.</p>
+        <button class="neu-green mt-6 w-full rounded-full px-6 py-4 text-[15px] font-semibold">Enviar por WhatsApp</button>
       </form>
     </div>`;
 function renderExtra() {
   const box = $('#extra');
   box.innerHTML = current === 'catering' ? formCatering() : current === 'eventos' ? formEvento() : '';
 }
-const COT_BG = { cat: '#EEF3EF', evt: '#FBF5EA' };
+const COT_BG = { cat: '#F5F6F5', evt: '#ECEDEB' };
 let cotShown = null;
 function renderCotizar(sub) {
   const res = sub === 'reservar'; const key = res ? 'evt' : 'cat';
   const bg = COT_BG[key];
   document.body.style.backgroundColor = bg; document.body.style.setProperty('--neu-bg', bg);
-  const eb = $('#cotEyebrow'); eb.textContent = res ? 'Cotizar · eventos' : 'Cotizar · catering empresarial'; eb.style.color = res ? '#A38349' : '#4f7a5f';
+  const eb = $('#cotEyebrow'); eb.textContent = res ? 'Eventos' : 'Catering empresarial';
   [['tabCot', !res], ['tabRes', res]].forEach(([id, on]) => { const t = $('#' + id); t.className = `rounded-full px-5 py-3 text-sm font-semibold text-bosque transition${on ? ' neu' : ''}`; t.setAttribute('aria-selected', String(on)); });
   const box = $('#cotBox');
   if (cotShown === key && box.innerHTML) return;
