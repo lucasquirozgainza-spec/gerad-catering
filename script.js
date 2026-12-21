@@ -813,7 +813,7 @@
     kdsLastFeed = LIVE.feed[0]?.at || kdsLastFeed || 0;
     const cos = COMPANIES.filter((c) => all.some((p) => p.by[c.id]));
     // Un color por plato: se mantiene igual para el mismo plato y no se repite en el mismo día
-    const PAL = ['#2F6B4F', '#9A5B2E', '#5E3B5C', '#2C5876', '#8A3434', '#5C6331', '#3D4A70', '#866A2F', '#2E6A6A', '#6E4A3A'];
+    const PAL = ['#BFE3D0', '#FFD6C9', '#D9CCF2', '#C7DDF5', '#FFE9A8', '#F7C9DC', '#CFEBC0', '#FBD3A9', '#BCE6E9', '#E6D5C3'];
     const used = new Set(), colOf = {};
     all.forEach((p) => { const id = p.d.cat || key(p); let h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PAL.length; while (used.has(h) && used.size < PAL.length) h = (h + 1) % PAL.length; used.add(h); colOf[key(p)] = PAL[h]; });
     const card = (p) => {
