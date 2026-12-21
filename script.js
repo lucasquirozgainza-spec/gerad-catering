@@ -810,12 +810,11 @@
     const cos = COMPANIES.filter((c) => all.some((p) => p.by[c.id]));
     const card = (p) => {
       const s = st(p), k = key(p); const delta = s.st === 'listo' && s.n ? p.total - s.n : 0;
-      return `<article class="kcard kcard--${s.st}${bump.has(k) ? ' is-bump' : ''}">
+      return `<article class="kcard kcard--${s.st}${bump.has(k) ? ' is-bump' : ''}" data-act="kds-st" data-k="${k}" data-n="${p.total}" role="button" tabindex="0" aria-label="${esc(p.d.name)}: ${p.total}. Tocar para cambiar estado">
         <img src="${esc(p.d.img || '')}" alt="">
-        <div class="kcard__t"><b>${esc(p.d.name)}</b><span>${cos.filter((c) => p.by[c.id]).map((c) => `${esc(c.name)} ${p.by[c.id]}`).join(' · ')}</span>
+        <div class="kcard__t">${p.d.dessert ? '<span class="kcard__tag">Postre</span>' : ''}<b>${esc(p.d.name)}</b><span class="kcard__by">${cos.length > 1 ? cos.filter((c) => p.by[c.id]).map((c) => `${esc(c.name)} ${p.by[c.id]}`).join(' · ') : ''}</span><span class="kcard__state">${{ pend: 'Pendiente', prep: 'Preparando', listo: 'Listo' }[s.st]}</span>
           ${delta > 0 ? `<em class="kcard__delta">+${delta} por preparar</em>` : delta < 0 ? `<em class="kcard__delta">${delta} (cambiaron de plato)</em>` : ''}</div>
         <span class="kcard__n">${p.total}</span>
-        <button class="kcard__st" data-act="kds-st" data-k="${k}" data-n="${p.total}">${{ pend: 'Pendiente', prep: 'Preparando', listo: 'Listo' }[s.st]}</button>
       </article>`;
     };
     return `<div class="kds">
@@ -827,10 +826,10 @@
         <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${!!state.kdsSound}" title="${state.kdsSound ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div>
       </header>
       <main class="kds__main">
-        <section class="kds__grid">${L.map(card).join('')}${Sw.length ? `<h2 class="kds__sub">Postres</h2>${Sw.map(card).join('')}` : ''}</section>
+        <section class="kds__grid" id="kdsGrid">${all.length ? all.map(card).join('') : '<p class="kds__empty" style="grid-column:1/-1;align-self:center;text-align:center;font-size:20px">Todavía no hay pedidos para hoy.</p>'}</section>
         <aside class="kds__side">
           <h2>Cambios en vivo</h2>
-          <div class="kds__feed">${LIVE.feed.length ? LIVE.feed.slice(0, 14).map((f) => { const [a, b, i] = feedText(f); return `<div class="kfeed${fresh.has(f.id) ? ' is-new' : ''}">${ico(i)}<div><b>${esc(b)}</b><span>${esc(a)} · ${ago(f.at)}</span></div></div>`; }).join('') : `<p class="kds__empty">Aquí aparecen al instante los pedidos nuevos, los cambios de plato y los reportes.</p>`}</div>
+          <div class="kds__feed">${LIVE.feed.length ? LIVE.feed.slice(0, 30).map((f) => { const [a, b, i] = feedText(f); return `<div class="kfeed${fresh.has(f.id) ? ' is-new' : ''}">${ico(i)}<div><b>${esc(b)}</b><span>${esc(a)} · ${ago(f.at)}</span></div></div>`; }).join('') : `<p class="kds__empty">Aquí aparecen al instante los pedidos nuevos, los cambios de plato y los reportes.</p>`}</div>
           <h2>Entregas</h2>
           ${cos.map((c) => `<div class="kdeliv">${coLogo(c, 34)}<div><b>${esc(c.name)}</b><span>${esc(c.delivery)}</span></div><strong>${sumBy(L, c.id) + sumBy(Sw, c.id)}</strong></div>`).join('')}
         </aside>
@@ -1417,7 +1416,7 @@
     document.title = r === 'cocina' ? 'Gerad Catering · Cocina' : `Gerad Catering · ${admin || r === 'admin' ? 'Administración' : 'Portal'}`;
     const sel = $('.day[aria-selected="true"]');
     if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    fit();
+    fit(); fitKds();
   };
 
   /* En el celular cada paso ocupa exactamente la pantalla: el bloque «.fill» crece hasta el botón de abajo */
@@ -1447,7 +1446,20 @@
       fill.style.setProperty('--qr', `${Math.round(Math.max(150, Math.min(w * 0.86, h - other - 8, 340)))}px`);
     }
   };
-  addEventListener('resize', fit);
+  /* Pantalla de cocina: elige columnas y filas para que todas las tarjetas entren sin desplazarse,
+     buscando tarjetas lo más grandes y anchas posible (proporción cercana a 2,6 : 1) */
+  const fitKds = () => {
+    const g = document.getElementById('kdsGrid'); if (!g) return;
+    const n = g.querySelectorAll('.kcard').length || 1;
+    const W = g.clientWidth, H = g.clientHeight; let best = null;
+    for (let c = 1; c <= n; c++) {
+      const r = Math.ceil(n / c); const w = W / c, h = H / r;
+      const score = Math.min(w, h * 2.6) * Math.min(h, w / 2.6); // área útil de una tarjeta con la proporción ideal
+      if (!best || score > best.score) best = { c, r, score };
+    }
+    g.style.setProperty('--kc', best.c); g.style.setProperty('--kr', best.r);
+  };
+  addEventListener('resize', () => { fit(); fitKds(); });
   window.visualViewport?.addEventListener('resize', fit);
   window.addEventListener('hashchange', () => {
     closeModal();
