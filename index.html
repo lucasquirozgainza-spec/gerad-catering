@@ -57,6 +57,16 @@
   .neu-green { background: #153121; color: #fff; border: 0; box-shadow: 6px 6px 14px rgba(21,49,33,.28), -6px -6px 14px rgba(255,255,255,.9); transition: box-shadow .25s ease, transform .25s ease, background .2s; }
   .neu-green:hover { background: #1d4430; transform: translateY(-1px); box-shadow: 8px 8px 18px rgba(21,49,33,.32), -8px -8px 18px rgba(255,255,255,1); }
   .neu-green:active { box-shadow: inset 4px 4px 10px rgba(0,0,0,.35), inset -3px -3px 8px rgba(255,255,255,.08); transform: none; }
+  /* Todos los botones con neumorfismo suave: sombra leve, sin borde; al presionar se hunden */
+  :is(main, footer, #mobMenu, dialog, [role="dialog"]) :is(a, button).rounded-full:not(.neu):not(.neu-green):not(.neu-soft):not(.sr-only),
+  :is(main, footer) button.rounded-2xl[data-go] {
+    border-color: transparent !important; box-shadow: 5px 5px 12px rgba(21,49,33,.16), -4px -4px 10px rgba(255,255,255,.75); transition: box-shadow .25s ease, transform .25s ease, background .2s; }
+  :is(main, footer) :is(.bg-bosque, .bg-bosque-900, [class*="bg-[#1"], [class*="bg-[#2"], .dark) :is(a, button).rounded-full:not(.neu):not(.neu-green),
+  :is(main, footer) :is(.bg-bosque, [class*="bg-[#1"], [class*="bg-[#2"]) button.rounded-2xl[data-go] {
+    box-shadow: 5px 5px 12px rgba(0,0,0,.35), -3px -3px 9px rgba(255,255,255,.06); }
+  :is(main, footer) :is(.bg-bosque, [class*="bg-[#1"], [class*="bg-[#2"], .dark) :is(a, button).rounded-full:not([class*="bg-"]) { background-color: rgba(255,255,255,.08); }
+  :is(main, footer, #mobMenu) :is(a, button).rounded-full:not(.neu):not(.neu-green):active,
+  :is(main, footer) button.rounded-2xl[data-go]:active { box-shadow: inset 3px 3px 7px rgba(0,0,0,.16), inset -3px -3px 7px rgba(255,255,255,.5); transform: none; }
   /* Menú del celular: no pasa del alto de la pantalla; si hace falta se desplaza por dentro */
   .mob-panel { background: #F4F7F5; max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 18px 30px -18px rgba(21,49,33,.35); }
   .mob-panel .neu-soft, .mob-divs button { background: #F4F7F5; box-shadow: 4px 4px 10px rgba(21,49,33,.10), -4px -4px 10px rgba(255,255,255,.95); }
