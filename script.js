@@ -696,6 +696,7 @@
     ${wallet() ? `<div class="saldo">${ico('wallet')}<span><b>Saldo a favor: ${bs(wallet())}</b>Se descuenta solo en tu próximo pago</span></div>` : ''}
     ${now.length ? `<div class="cart__day">Por entregar</div><div class="hlist">${now.map(row).join('')}</div>` : ''}
     ${past.length ? `<div class="cart__day">Pedidos anteriores</div><div class="hlist">${past.map(row).join('')}</div>` : ''}
+    <div class="cart__day">Mi cuenta</div><div class="hlist"><div class="hrow"><div class="hrow__t"><b>${esc(workerName())}</b><span>${esc(state.worker.email)}</span></div><div class="hrow__r"><button class="hedit" data-act="pw-change">${ico('edit')} Cambiar contraseña</button><button class="hedit" data-act="logout">${ico('logout')} Salir</button></div></div></div>
     ${!now.length && !past.length ? `<div class="empty"><span class="empty__ico">${ico('receipt')}</span><p class="muted">Todavía no tienes pedidos.</p><a class="btn" href="#menu">Ir al menú</a></div>` : ''}`;
   };
 
@@ -1367,6 +1368,11 @@
         <p class="hint">La persona crea su cuenta en el portal con ese correo (sin código de empresa) y entra directo a su pantalla.</p>
       </section>
       <section class="card pad cfg__card">
+        <h2 class="h3">${ico('shield')} Mi cuenta</h2>
+        <p class="hint" style="margin-top:-4px">${esc(ME?.email || '')}</p>
+        <button class="btn btn--ghost btn--sm" data-act="pw-change">${ico('edit')} Cambiar mi contraseña</button>
+      </section>
+      <section class="card pad cfg__card">
         <h2 class="h3">${ico('info')} Aviso en el portal</h2>
         <div class="field"><label for="c-av">Mensaje para los trabajadores (déjalo vacío para no mostrar nada)</label><input id="c-av" class="input" data-cfg="aviso" value="${esc(CONFIG.aviso || '')}" placeholder="Ej.: El servicio de almuerzo vuelve el lunes 26 de enero"></div>
       </section>
@@ -1553,6 +1559,13 @@
       case 'day': state.day = +el.dataset.i; render(true); break;
       case 'logout': e.preventDefault(); logout().then(() => { toast('Sesión cerrada', 'info'); go('acceso'); }); break;
       case 'admin-logout': logout().then(() => { toast('Sesión de administrador cerrada', 'info'); go('admin'); }); break;
+      case 'pw-change': openModal({ title: 'Cambiar mi contraseña', submit: 'Guardar contraseña',
+        body: `<div class="field"><label for="npw">Contraseña nueva</label><span class="pw"><input id="npw" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>
+          <div class="field"><label for="npw2">Repítela</label><span class="pw"><input id="npw2" name="password2" type="password" class="input" autocomplete="new-password" minlength="8" required><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`,
+        onSubmit: (fd) => { const a = String(fd.get('password') || ''), b = String(fd.get('password2') || '');
+          if (a.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', 'info'); return; }
+          if (a !== b) { toast('Las dos contraseñas no coinciden', 'info'); return; }
+          SB.auth.updateUser({ password: a }).then(({ error }) => { if (error) throw error; toast('Contraseña actualizada'); }).catch((er) => toast(/different|same/i.test(er.message || '') ? 'La contraseña nueva debe ser distinta a la anterior' : errMsg(er), 'info')); } }); break;
       case 'pw-eye': { const inp = el.parentElement.querySelector('input'); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña'); el.classList.toggle('is-on', show); inp.focus(); break; }
       case 'login-mode': state.mode = el.dataset.v; state.loginErr = ''; state.loginMsg = ''; render(true); break;
       case 'qr-download': {
