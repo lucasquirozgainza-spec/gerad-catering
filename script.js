@@ -256,7 +256,7 @@
       await DB.config(); buildWeek(CONFIG.deadline);
       await Promise.all([DB.catalog(), DB.companies()]);
       await DB.menu();
-      if (ME.rol === 'trabajador') await DB.worker(); else await DB.staff();
+      if (state.session === 'worker') await DB.worker(); else await DB.staff();
     },
     async upload(bucket, file, name) {
       const path = `${ME.id}/${Date.now().toString(36)}-${name || 'archivo'}`;
@@ -401,6 +401,17 @@
   /* Pantalla 1 · Acceso con correo y contraseña (trabajadores en #acceso, administración en #admin) */
   const loginNote = () => `${state.loginErr ? `<p class="login__err" id="lerr">${ico('info')}<span>${esc(state.loginErr)}</span></p>` : ''}${state.loginMsg ? `<div class="note">${ico('check')}<span>${esc(state.loginMsg)}</span></div>` : ''}`;
   const loginBrand = (small) => `<div class="login__brand"><img class="login__logo" src="assets/logo-gerad.png" alt="Gerad" width="615" height="250"${small ? ' style="width:min(180px,48vw)"' : ''}><span class="login__sub">Catering</span></div>`;
+  /* Cuenta de administración: elige si entra al panel o al menú como cliente */
+  const vElegir = () => `
+  <div class="login view"><div class="login__box">
+    ${loginBrand(true)}
+    <div class="login__title"><h1 class="display">¿Cómo quieres entrar?</h1></div>
+    <div class="pick">
+      <button type="button" class="pick__b" data-act="mode" data-v="admin">${ico('shield')}<b>Administración</b><span>Panel, pedidos y cocina</span></button>
+      <button type="button" class="pick__b" data-act="mode" data-v="worker">${ico('book')}<b>Menú de cliente</b><span>Ver el menú y hacer pedidos</span></button>
+    </div>
+    <button type="button" class="btn btn--ghost btn--block" data-act="logout">${ico('logout')} Salir</button>
+  </div></div>`;
   const vLogin = (kind) => {
     const admin = kind === 'admin';
     if (state.mode === 'reset') return `
@@ -1387,7 +1398,7 @@
      Enrutador
      ========================================================================== */
   const ROUTES = {
-    acceso: () => vLogin('worker'), admin: () => vLogin('admin'), registro: () => vRegistro(), clave: () => vClave(),
+    acceso: () => vLogin('worker'), elegir: () => vElegir(), admin: () => vLogin('admin'), registro: () => vRegistro(), clave: () => vClave(),
     inicio: () => wShell('menu', vMenu()), menu: () => wShell('menu', vMenu()), carrito: () => wShell('carrito', vCarrito()), postre: () => wShell('postre', vPostre()),
     pago: () => wShell('pago', vPago()), comprobante: () => wShell('comprobante', vComprobante()), confirmacion: () => wShell('confirmacion', vConfirmacion()), historial: () => wShell('historial', vHistorial()), editar: () => wShell('editar', vEditar()), reporte: () => wShell('historial', vReporte()),
     cocina: () => vCocina(),
@@ -1406,8 +1417,13 @@
     const r = route();
     const admin = r.startsWith('admin-');
     // Cada interfaz exige su sesión: sin código válido, vuelve a su pantalla de acceso
+    const isAdm = ME?.rol === 'admin';
+    if ((admin || r === 'cocina') && state.session !== 'admin' && isAdm) { setMode('admin').then(() => render()); return; }
     if (admin && state.session !== 'admin') { location.replace('#admin'); return; }
-    if (WORKER_ROUTES.includes(r) && state.session !== 'worker') { location.replace('#acceso'); return; }
+    if (r === 'elegir' && !isAdm) { location.replace('#acceso'); return; }
+    if (WORKER_ROUTES.includes(r) && state.session !== 'worker') { location.replace(isAdm ? '#elegir' : '#acceso'); return; }
+    if (r === 'admin' && isAdm) { location.replace('#admin-dashboard'); return; }
+    if ((r === 'registro' || r === 'acceso') && isAdm) { location.replace('#elegir'); return; }
     if ((r === 'registro' || r === 'acceso' || r === 'admin') && (state.session === 'worker' || state.session === 'admin')) { location.replace(state.session === 'worker' ? '#menu' : '#admin-dashboard'); return; }
     const y = window.scrollY;
     try { $('#app').innerHTML = ROUTES[r](); } catch (err) { console.error(err); $('#app').innerHTML = `<div class="empty" style="padding:60px 16px"><span class="empty__ico">${ico('info')}</span><p>Algo no se pudo mostrar en esta pantalla.</p><p class="small muted">${esc(err.message)}</p><a class="btn" href="#${state.session === 'worker' ? 'menu' : state.session === 'admin' ? 'admin-dashboard' : 'acceso'}">Volver</a></div>`; }
@@ -1580,6 +1596,17 @@
       case 'day': state.day = +el.dataset.i; render(true); break;
       case 'logout': e.preventDefault(); logout().then(() => { toast('Sesión cerrada', 'info'); go('acceso'); }); break;
       case 'admin-logout': logout().then(() => { toast('Sesión de administrador cerrada', 'info'); go('admin'); }); break;
+      case 'mode': {
+        const m = el.dataset.v; closeModal();
+        const enterAs = () => setMode(m).then(() => go(m === 'worker' ? 'menu' : 'admin-dashboard')).catch((er) => toast(errMsg(er), 'info'));
+        if (m === 'worker' && !state.worker.cid) { // la cuenta de administración aún no tiene empresa para pedir
+          openModal({ title: 'Tu empresa', submit: 'Continuar',
+            body: `<div class="field"><label for="myCo">¿Con qué empresa pides?</label><select id="myCo" name="cid" class="select" required>${COMPANIES.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>`,
+            onSubmit: (fd) => { const cid = String(fd.get('cid') || ''); if (!cid) return false;
+              SB.from('perfiles').update({ empresa_id: cid }).eq('id', ME.id).then(({ error }) => { if (error) throw error; ME.empresa_id = cid; state.worker.cid = cid; return enterAs(); }).catch((er) => toast(errMsg(er), 'info')); } });
+          break;
+        }
+        enterAs(); break; }
       case 'profile': { const w = state.worker;
         const pwField = (id, name, label, ph = '') => `<div class="field"><label for="${id}">${label}</label><span class="pw"><input id="${id}" name="${name}" type="password" class="input" autocomplete="new-password" minlength="8"${ph ? ` placeholder="${ph}"` : ''}><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`;
         openModal({ title: 'Mi perfil', submit: 'Guardar',
@@ -1589,7 +1616,8 @@
               <div><dt>Empresa</dt><dd>${esc(co(w.cid).name || 'Sin empresa')}</dd></div>
             </dl>
             <p class="prof__h">Cambiar contraseña</p>
-            ${pwField('npw', 'password', 'Contraseña nueva', 'Mínimo 8 caracteres')}${pwField('npw2', 'password2', 'Repítela')}`,
+            ${pwField('npw', 'password', 'Contraseña nueva', 'Mínimo 8 caracteres')}${pwField('npw2', 'password2', 'Repítela')}
+            ${ME?.rol === 'admin' ? `<button type="button" class="btn btn--ghost btn--block" data-act="mode" data-v="admin" style="margin-top:6px">${ico('shield')} Ir a administración</button>` : ''}`,
           onSubmit: (fd) => { const a = String(fd.get('password') || ''), b = String(fd.get('password2') || '');
             if (!a && !b) return;
             if (a.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', 'info'); return false; }
@@ -1927,7 +1955,7 @@
         state.busy = false;
         if (want === 'admin' && state.session !== 'admin') { state.loginErr = 'Esta cuenta no tiene acceso a la administración.'; await logout(true); go('admin'); return; }
         const back = state.session === 'admin' && state.after; state.after = '';
-        go(back || to);
+        go(back || (want === 'worker' && ME?.rol === 'admin' ? 'elegir' : to));
       }).catch((e) => { state.busy = false; state.loginErr = errMsg(e); render(true); });
       return;
     }
@@ -2014,6 +2042,11 @@
     state.day = firstOpenDay(); state.meDay = 0;
     return state.session === 'worker' ? 'menu' : state.session === 'admin' ? 'admin-dashboard' : 'cocina';
   }
+  async function setMode(m) {
+    if (state.session === m) return;
+    state.session = m; state.cart = {}; state.history = [];
+    await DB.all(); state.day = firstOpenDay(); state.meDay = 0;
+  }
   async function logout(silent) {
     try { await SB?.auth.signOut(); } catch { /* sin conexión */ }
     if (rtChannel) { try { SB.removeChannel(rtChannel); } catch { /* */ } rtChannel = null; }
@@ -2029,7 +2062,7 @@
         const to = await enter(data.session.user);
         const r = route();
         const fits = (state.session === 'worker' && WORKER_ROUTES.includes(r)) || (state.session === 'admin' && (r.startsWith('admin-') || r === 'cocina')) || (state.session === 'cocina' && r === 'cocina');
-        if (!fits) location.replace(`#${to}`);
+        if (!fits) location.replace(ME?.rol === 'admin' && (WORKER_ROUTES.includes(r) || r === 'acceso' || r === 'registro' || r === 'elegir') ? '#elegir' : `#${to}`);
       }
     } catch (e) { state.loginErr = errMsg(e); }
     bootDone = true; render();
