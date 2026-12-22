@@ -242,7 +242,7 @@
     ${body}`;
   };
   const chip = (t, k) => G().chip([t, k]);
-  const pname = (pid) => e(P(pid)?.name || '—');
+  const pname = (pid) => e(P(pid)?.name || '-');
   const empty = (t) => `<div class="inv-empty">${t}</div>`;
 
   const vResumen = () => {
@@ -374,7 +374,7 @@
     <section class="card" style="overflow:hidden;margin-top:18px">
       <div class="panel-head" style="padding:18px 20px 6px"><h2 class="h3">Formularios cargados</h2></div>
       <div class="tbl-wrap"><table class="tbl tbl--min"><thead><tr><th>Cargado</th><th>Código</th><th>Tipo</th><th>Almacén</th><th class="r">Filas</th><th>Estado</th><th></th></tr></thead>
-      <tbody>${recent.length ? recent.map((x) => `<tr><td>${fmtDT(x.at)}</td><td>${x.code ? `<b>${e(x.code)}</b>` : '<span class="muted">QR no leído</span>'}</td><td>${e(TPL[x.tpl]?.t || 'Sin tipo')}</td><td>${x.wid ? e(W(x.wid).name) : '—'}</td><td class="r">${x.rows.length}</td><td>${chip(...({ revision: ['Por revisar', 'warn'], aprobado: ['Registrado', 'ok'], rechazado: ['Rechazado', 'bad'], nueva_foto: ['Pide nueva foto', 'info'] }[x.status]))}</td><td><button class="btn btn--ghost btn--sm" data-inv="sub" data-id="${x.id}">${x.status === 'revision' ? 'Revisar' : 'Ver'}</button></td></tr>`).join('') : `<tr><td colspan="7" class="muted" style="text-align:center;padding:30px">Todavía no se cargó ningún formulario.</td></tr>`}</tbody></table></div>
+      <tbody>${recent.length ? recent.map((x) => `<tr><td>${fmtDT(x.at)}</td><td>${x.code ? `<b>${e(x.code)}</b>` : '<span class="muted">QR no leído</span>'}</td><td>${e(TPL[x.tpl]?.t || 'Sin tipo')}</td><td>${x.wid ? e(W(x.wid).name) : '-'}</td><td class="r">${x.rows.length}</td><td>${chip(...({ revision: ['Por revisar', 'warn'], aprobado: ['Registrado', 'ok'], rechazado: ['Rechazado', 'bad'], nueva_foto: ['Pide nueva foto', 'info'] }[x.status]))}</td><td><button class="btn btn--ghost btn--sm" data-inv="sub" data-id="${x.id}">${x.status === 'revision' ? 'Revisar' : 'Ver'}</button></td></tr>`).join('') : `<tr><td colspan="7" class="muted" style="text-align:center;padding:30px">Todavía no se cargó ningún formulario.</td></tr>`}</tbody></table></div>
     </section>
     <section class="card" style="overflow:hidden;margin-top:18px">
       <div class="panel-head" style="padding:18px 20px 6px"><h2 class="h3">Formularios generados</h2></div>

@@ -16,7 +16,7 @@
   const pad = (n) => String(n).padStart(2, '0');
   const isoToday = () => new Date().toLocaleDateString('en-CA');
   const fmtD = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
-  const bs = (n) => (n == null ? '—' : `Bs ${n.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+  const bs = (n) => (n == null ? '-' : `Bs ${n.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 
   /* ---------------- Lectura (OCR y PDF) ---------------- */
   let ocrP = null; let progressCb = null;
@@ -311,7 +311,7 @@
     pdfHead(doc, 'Comprobantes leídos', `Datos extraídos de ${pays.length} comprobantes subidos por los trabajadores (total leído ${bs(tot)}). Úsalos para cruzar con el extracto del banco: fecha, hora, monto, remitente y número de transacción.`);
     doc.autoTable({ startY: 50, styles: { fontSize: 7.6, cellPadding: 1.6 }, headStyles: { fillColor: [21, 49, 33] }, alternateRowStyles: { fillColor: [244, 247, 250] },
       head: [['#', 'Fecha', 'Hora', 'Monto leído', 'Remitente', 'N.º transacción', 'Banco', 'Trabajador', 'Empresa', 'Pedido', 'A pagar', 'Lectura', 'Extracto']],
-      body: pays.map((p, i) => { const r = recon && recon.res.find((x) => x.p.id === p.id); return [i + 1, fmtD(p.f.date) || '—', p.f.time || '—', p.f.amount != null ? bs(p.f.amount) : '—', p.f.sender || '—', p.f.txn || '—', p.f.bank || '—', p.who, p.company, `${p.no}${p.kind !== 'pedido' ? ' (' + p.kind + ')' : ''}`, bs(p.expected), READ_TXT[p.status] || p.status, r ? STATE_TXT[r.manual ? 'manual' : r.state] : STATE_TXT.pendiente]; }) });
+      body: pays.map((p, i) => { const r = recon && recon.res.find((x) => x.p.id === p.id); return [i + 1, fmtD(p.f.date) || '-', p.f.time || '-', p.f.amount != null ? bs(p.f.amount) : '-', p.f.sender || '-', p.f.txn || '-', p.f.bank || '-', p.who, p.company, `${p.no}${p.kind !== 'pedido' ? ' (' + p.kind + ')' : ''}`, bs(p.expected), READ_TXT[p.status] || p.status, r ? STATE_TXT[r.manual ? 'manual' : r.state] : STATE_TXT.pendiente]; }) });
     return doc.output('blob');
   };
   const reportRecon = async (pays, recon, st) => {
@@ -321,11 +321,11 @@
     const order = { 'no-encontrado': 0, diferencia: 1, revisar: 2, conciliado: 3 };
     doc.autoTable({ startY: 52, styles: { fontSize: 7.6, cellPadding: 1.6 }, headStyles: { fillColor: [21, 49, 33] },
       head: [['Resultado', 'Trabajador', 'Pedido', 'Monto', 'Fecha y hora', 'Remitente leído', 'N.º transacción', 'Movimiento en el extracto']],
-      body: recon.res.slice().sort((a, b) => (a.manual ? 3 : order[a.state]) - (b.manual ? 3 : order[b.state])).map((r) => [STATE_TXT[r.manual ? 'manual' : r.state], `${r.p.who} · ${r.p.company}`, r.p.no, bs(r.p.f.amount ?? r.p.expected), `${fmtD(r.p.f.date)} ${r.p.f.time || ''}`, r.p.f.sender || '—', r.p.f.txn || '—', r.line ? `${fmtD(r.line.date)} ${r.line.time || ''} · ${bs(r.line.credit)} · ${r.line.desc}` : '—']),
+      body: recon.res.slice().sort((a, b) => (a.manual ? 3 : order[a.state]) - (b.manual ? 3 : order[b.state])).map((r) => [STATE_TXT[r.manual ? 'manual' : r.state], `${r.p.who} · ${r.p.company}`, r.p.no, bs(r.p.f.amount ?? r.p.expected), `${fmtD(r.p.f.date)} ${r.p.f.time || ''}`, r.p.f.sender || '-', r.p.f.txn || '-', r.line ? `${fmtD(r.line.date)} ${r.line.time || ''} · ${bs(r.line.credit)} · ${r.line.desc}` : '-']),
       didParseCell: (d) => { if (d.section === 'body' && d.column.index === 0) { const t = d.cell.raw; d.cell.styles.textColor = /Ingresó|manual/.test(t) ? [47, 107, 71] : /No aparece|distinto/.test(t) ? [168, 67, 47] : [138, 106, 46]; d.cell.styles.fontStyle = 'bold'; } } });
     if (recon.extras.length) {
       doc.addPage(); pdfHead(doc, 'Ingresos del extracto sin comprobante', 'Dinero que entró a la cuenta y que no corresponde a ningún comprobante subido en el portal.');
-      doc.autoTable({ startY: 50, styles: { fontSize: 8 }, headStyles: { fillColor: [21, 49, 33] }, head: [['Fecha', 'Hora', 'Descripción', 'Referencia', 'Monto']], body: recon.extras.map((l) => [fmtD(l.date), l.time || '—', l.desc, l.ref || '—', bs(l.credit)]) });
+      doc.autoTable({ startY: 50, styles: { fontSize: 8 }, headStyles: { fillColor: [21, 49, 33] }, head: [['Fecha', 'Hora', 'Descripción', 'Referencia', 'Monto']], body: recon.extras.map((l) => [fmtD(l.date), l.time || '-', l.desc, l.ref || '-', bs(l.credit)]) });
     }
     return doc.output('blob');
   };
@@ -382,10 +382,10 @@
     <div class="note">${ico('info')}<span>Un pago queda <b>confirmado</b> solo cuando aparece en el extracto del banco. El comprobante sirve para leer los datos y hacer los controles básicos.</span></div>
     <section class="stats pg-stats">
       <div class="card stat stat--hero"><span class="stat__k">Comprobantes leídos ${ico('receipt')}</span><span class="stat__v num">${pays.length}</span><span class="stat__s">${bs(read)} según los comprobantes</span></div>
-      <div class="card stat"><span class="stat__k">Ingresaron ${ico('check')}</span><span class="stat__v num">${S ? S.ok.n : '—'}</span><span class="stat__s">${S ? bs(S.ok.v) : 'Falta el extracto'}</span></div>
-      <div class="card stat"><span class="stat__k">Por revisar ${ico('info')}</span><span class="stat__v num">${S ? S.rev.n : '—'}</span><span class="stat__s">${S ? bs(S.rev.v) : 'Falta el extracto'}</span></div>
-      <div class="card stat"><span class="stat__k">No aparecen ${ico('x')}</span><span class="stat__v num">${S ? S.miss.n : '—'}</span><span class="stat__s">${S ? bs(S.miss.v) : 'Falta el extracto'}</span></div>
-      <div class="card stat"><span class="stat__k">Sin comprobante ${ico('wallet')}</span><span class="stat__v num">${recon ? recon.extras.length : '—'}</span><span class="stat__s">${recon ? bs(recon.extras.reduce((a, l) => a + l.credit, 0)) + ' en el banco' : 'Falta el extracto'}</span></div>
+      <div class="card stat"><span class="stat__k">Ingresaron ${ico('check')}</span><span class="stat__v num">${S ? S.ok.n : '-'}</span><span class="stat__s">${S ? bs(S.ok.v) : 'Falta el extracto'}</span></div>
+      <div class="card stat"><span class="stat__k">Por revisar ${ico('info')}</span><span class="stat__v num">${S ? S.rev.n : '-'}</span><span class="stat__s">${S ? bs(S.rev.v) : 'Falta el extracto'}</span></div>
+      <div class="card stat"><span class="stat__k">No aparecen ${ico('x')}</span><span class="stat__v num">${S ? S.miss.n : '-'}</span><span class="stat__s">${S ? bs(S.miss.v) : 'Falta el extracto'}</span></div>
+      <div class="card stat"><span class="stat__k">Sin comprobante ${ico('wallet')}</span><span class="stat__v num">${recon ? recon.extras.length : '-'}</span><span class="stat__s">${recon ? bs(recon.extras.reduce((a, l) => a + l.credit, 0)) + ' en el banco' : 'Falta el extracto'}</span></div>
     </section>
     <section class="card pad pg-stmt">
       ${st ? `<div class="pg-stmt__in"><span class="pg-stmt__ico">${ico('receipt')}</span><div><b>${e(st.name)}</b><span class="small muted">${st.bank ? e(st.bank) + ' · ' : ''}del ${fmtD(st.from)} al ${fmtD(st.to)} · ${st.rows.filter((r) => r.credit > 0).length} ingresos y ${st.rows.filter((r) => r.debit > 0).length} egresos leídos</span></div>
@@ -403,15 +403,15 @@
       <tbody>${rows.length ? rows.map(({ p, r }) => `<tr>
         <td>${stateChip(r)}${r && !r.manual && (r.state === 'revisar' || r.state === 'diferencia') ? `<br><button class="inv-link small" data-pg="confirm" data-id="${p.id}">Confirmar</button>` : ''}</td>
         <td><b>${e(p.who)}</b><br><small class="muted">${e(p.company)} · ${e(p.no)}${p.kind !== 'pedido' ? ' · ' + e(p.kind) : ''}${p.demo ? ' · demo' : ''}</small></td>
-        <td class="r">${p.f.amount != null ? bs(p.f.amount) : '—'}${p.f.amount != null && Math.abs(p.f.amount - p.expected) >= 0.01 ? `<br><small style="color:var(--bad)">a pagar ${bs(p.expected)}</small>` : ''}</td>
-        <td style="white-space:nowrap">${fmtD(p.f.date) || '—'} ${p.f.time || ''}</td>
-        <td>${e(p.f.sender || '—')}</td><td>${e(p.f.txn || '—')}</td>
+        <td class="r">${p.f.amount != null ? bs(p.f.amount) : '-'}${p.f.amount != null && Math.abs(p.f.amount - p.expected) >= 0.01 ? `<br><small style="color:var(--bad)">a pagar ${bs(p.expected)}</small>` : ''}</td>
+        <td style="white-space:nowrap">${fmtD(p.f.date) || '-'} ${p.f.time || ''}</td>
+        <td>${e(p.f.sender || '-')}</td><td>${e(p.f.txn || '-')}</td>
         <td>${G().chip([READ_TXT[p.status] || p.status, p.status === 'leido' ? 'ok' : p.status === 'revisar' ? 'warn' : 'bad'])}</td>
-        <td class="pg-bank">${r && r.line ? `<b>${bs(r.line.credit)}</b> · ${fmtD(r.line.date)} ${r.line.time || ''}<small>${e(r.line.desc)}</small>${r.why?.length ? `<small>Coincide: ${e(r.why.join(', '))}</small>` : ''}` : r ? '<span class="muted">No está en el extracto</span>' : '<span class="muted">—</span>'}</td>
+        <td class="pg-bank">${r && r.line ? `<b>${bs(r.line.credit)}</b> · ${fmtD(r.line.date)} ${r.line.time || ''}<small>${e(r.line.desc)}</small>${r.why?.length ? `<small>Coincide: ${e(r.why.join(', '))}</small>` : ''}` : r ? '<span class="muted">No está en el extracto</span>' : '<span class="muted">-</span>'}</td>
       </tr>`).join('') : `<tr><td colspan="8" class="muted" style="text-align:center;padding:34px">Nada con este filtro.</td></tr>`}</tbody></table></div>
     </section>
     ${recon && recon.extras.length ? `<section class="card" style="overflow:hidden"><div class="panel-head" style="padding:18px 20px 6px"><h2 class="h3">Ingresos del extracto sin comprobante</h2><span class="small muted">Entraron a la cuenta pero nadie subió el comprobante</span></div>
-      <div class="tbl-wrap"><table class="tbl tbl--min"><thead><tr><th>Fecha</th><th>Hora</th><th>Descripción</th><th>Referencia</th><th class="r">Monto</th></tr></thead><tbody>${recon.extras.map((l) => `<tr><td>${fmtD(l.date)}</td><td>${l.time || '—'}</td><td>${e(l.desc)}</td><td>${e(l.ref || '—')}</td><td class="r"><b>${bs(l.credit)}</b></td></tr>`).join('')}</tbody></table></div></section>` : ''}
+      <div class="tbl-wrap"><table class="tbl tbl--min"><thead><tr><th>Fecha</th><th>Hora</th><th>Descripción</th><th>Referencia</th><th class="r">Monto</th></tr></thead><tbody>${recon.extras.map((l) => `<tr><td>${fmtD(l.date)}</td><td>${l.time || '-'}</td><td>${e(l.desc)}</td><td>${e(l.ref || '-')}</td><td class="r"><b>${bs(l.credit)}</b></td></tr>`).join('')}</tbody></table></div></section>` : ''}
     `;
   };
 

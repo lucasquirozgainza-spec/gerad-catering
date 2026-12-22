@@ -2,21 +2,29 @@
 @source "/home/claude/gerad-catering/index.html";
 
   @custom-variant dark (&:where(.dark, .dark *));
-  @theme {
-    --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-serif: "Cormorant Garamond", Georgia, serif;
+  @theme inline {
+    --font-sans: var(--g-f-texto);
+    --font-serif: var(--g-f-titulo);
     --font-slab: "Roboto Slab", Georgia, serif;
-    --color-bosque: #153121;
-    --color-bosque-900: #0E2216;
+    --color-bosque: var(--g-bosque);
+    --color-bosque-900: var(--g-bosque-900);
     --color-bosque-950: #0A1A10;
-    --color-marfil: #F8FAFC;
-    --color-crema: #FFFFFF;
-    --color-suave: #F8FAFC;
-    --color-madera: #A38349;
-    --color-carbon: #242424;
+    --color-marfil: var(--g-marfil);
+    --color-crema: var(--g-crema);
+    --color-suave: var(--g-hueso);
+    --color-hueso: var(--g-hueso);
+    --color-linea: var(--g-linea);
+    --color-madera: var(--g-oro);
+    --color-oro: var(--g-oro);
+    --color-carbon: var(--g-tinta);
+    --color-tinta: var(--g-tinta);
+    --color-tinta-2: var(--g-tinta-2);
     --color-salvia: #6B866B;
-    --color-tomate: #C24D36;
-    --color-oro: #A38349;
+    --color-tomate: var(--g-terracota);
+    --radius-web: var(--g-r-web);
+    --radius-sup: var(--g-r-superficie);
+    --radius-control: var(--g-r-web-control);
+    --radius-cta: var(--g-r-cta);
   }
   @layer base {
     body { @apply bg-crema text-carbon font-sans antialiased dark:bg-bosque-950 dark:text-marfil; }

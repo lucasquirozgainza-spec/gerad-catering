@@ -8,10 +8,13 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/plus-jakarta-sans@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/web/web.css?v=202612211303">
+<link rel="stylesheet" href="assets/tokens.css?v=202612221906">
+<link rel="stylesheet" href="assets/web/web.css?v=202612221906">
 <style>
+@layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
   .gerad { display: inline-block; aspect-ratio: 615 / 250; height: var(--h, 40px); background: currentColor;
     -webkit-mask: url("assets/web/40e71379d7.png") center / contain no-repeat; mask: url("assets/web/40e71379d7.png") center / contain no-repeat; }
@@ -26,72 +29,84 @@
   .sub--catering { font-weight: 500; letter-spacing: .38em; }
   .sub--eventos { font-family: var(--font-serif); font-weight: 500; letter-spacing: .24em; }
   .sub--light { font-weight: 400; letter-spacing: .48em; }
-  /* Bento */
-  .bento-card { transition: transform .45s cubic-bezier(.2,.7,.2,1), box-shadow .45s, border-color .3s; }
-  .bento-card:hover { transform: translateY(-5px); box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--acc) 55%, transparent); border-color: color-mix(in srgb, var(--acc) 45%, transparent); }
-  .bento-card .ico { transition: background-color .3s, color .3s, transform .45s cubic-bezier(.2,.7,.2,1); }
-  .bento-card:hover .ico { background: var(--acc); color: #fff; transform: rotate(-8deg) scale(1.06); }
-  .dark .bento-card:hover .ico { color: #0B1A15; }
-  .bento-card .go svg { transition: transform .3s; }
-  .bento-card:hover .go svg { transform: translateX(4px); }
-  .bento-card .glow { background: radial-gradient(420px circle at var(--mx, 80%) var(--my, 0%), color-mix(in srgb, var(--acc) 14%, transparent), transparent 60%); opacity: 0; transition: opacity .4s; }
-  .bento-card:hover .glow { opacity: 1; }
+  /* ===== Neumorfismo Gerad: relieve suave y controlado (tokens en assets/tokens.css) =====
+     .nm      superficie en relieve (bloques de la web)
+     .nm-btn  botón secundario en relieve
+     .nm-pri  botón principal verde
+     .nm-in   campo o carril hundido
+     Sobre las vistas oscuras (Grill, Fast Food, Contacto) las sombras cambian solas. */
+  body { background: var(--g-neu-bg); color: var(--g-tinta); }
+  #top, #quote { --g-neu-bg: var(--g-crema); --g-neu-sombra: rgba(112, 92, 58, .18); --g-neu-luz: rgba(255, 255, 255, .88); color: var(--g-tinta); }
+  .nm { background: var(--g-neu-bg); border-radius: var(--g-r-superficie); box-shadow: var(--g-neu-alto); }
+  :where(.nm-btn, .nm-pri) { display: inline-flex; }
+  .nm-btn, .nm-pri { align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--g-r-web-control);
+    font-weight: 600; cursor: pointer; transition: box-shadow var(--g-t-normal), background-color var(--g-t-normal), color var(--g-t-normal); }
+  .nm-btn { background: var(--g-neu-bg); color: var(--g-bosque); box-shadow: var(--g-neu-alto-sm); }
+  .nm-btn:hover { box-shadow: var(--g-neu-alto); }
+  .nm-btn:active, .nm-btn[aria-pressed="true"], .nm-btn[aria-selected="true"], .nm-btn[aria-current="true"] { box-shadow: var(--g-neu-hundido); }
+  .nm-pri { background: var(--g-bosque); color: var(--g-sobre-oscuro); box-shadow: var(--g-neu-alto-sm); }
+  .nm-pri:hover { background: var(--g-bosque-700); box-shadow: var(--g-neu-alto); }
+  .nm-pri:active { background: var(--g-bosque-900); box-shadow: inset 3px 3px 7px rgba(0,0,0,.35); }
+  .nm-cta { border-radius: var(--g-r-cta); }
+  .nm-in { background: var(--g-neu-bg); border: 0; border-radius: var(--g-r-web-control); box-shadow: var(--g-neu-campo); }
+  .nm-btn:focus-visible, .nm-pri:focus-visible, .nm-in:focus-visible, .f-in:focus { outline: 0; box-shadow: var(--g-neu-campo), var(--g-foco); }
+  :is(body[data-page="grill"], body[data-page="fastfood"], body[data-page="contacto"], .on-dark) {
+    --g-neu-sombra: var(--g-neu-oscuro-sombra); --g-neu-luz: var(--g-neu-oscuro-luz); }
+  :is(body[data-page="grill"], body[data-page="fastfood"], body[data-page="contacto"], .on-dark) .nm-btn { color: var(--g-sobre-oscuro); }
+  .on-dark { --g-neu-bg: var(--g-bosque); }
+  /* Navegación */
+  .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-web-control);
+    padding: 10px 16px; font-size: 14px; font-weight: 600; transition: box-shadow var(--g-t-normal); }
+  .nav-l:hover { box-shadow: var(--g-neu-alto-sm); }
+  .nav-l[aria-current="true"], .nav-l[aria-expanded="true"] { box-shadow: var(--g-neu-hundido); }
+  .menu-pop { transform-origin: top; transition: opacity var(--g-t-normal), transform var(--g-t-normal); }
+  .menu-pop[hidden] { display: block; opacity: 0; transform: translateY(-4px); pointer-events: none; visibility: hidden; }
+  .div-item { display: flex; width: 100%; align-items: center; gap: 14px; padding: 12px; border: 0; background: transparent; text-align: left; border-radius: var(--g-r-web-control); transition: box-shadow var(--g-t-normal); }
+  .div-item:hover { box-shadow: var(--g-neu-alto-sm); }
+  /* Sub‑marcas y logotipo */
+  .bento-card { transition: box-shadow var(--g-t-normal); }
+  .bento-card:hover { box-shadow: var(--g-neu-hover); }
+  :where(.ph) { display: block; width: 100%; }
+  .ph { object-fit: cover; border-radius: var(--g-r-web); }
+  .ttl { font-family: var(--g-f-titulo); font-weight: 600; letter-spacing: -.01em; line-height: var(--g-lh-titulo); }
   /* Pestañas y panel */
-  .tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-  .tab:hover::after { transform: scaleX(.35); }
-  .tab[aria-selected="true"] { color: var(--acc); }
+  .tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform var(--g-t-normal); }
   .tab[aria-selected="true"]::after { transform: scaleX(1); }
-  .panel-in { animation: panelIn .5s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes panelIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
-  .reveal.is-in { opacity: 1; transform: none; }
-  .marquee { animation: marquee 38s linear infinite; }
-  @keyframes marquee { to { transform: translateX(-50%); } }
-  .menu-pop { transform-origin: top; transition: opacity .2s, transform .2s; }
-  .menu-pop[hidden] { display: block; opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none; visibility: hidden; }
-  dialog::backdrop { background: rgb(11 26 21 / .55); backdrop-filter: blur(4px); }
-  dialog[open] { animation: panelIn .35s cubic-bezier(.2,.7,.2,1) both; }
-  body { transition: background-color .6s ease; }
-  /* Neumorfismo: relieve con sombras suaves, sin bordes */
-  body { transition: background-color .6s ease; }
-  .neu-green { background: #153121; color: #fff; border: 0; box-shadow: 6px 6px 14px rgba(21,49,33,.28), -6px -6px 14px rgba(255,255,255,.9); transition: box-shadow .25s ease, transform .25s ease, background .2s; }
-  .neu-green:hover { background: #1d4430; transform: translateY(-1px); box-shadow: 8px 8px 18px rgba(21,49,33,.32), -8px -8px 18px rgba(255,255,255,1); }
-  .neu-green:active { box-shadow: inset 4px 4px 10px rgba(0,0,0,.35), inset -3px -3px 8px rgba(255,255,255,.08); transform: none; }
-  /* Todos los botones con neumorfismo suave: sombra leve, sin borde; al presionar se hunden */
-  :is(main, footer, #mobMenu, dialog, [role="dialog"]) :is(a, button).rounded-full:not(.neu):not(.neu-green):not(.neu-soft):not(.sr-only),
-  :is(main, footer) button.rounded-2xl[data-go] {
-    border-color: transparent !important; box-shadow: 5px 5px 12px rgba(21,49,33,.16), -4px -4px 10px rgba(255,255,255,.75); transition: box-shadow .25s ease, transform .25s ease, background .2s; }
-  :is(main, footer) :is(.bg-bosque, .bg-bosque-900, [class*="bg-[#1"], [class*="bg-[#2"], .dark) :is(a, button).rounded-full:not(.neu):not(.neu-green),
-  :is(main, footer) :is(.bg-bosque, [class*="bg-[#1"], [class*="bg-[#2"]) button.rounded-2xl[data-go] {
-    box-shadow: 5px 5px 12px rgba(0,0,0,.35), -3px -3px 9px rgba(255,255,255,.06); }
-  :is(main, footer) :is(.bg-bosque, [class*="bg-[#1"], [class*="bg-[#2"], .dark) :is(a, button).rounded-full:not([class*="bg-"]) { background-color: rgba(255,255,255,.08); }
-  :is(main, footer, #mobMenu) :is(a, button).rounded-full:not(.neu):not(.neu-green):active,
-  :is(main, footer) button.rounded-2xl[data-go]:active { box-shadow: inset 3px 3px 7px rgba(0,0,0,.16), inset -3px -3px 7px rgba(255,255,255,.5); transform: none; }
-  /* Menú del celular: no pasa del alto de la pantalla; si hace falta se desplaza por dentro */
-  .mob-panel { background: #F4F7F5; max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 18px 30px -18px rgba(21,49,33,.35); }
-  .mob-panel .neu-soft, .mob-divs button { background: #F4F7F5; box-shadow: 4px 4px 10px rgba(21,49,33,.10), -4px -4px 10px rgba(255,255,255,.95); }
-  .mob-panel .neu-soft:active, .mob-divs button:active, #mobDivBtn[aria-expanded="true"] { box-shadow: inset 3px 3px 7px rgba(21,49,33,.12), inset -3px -3px 7px rgba(255,255,255,.95); }
-  .mob-divs { padding: 4px 2px 6px 10px; gap: 8px; }
-  .mob-divs button { padding: 10px 12px; border-radius: 16px; }
-  .mob-divs button .block.truncate { display: none; }
-  .mob-divs button .h-10 { height: 22px; }
+  .panel-in { animation: panelIn .3s ease both; }
+  @keyframes panelIn { from { opacity: 0; } to { opacity: 1; } }
+  .reveal { opacity: 0; transition: opacity .5s ease; }
+  .reveal.is-in { opacity: 1; }
+  dialog::backdrop { background: rgb(14 34 22 / .55); }
+  dialog[open] { animation: panelIn .25s ease both; }
+  body { transition: background-color .4s ease; }
+  /* Menú del celular */
+  .mob-panel { background: var(--g-neu-bg); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; border-bottom: var(--g-borde); }
+  .mob-panel .nav-l, .mob-divs .div-item { box-shadow: var(--g-neu-alto-sm); }
+  .mob-panel .nav-l:active, .mob-divs .div-item:active, #mobDivBtn[aria-expanded="true"] { box-shadow: var(--g-neu-hundido); }
+  .mob-divs { padding: 6px 2px 6px 10px; gap: 10px; }
+  .mob-divs .div-item { padding: 10px 12px; }
+  .mob-divs .div-item .block.truncate { display: none; }
+  .mob-divs .div-item .h-10 { height: 22px; }
   #mobDivBtn[aria-expanded="true"] .mob-chev { transform: rotate(180deg); }
   #cotBox > div { margin-top: 2.5rem; padding-top: 2.5rem; }
-  #cotBox { transition: opacity .35s ease, transform .35s ease; }
-  #cotBox.is-out { opacity: 0; transform: translateY(10px); }
-  .neu { background: var(--neu-bg, #F4F7F5); color: #153121; border: 0; box-shadow: 6px 6px 14px rgba(21,49,33,.13), -6px -6px 14px rgba(255,255,255,.95); transition: box-shadow .25s ease, transform .25s ease, color .2s; }
-  .neu:hover { box-shadow: 8px 8px 18px rgba(21,49,33,.16), -8px -8px 18px rgba(255,255,255,1); transform: translateY(-1px); }
-  .neu:active, .neu[aria-current="true"], .neu[aria-pressed="true"] { box-shadow: inset 4px 4px 9px rgba(21,49,33,.14), inset -4px -4px 9px rgba(255,255,255,.95); transform: none; }
-  .neu-soft { background: transparent; border: 0; box-shadow: none; transition: box-shadow .25s ease, background .25s; }
-  .neu-soft:hover { background: var(--neu-bg, #F4F7F5); box-shadow: 4px 4px 10px rgba(21,49,33,.10), -4px -4px 10px rgba(255,255,255,.95); }
-  .neu-soft[aria-current="true"] { background: var(--neu-bg, #F4F7F5); box-shadow: inset 3px 3px 7px rgba(21,49,33,.12), inset -3px -3px 7px rgba(255,255,255,.95); }
-  .neu-well { background: var(--neu-bg, #F4F7F5); border-radius: 999px; padding: 6px; box-shadow: inset 4px 4px 10px rgba(21,49,33,.10), inset -4px -4px 10px rgba(255,255,255,.95); }
-  .dark .neu, .dark .neu-soft:hover, .dark .neu-soft[aria-current="true"], .dark .neu-well { background: #13281b; color: #F8FAFC; box-shadow: 6px 6px 14px rgba(0,0,0,.45), -6px -6px 14px rgba(255,255,255,.04); }
+  #cotBox { transition: opacity var(--g-t-normal); }
+  #cotBox.is-out { opacity: 0; }
+  /* Formularios */
   .f-lbl { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
-  .f-in { border: 1px solid #dfe4e1; border-radius: 16px; background: #fff; padding: 14px 16px; font: 400 15px/1.4 inherit; font-family: inherit; color: #242424; outline: none; transition: border-color .2s; width: 100%; }
-  .f-in:focus { border-color: #153121; }
+  .f-in { width: 100%; border: 0; border-radius: var(--g-r-web-control); background: var(--g-neu-bg); box-shadow: var(--g-neu-campo); padding: 13px 14px;
+    font: 400 15px/1.4 var(--g-f-texto); color: inherit; outline: none; transition: box-shadow var(--g-t-normal); }
+  .f-in option { color: var(--g-tinta); background: #fff; }
+  .f-in::placeholder { color: color-mix(in srgb, currentColor 45%, transparent); }
   .view-muted { opacity: .6; }
-  body[data-page="grill"] #detalle, body[data-page="contacto"] { color: #F5F1EA; }
+  main { overflow-x: clip; }
+  [data-line] { border-color: var(--g-linea); }
+  .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transition: none; } .panel-in, dialog[open] { animation: none; } }
+}
+  #top .nm-btn, #quote .nm-btn { color: var(--g-bosque); }
+  #quote { box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .45); }
+  .tab[aria-selected="true"] { color: var(--acc); }
+  body[data-page="grill"] #detalle, body[data-page="contacto"] { color: var(--g-sobre-oscuro); }
   body[data-page="grill"] #detalle .tab { color: rgba(245,241,234,.5); }
   body[data-page="grill"] #detalle .tab[aria-selected="true"] { color: #E9D9BF; }
   body[data-page="grill"] [data-line] { border-color: rgba(255,255,255,.15); }
@@ -101,19 +116,8 @@
   body[data-page="fastfood"] #detalle .tab[aria-selected="true"] { color: #F2B33D; }
   body[data-page="fastfood"] #detalle .tab::after { background: #F2B33D; }
   body[data-page="fastfood"] [data-line] { border-color: rgba(255,255,255,.25); }
-  .ff-sticker { animation: spinSlow 18s linear infinite; }
-  main { overflow-x: clip; }
-  .save-date { position: relative; padding-bottom: 2px; }
-  .save-date::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; opacity: .5; transform-origin: left; transition: opacity .3s, transform .35s; }
-  .save-date:hover::after { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { .ff-sticker { animation: none; } }
-  @keyframes spinSlow { to { transform: rotate(360deg); } }
-  [data-line] { border-color: rgba(21,49,33,.12); }
-  .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
-  @media (prefers-reduced-motion: reduce) {
-    .marquee { animation: none; } .reveal { opacity: 1; transform: none; transition: none; }
-    .bento-card, .bento-card .ico, .panel-in, dialog[open] { transition: none; animation: none; }
-  }
+  body[data-page="fastfood"] { --g-neu-sombra: rgba(90, 22, 10, .38); --g-neu-luz: rgba(255, 170, 150, .16); }
+  body[data-page="grill"] { --g-neu-sombra: rgba(0, 0, 0, .45); --g-neu-luz: rgba(255, 255, 255, .05); }
 </style>
 </head>
 <body>
@@ -121,31 +125,30 @@
 <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-bosque focus:px-4 focus:py-2 focus:text-marfil">Saltar al contenido</a>
 
 <!-- ============ NAVBAR ============ -->
-<header id="top" class="sticky top-0 z-50 border-b border-bosque/10 bg-[#F4F7F5]/90 backdrop-blur-xl dark:border-marfil/10 dark:bg-bosque-950/80">
+<header id="top" class="sticky top-0 border-b border-linea bg-crema" style="z-index:var(--g-z-header)">
   <nav class="mx-auto flex h-[76px] max-w-7xl items-center gap-4 px-5 sm:px-8" aria-label="Principal">
     <a href="#inicio" class="flex shrink-0 items-center gap-3 text-bosque dark:text-marfil" aria-label="Gerad Catering, inicio">
       <span class="gerad" style="--h:44px" aria-hidden="true"></span>
-      <span class="hidden border-l border-current/20 pl-3 text-[10px] font-semibold uppercase leading-tight tracking-[.28em] opacity-70 xl:block">Catering</span>
     </a>
 
     <div class="ml-auto hidden items-center gap-1 lg:flex">
-      <a href="#inicio" data-nav="inicio" class="neu-soft rounded-full px-4 py-2.5 text-sm font-semibold text-bosque dark:text-marfil">Inicio</a>
+      <a href="#inicio" data-nav="inicio" class="nav-l">Inicio</a>
       <div class="relative" id="divMenu">
-        <button type="button" id="divBtn" aria-expanded="false" aria-controls="divPop" data-nav="divisiones" class="neu-soft flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-bosque aria-[current=true]:bg-bosque/[.07]">
+        <button type="button" id="divBtn" aria-expanded="false" aria-controls="divPop" data-nav="divisiones" class="nav-l">
           Divisiones
           <svg class="h-4 w-4 transition-transform" id="divChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div id="divPop" hidden class="menu-pop absolute right-0 top-[calc(100%+10px)] w-[420px] rounded-3xl border border-bosque/10 bg-white p-2 shadow-[0_30px_60px_-25px_rgba(15,36,29,.45)]">
+        <div id="divPop" hidden class="menu-pop nm absolute right-0 top-[calc(100%+12px)] w-[400px] overflow-y-auto p-2" style="z-index:var(--g-z-menu);max-height:min(70vh,520px)">
           <div id="divPopList" class="grid gap-1"></div>
         </div>
       </div>
-      <a href="#nosotros" data-nav="nosotros" class="neu-soft rounded-full px-4 py-2.5 text-sm font-semibold text-bosque dark:text-marfil">Nosotros</a>
-      <a href="#contacto" data-nav="contacto" class="neu-soft rounded-full px-4 py-2.5 text-sm font-semibold text-bosque dark:text-marfil">Contacto</a>
+      <a href="#nosotros" data-nav="nosotros" class="nav-l">Nosotros</a>
+      <a href="#contacto" data-nav="contacto" class="nav-l">Contacto</a>
     </div>
 
     <div class="ml-auto flex items-center gap-2 lg:ml-3">
-      <a href="#cotizar" class="neu-green hidden items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold sm:inline-flex">Cotizar</a>
-      <button type="button" id="mobBtn" class="neu grid h-11 w-11 place-items-center rounded-full lg:hidden" aria-expanded="false" aria-controls="mobMenu" aria-label="Abrir menú">
+      <a href="#cotizar" class="nm-pri nm-cta hidden px-6 py-3 text-sm sm:inline-flex">Cotizar</a>
+      <button type="button" id="mobBtn" class="nm-btn h-11 w-11 lg:hidden" aria-expanded="false" aria-controls="mobMenu" aria-label="Abrir menú">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       </button>
     </div>
@@ -153,15 +156,15 @@
   <!-- Menú móvil -->
   <div id="mobMenu" hidden class="mob-panel px-5 pb-6 pt-4 lg:hidden">
     <div class="grid gap-2">
-      <a href="#inicio" data-close-mob class="neu-soft rounded-2xl px-4 py-3.5 text-[15px] font-semibold text-bosque">Inicio</a>
-      <button type="button" id="mobDivBtn" aria-expanded="false" aria-controls="mobList" class="neu-soft flex items-center justify-between rounded-2xl px-4 py-3.5 text-left text-[15px] font-semibold text-bosque">Divisiones
+      <a href="#inicio" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Inicio</a>
+      <button type="button" id="mobDivBtn" aria-expanded="false" aria-controls="mobList" class="nav-l w-full justify-between px-4 py-3.5 text-left text-[15px]">Divisiones
         <svg class="mob-chev h-4 w-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <div id="mobList" hidden class="mob-divs grid gap-1 pl-2"></div>
-      <a href="#nosotros" data-close-mob class="neu-soft rounded-2xl px-4 py-3.5 text-[15px] font-semibold text-bosque">Nosotros</a>
-      <a href="#contacto" data-close-mob class="neu-soft rounded-2xl px-4 py-3.5 text-[15px] font-semibold text-bosque">Contacto</a>
+      <a href="#nosotros" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Nosotros</a>
+      <a href="#contacto" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Contacto</a>
     </div>
     <div class="mt-5 grid">
-      <a href="#cotizar" data-close-mob class="neu-green rounded-full px-4 py-3.5 text-center text-sm font-semibold">Cotizar</a>
+      <a href="#cotizar" data-close-mob class="nm-pri nm-cta px-4 py-3.5 text-sm">Cotizar</a>
     </div>
   </div>
 </header>
@@ -170,62 +173,52 @@
 
 <!-- ============ HERO ============ -->
 <section id="v-inicio" data-view="inicio" class="relative overflow-hidden">
-  <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-madera/10 blur-3xl dark:bg-madera/10"></div>
-  <div aria-hidden="true" class="pointer-events-none absolute -left-32 bottom-0 h-[360px] w-[360px] rounded-full bg-salvia/15 blur-3xl"></div>
   <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-20">
     <div class="lg:col-span-7">
-      <p class="reveal mb-6 text-[12px] font-semibold uppercase tracking-[.32em] text-oro">Gerad Catering</p>
-      <h1 class="reveal text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] text-bosque sm:text-6xl lg:text-[76px] dark:text-marfil">
-        Gastronomía que crea <span class="font-serif text-[1.12em] font-medium italic tracking-[-0.01em] text-madera">experiencias.</span>
-      </h1>
-      <p class="reveal mt-7 max-w-xl text-lg leading-relaxed text-carbon/75 dark:text-marfil/70">
+      <h1 class="reveal ttl text-[48px] text-bosque sm:text-[64px] lg:text-[78px]">Gastronomía que crea experiencias.</h1>
+      <p class="reveal mt-7 max-w-xl text-lg leading-relaxed text-tinta-2">
         Una marca, cinco experiencias. Desde la parrilla del fin de semana hasta el almuerzo diario de tu empresa, con la misma cocina y el mismo cuidado.
       </p>
       <div class="reveal mt-9 flex flex-wrap gap-3">
-        <a href="#divisiones" class="inline-flex items-center gap-2 rounded-full bg-bosque px-7 py-4 text-[15px] font-semibold text-marfil shadow-[0_14px_30px_-14px_rgba(25,58,48,.9)] transition hover:-translate-y-0.5 hover:bg-bosque-900 dark:bg-marfil dark:text-bosque dark:hover:bg-white">
-          Explorar divisiones
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
-        </a>
-        <button type="button" data-quote class="inline-flex items-center gap-2 rounded-full border border-bosque/20 px-7 py-4 text-[15px] font-semibold text-bosque transition hover:border-bosque/40 hover:bg-bosque/5 dark:border-marfil/20 dark:text-marfil dark:hover:bg-marfil/5">Cotizar ahora</button>
+        <a href="#divisiones" class="nm-pri px-7 py-4 text-[15px]">Explorar divisiones</a>
+        <button type="button" data-quote class="nm-btn px-7 py-4 text-[15px]">Cotizar ahora</button>
       </div>
     </div>
 
     <!-- Tarjeta de marca madre -->
     <div class="reveal lg:col-span-5">
-      <div class="relative overflow-hidden rounded-[36px] bg-bosque p-8 text-marfil shadow-[0_40px_80px_-40px_rgba(14,34,22,.9)] sm:p-10">
-        <div aria-hidden="true" class="absolute inset-0 opacity-[.07]" style="background-image:radial-gradient(#F8FAFC 1px,transparent 1px);background-size:18px 18px"></div>
+      <div class="nm on-dark relative p-8 text-marfil sm:p-10" style="background:var(--g-bosque);box-shadow:var(--g-neu-alto)">
         <div class="relative text-center">
           <span class="gerad text-marfil" style="--h:clamp(96px,17vw,150px)" role="img" aria-label="GERAD"></span>
-          <p class="mt-1 text-[12px] font-medium uppercase tracking-[.42em] text-marfil/90">Catering</p>
+          <p class="mt-1 text-[12px] font-medium uppercase tracking-[.38em] text-marfil/90">Catering</p>
           <div class="mx-auto mt-5 flex max-w-xs items-center gap-3 text-oro">
             <span class="h-px flex-1 bg-current/60"></span>
-            <span class="font-serif text-lg italic text-marfil/85">Una marca · Cinco experiencias</span>
+            <span class="font-serif text-lg text-marfil/85">Una marca, cinco experiencias</span>
             <span class="h-px flex-1 bg-current/60"></span>
           </div>
         </div>
-        <ul id="heroStack" class="relative mt-8 grid gap-2"></ul>
+        <ul id="heroStack" class="relative mt-8 grid border-t border-marfil/15"></ul>
       </div>
     </div>
   </div>
 
   <!-- Cinta -->
   <div class="border-y border-bosque/10 bg-bosque py-4 text-marfil dark:border-marfil/10 dark:bg-bosque-900" aria-hidden="true">
-    <div class="flex overflow-hidden">
-      <div class="marquee flex shrink-0 items-center gap-10 pr-10 text-[13px] font-semibold uppercase tracking-[.35em]" id="tape"></div>
+    <div class="flex">
+      <div class="mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-2 px-5 font-serif text-[19px]" id="tape"></div>
     </div>
   </div>
 </section>
 
 <!-- ============ BENTO ============ -->
-<section id="divisiones-wrap" data-view="inicio" class="border-y border-slate-200 bg-suave"><div id="divisiones" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
+<section id="divisiones-wrap" data-view="inicio" class="border-t border-linea"><div id="divisiones" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
   <div class="reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
     <div>
-      <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-madera">Nuestras divisiones</p>
-      <h2 class="mt-3 max-w-2xl text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque sm:text-5xl dark:text-marfil">Cinco formas de vivir la cocina <span class="font-serif font-medium italic">Gerad</span>.</h2>
+      <h2 class="ttl mt-3 max-w-2xl text-[40px] text-bosque sm:text-[52px]">Cinco formas de vivir la cocina Gerad.</h2>
     </div>
-    <p class="max-w-sm text-[15px] leading-relaxed text-carbon/70 dark:text-marfil/65">Cada división tiene su propio carácter. Todas comparten el mismo estándar. Toca una para ver el detalle.</p>
+    <p class="max-w-sm text-[15px] leading-relaxed text-tinta-2">Cada división tiene su propio carácter. Todas comparten el mismo estándar. Toca una para ver el detalle.</p>
   </div>
-  <div id="bento" class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-5"></div>
+  <div id="bento" class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-12 lg:gap-7"></div>
 </div></section>
 
 <!-- ============ DETALLE DINÁMICO ============ -->
@@ -244,15 +237,14 @@
 <section id="v-nosotros" data-view="nosotros" hidden class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
   <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
     <div class="reveal lg:col-span-5">
-      <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-madera">Qué es Gerad</p>
-      <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque sm:text-5xl">Una cocina que empezó en la oficina.</h2>
-      <p class="mt-6 text-[17px] leading-relaxed text-carbon/70">Gerad nació con una tarea concreta: que los equipos de trabajo almuercen bien todos los días, sin perder tiempo. Cocinar para empresas exige puntualidad, variedad y calidad constante, todos los días.</p>
-      <p class="mt-4 text-[17px] leading-relaxed text-carbon/70">Con esa misma exigencia nacieron las demás líneas: la parrilla a leña, la comida rápida bien hecha, la cocina ligera y los eventos. Cambia el formato, no cambia la forma de trabajar.</p>
+      <h2 class="ttl mt-3 text-[40px] text-bosque sm:text-[52px]">Una cocina que empezó en la oficina.</h2>
+      <p class="mt-6 text-[17px] leading-relaxed text-tinta-2">Gerad nació con una tarea concreta: que los equipos de trabajo almuercen bien todos los días, sin perder tiempo. Cocinar para empresas exige puntualidad, variedad y calidad constante, todos los días.</p>
+      <p class="mt-4 text-[17px] leading-relaxed text-tinta-2">Con esa misma exigencia nacieron las demás líneas: la parrilla a leña, la comida rápida bien hecha, la cocina ligera y los eventos. Cambia el formato, no cambia la forma de trabajar.</p>
     </div>
     <figure class="reveal lg:col-span-6 lg:col-start-7">
-      <div class="relative mx-auto h-[380px] w-full max-w-[520px] sm:h-[440px]">
-        <img src="assets/web/6a10bbeb64.jpg" alt="Fuego de leña en la cocina de Gerad" class="absolute right-0 top-0 h-full w-[58%] rounded-t-full rounded-b-[28px] object-cover">
-        <img src="assets/web/ca6d07bd3d.jpg" alt="Almuerzo de Gerad Catering" class="absolute bottom-[6%] left-0 aspect-square w-[46%] rounded-full object-cover ring-[10px] ring-white">
+      <div class="grid grid-cols-5 items-end gap-4">
+        <img src="assets/web/ca6d07bd3d.jpg" alt="Almuerzo de Gerad Catering" class="ph col-span-2 aspect-[3/4]">
+        <img src="assets/web/6a10bbeb64.jpg" alt="Fuego de leña en la cocina de Gerad" class="ph col-span-3 aspect-[4/5]">
       </div>
     </figure>
   </div>
@@ -261,12 +253,11 @@
 <!-- ============ COTIZAR Y RESERVAR ============ -->
 <section id="v-cotizar" data-view="cotizar" hidden class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
   <div class="max-w-3xl">
-    <p id="cotEyebrow" class="text-[11px] font-semibold uppercase tracking-[.3em] text-carbon/50">Cotizar</p>
-    <h1 class="mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.03em] text-bosque sm:text-6xl">¿Qué quieres cotizar?</h1>
+    <h1 class="ttl mt-4 text-[48px] text-bosque sm:text-[64px]">¿Qué quieres cotizar?</h1>
   </div>
-  <div class="neu-well mt-10 inline-flex gap-1" role="tablist" aria-label="Tipo de solicitud">
-    <a href="#cotizar" id="tabCot" role="tab" class="rounded-full px-5 py-3 text-sm font-semibold text-bosque">Catering empresarial</a>
-    <a href="#cotizar/reservar" id="tabRes" role="tab" class="rounded-full px-5 py-3 text-sm font-semibold text-bosque">Catering para eventos</a>
+  <div class="nm-in mt-10 inline-flex gap-1 p-1.5" role="tablist" aria-label="Tipo de solicitud">
+    <a href="#cotizar" id="tabCot" role="tab" class="nav-l px-5 py-3">Catering empresarial</a>
+    <a href="#cotizar/reservar" id="tabRes" role="tab" class="nav-l px-5 py-3">Catering para eventos</a>
   </div>
   <div id="cotBox"></div>
 </section>
@@ -275,8 +266,7 @@
 <section id="v-contacto" data-view="contacto" hidden class="text-white">
   <div class="mx-auto grid max-w-7xl gap-14 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-28">
     <div class="lg:col-span-5">
-      <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-[#D8BA82]">Contacto</p>
-      <h1 class="mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-6xl">Hablemos.</h1>
+      <h1 class="ttl mt-4 text-[56px] sm:text-[72px]">Hablemos.</h1>
       <p class="mt-6 max-w-md text-[17px] leading-relaxed text-white/75">Cuéntanos qué necesitas: el almuerzo diario de tu equipo, un pedido grande o un evento. Te respondemos con una propuesta.</p>
       <dl class="mt-10 grid gap-5 border-t border-white/15 pt-8 text-[15px]">
         <div><dt class="text-white/50">WhatsApp</dt><dd class="mt-1"><a id="cWa" target="_blank" rel="noopener" class="font-semibold hover:underline"></a></dd></div>
@@ -288,16 +278,16 @@
         <a href="#cotizar/reservar" class="font-semibold text-[#D8BA82] hover:underline">¿Tienes un evento? Reservar una fecha</a>
       </div>
     </div>
-    <form id="cForm" class="rounded-[28px] bg-white p-7 text-carbon sm:p-10 lg:col-span-7" novalidate>
+    <form id="cForm" class="lg:col-span-7 lg:border-l lg:border-white/15 lg:pl-16" novalidate>
       <div class="grid gap-5 sm:grid-cols-2">
         <label class="f-lbl">Nombre<input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre"></label>
         <label class="f-lbl">Teléfono<input name="tel" type="tel" autocomplete="tel" class="f-in" placeholder="Para responderte"></label>
         <label class="f-lbl sm:col-span-2">¿Sobre qué nos escribes?<select name="linea" id="cLinea" class="f-in"></select></label>
         <label class="f-lbl sm:col-span-2">Mensaje<textarea name="mensaje" rows="5" class="f-in resize-none" placeholder="Cuéntanos en pocas palabras"></textarea></label>
       </div>
-      <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Escribe tu nombre para continuar.</p>
-      <button class="mt-6 w-full rounded-full bg-bosque px-6 py-4 text-[15px] font-semibold text-white transition hover:bg-bosque-900">Enviar por WhatsApp</button>
-      <p class="mt-3 text-center text-xs text-carbon/55">Se abre WhatsApp con tu mensaje listo para enviar.</p>
+      <p class="f-err mt-4 hidden text-sm font-semibold text-[#F2A38F]" role="alert">Escribe tu nombre para continuar.</p>
+      <button class="nm-btn mt-6 w-full px-6 py-4 text-[15px]" style="background:var(--g-crema);color:var(--g-bosque)">Enviar por WhatsApp</button>
+      <p class="mt-3 text-center text-xs text-white/55">Se abre WhatsApp con tu mensaje listo para enviar.</p>
     </form>
   </div>
 </section>
@@ -309,14 +299,14 @@
     <div class="lg:col-span-4">
       <span class="gerad text-white" style="--h:64px" role="img" aria-label="GERAD"></span>
       <p class="mt-1 text-[11px] font-medium uppercase tracking-[.38em] text-white/80">Catering</p>
-      <p class="mt-5 max-w-xs font-serif text-xl italic text-white/70">Gastronomía que crea experiencias.</p>
+      <p class="mt-5 max-w-xs font-serif text-xl text-white/70">Gastronomía que crea experiencias.</p>
     </div>
     <div class="sm:col-span-1 lg:col-span-3">
-      <h3 class="text-[11px] font-semibold uppercase tracking-[.3em] text-oro">Divisiones</h3>
+      <h3 class="text-[15px] font-semibold text-oro">Divisiones</h3>
       <ul id="footList" class="foot-list mt-5 grid gap-3"></ul>
     </div>
     <div class="lg:col-span-3">
-      <h3 class="text-[11px] font-semibold uppercase tracking-[.3em] text-oro">Contacto</h3>
+      <h3 class="text-[15px] font-semibold text-oro">Contacto</h3>
       <ul class="mt-5 grid gap-3 text-[15px] text-white/75">
         <li><a id="footWa" target="_blank" rel="noopener" class="hover:text-white"></a></li>
         <li><a id="footMail" class="hover:text-white"></a></li>
@@ -324,7 +314,7 @@
       </ul>
     </div>
     <div class="lg:col-span-2">
-      <h3 class="text-[11px] font-semibold uppercase tracking-[.3em] text-oro">Síguenos</h3>
+      <h3 class="text-[15px] font-semibold text-oro">Síguenos</h3>
       <ul class="mt-5 grid gap-3 text-[15px] text-white/75">
         <li><a id="footIg" target="_blank" rel="noopener" class="hover:text-white">Instagram</a></li>
         <li><a id="footFb" target="_blank" rel="noopener" class="hover:text-white">Facebook</a></li>
@@ -341,14 +331,13 @@
 </footer>
 
 <!-- ============ COTIZAR (modal) ============ -->
-<dialog id="quote" class="m-auto w-[min(560px,calc(100%-24px))] rounded-[32px] bg-crema p-0 text-carbon shadow-2xl dark:bg-bosque-900 dark:text-marfil" aria-labelledby="qTitle">
+<dialog id="quote" class="nm m-auto w-[min(560px,calc(100%-24px))] p-0" style="z-index:var(--g-z-modal)" aria-labelledby="qTitle">
   <form id="qForm" class="p-7 sm:p-9" novalidate>
     <div class="flex items-start justify-between gap-4">
       <div>
-        <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-madera">Cotizar ahora</p>
-        <h2 id="qTitle" class="mt-2 text-3xl font-semibold tracking-[-0.02em] text-bosque dark:text-marfil">Pide tu propuesta</h2>
+        <h2 id="qTitle" class="ttl mt-2 text-[34px] text-bosque">Pide tu propuesta</h2>
       </div>
-      <button type="button" data-close-quote class="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-bosque/5 dark:hover:bg-marfil/10" aria-label="Cerrar">
+      <button type="button" data-close-quote class="nm-btn h-11 w-11 shrink-0" aria-label="Cerrar">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
@@ -358,27 +347,24 @@
     </fieldset>
     <div class="mt-5 grid gap-4 sm:grid-cols-2">
       <label class="grid gap-2 text-sm font-semibold">Nombre
-        <input name="nombre" required autocomplete="name" class="rounded-2xl border border-bosque/15 bg-white px-4 py-3.5 text-[15px] font-normal outline-none transition focus:border-bosque dark:border-marfil/15 dark:bg-bosque-950 dark:focus:border-marfil" placeholder="Tu nombre">
+        <input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre">
       </label>
       <label class="grid gap-2 text-sm font-semibold">Empresa <span class="sr-only">(opcional)</span>
-        <input name="empresa" autocomplete="organization" class="rounded-2xl border border-bosque/15 bg-white px-4 py-3.5 text-[15px] font-normal outline-none transition focus:border-bosque dark:border-marfil/15 dark:bg-bosque-950 dark:focus:border-marfil" placeholder="Opcional">
+        <input name="empresa" autocomplete="organization" class="f-in" placeholder="Opcional">
       </label>
       <label class="grid gap-2 text-sm font-semibold">Fecha
-        <input name="fecha" type="date" class="rounded-2xl border border-bosque/15 bg-white px-4 py-3.5 text-[15px] font-normal outline-none transition focus:border-bosque dark:border-marfil/15 dark:bg-bosque-950 dark:focus:border-marfil">
+        <input name="fecha" type="date" class="f-in">
       </label>
       <label class="grid gap-2 text-sm font-semibold">Personas
-        <input name="personas" type="number" min="1" inputmode="numeric" class="rounded-2xl border border-bosque/15 bg-white px-4 py-3.5 text-[15px] font-normal outline-none transition focus:border-bosque dark:border-marfil/15 dark:bg-bosque-950 dark:focus:border-marfil" placeholder="Ej.: 40">
+        <input name="personas" type="number" min="1" inputmode="numeric" class="f-in" placeholder="Ej.: 40">
       </label>
       <label class="grid gap-2 text-sm font-semibold sm:col-span-2">¿Qué necesitas?
-        <textarea name="mensaje" rows="3" class="resize-none rounded-2xl border border-bosque/15 bg-white px-4 py-3.5 text-[15px] font-normal outline-none transition focus:border-bosque dark:border-marfil/15 dark:bg-bosque-950 dark:focus:border-marfil" placeholder="Cuéntanos en pocas palabras"></textarea>
+        <textarea name="mensaje" rows="3" class="f-in resize-none" placeholder="Cuéntanos en pocas palabras"></textarea>
       </label>
     </div>
     <p id="qErr" class="mt-3 hidden text-sm font-semibold text-tomate" role="alert">Escribe tu nombre para continuar.</p>
-    <button class="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-bosque px-6 py-4 text-[15px] font-semibold text-marfil transition hover:bg-bosque-900 dark:bg-marfil dark:text-bosque dark:hover:bg-white">
-      Enviar por WhatsApp
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </button>
-    <p class="mt-3 text-center text-xs text-carbon/55 dark:text-marfil/50">Se abrirá WhatsApp con tu mensaje listo para enviar.</p>
+    <button class="nm-pri mt-6 w-full px-6 py-4 text-[15px]">Enviar por WhatsApp</button>
+    <p class="mt-3 text-center text-xs text-tinta-2">Se abrirá WhatsApp con tu mensaje listo para enviar.</p>
   </form>
 </dialog>
 
@@ -463,51 +449,49 @@ let current = 'catering';
 
 /* ---------- Render ---------- */
 function renderNav() {
-  const item = (d) => `<button type="button" data-go="${d.id}" ${accStyle(d)} class="group flex w-full items-center gap-4 rounded-2xl p-3 text-left transition hover:bg-bosque/5 dark:hover:bg-marfil/5">
+  const item = (d) => `<button type="button" data-go="${d.id}" ${accStyle(d)} class="div-item">
       <span class="h-10 w-[3px] shrink-0 acc-bg" aria-hidden="true"></span>
-      <span class="min-w-0"><span class="block text-[15px] font-semibold text-bosque dark:text-marfil">Gerad ${d.name}</span><span class="block truncate text-[13px] text-carbon/60 dark:text-marfil/55">${d.line}</span></span>
+      <span class="min-w-0"><span class="block text-[15px] font-semibold text-bosque dark:text-marfil">Gerad ${d.name}</span><span class="block truncate text-[13px] text-tinta-2">${d.line}</span></span>
     </button>`;
   $('#divPopList').innerHTML = DIVS.map(item).join('');
   $('#mobList').innerHTML = DIVS.map(item).join('');
-  $('#heroStack').innerHTML = DIVS.map((d) => `<li><button type="button" data-go="${d.id}" data-acc style="--acc-l:${d.d};--acc-d:${d.d}" class="group flex w-full items-center justify-between gap-3 rounded-2xl border border-marfil/10 bg-marfil/[.05] px-5 py-3.5 text-left transition hover:border-marfil/30 hover:bg-marfil/[.09]">
+  $('#heroStack').innerHTML = DIVS.map((d) => `<li class="border-b border-marfil/15"><button type="button" data-go="${d.id}" data-acc style="--acc-l:${d.d};--acc-d:${d.d}" class="group flex w-full items-center justify-between gap-3 px-2 py-3.5 text-left transition hover:bg-marfil/[.05]">
       <span class="flex items-center gap-3"><span class="acc-text">${ico(d.icon, 'h-5 w-5')}</span><span class="gerad text-marfil" style="--h:22px" aria-hidden="true"></span>${sub(d, '11px')}<span class="sr-only">Gerad ${d.name}</span></span>
-      <span class="text-marfil/40 transition group-hover:translate-x-1 group-hover:text-marfil">${ico('arrow', 'h-4 w-4')}</span></button></li>`).join('');
-  const tape = DIVS.map((d) => `<span>Gerad ${d.name}</span><span class="text-madera">✦</span>`).join('');
-  $('#tape').innerHTML = tape + tape + tape + tape;
-  $('#tape').insertAdjacentHTML('afterend', `<div class="marquee flex shrink-0 items-center gap-10 pr-10 text-[13px] font-semibold uppercase tracking-[.35em]">${tape + tape + tape + tape}</div>`);
+      <span class="text-[13px] text-marfil/55 transition group-hover:text-marfil">Ver</span></button></li>`).join('');
+  $('#tape').innerHTML = DIVS.map((d) => `<span>Gerad ${d.name}</span>`).join('');
   $('#footList').innerHTML = DIVS.map((d) => `<li><button type="button" data-go="${d.id}" class="text-[15px] text-white/75 transition hover:text-white">Gerad ${d.name}</button></li>`).join('');
-  $('#qDivs').innerHTML = DIVS.map((d) => `<label ${accStyle(d)} class="relative flex cursor-pointer items-center gap-2 rounded-2xl border border-bosque/15 px-3 py-3 text-sm font-semibold transition has-[:checked]:border-[color:var(--acc)] has-[:checked]:bg-[color:color-mix(in_srgb,var(--acc)_10%,transparent)] dark:border-marfil/15">
+  $('#qDivs').innerHTML = DIVS.map((d) => `<label ${accStyle(d)} class="nm-btn relative cursor-pointer justify-start px-3 py-3 text-sm has-[:checked]:shadow-[var(--g-neu-hundido)]">
       <input type="radio" name="division" value="${d.id}" class="sr-only"><span class="acc-text">${ico(d.icon, 'h-5 w-5')}</span>${d.name}</label>`).join('');
 }
 
 const tint = (d, p) => `color-mix(in srgb, ${d.l} ${p}%, #FFFFFF)`;
 function renderBento() {
-  const span = { catering: 'sm:col-span-2 lg:col-span-3 lg:row-span-2', grill: 'lg:col-span-3', fastfood: 'lg:col-span-3', eventos: 'sm:col-span-1 lg:col-span-3', light: 'sm:col-span-1 lg:col-span-3' };
+  /* Composición editorial asimétrica: Catering abre con un bloque verde y dos fotos de distinta proporción;
+     las demás divisiones alternan la posición y el formato de su foto. Todo en relieve suave, sin fotos circulares. */
+  const span = { catering: 'sm:col-span-2 lg:col-span-7 lg:row-span-2', grill: 'lg:col-span-5', fastfood: 'lg:col-span-5', eventos: 'sm:col-span-1 lg:col-span-6', light: 'sm:col-span-1 lg:col-span-6' };
+  const shape = { grill: 'aspect-[16/10]', fastfood: 'aspect-[4/5]', eventos: 'aspect-[16/9]', light: 'aspect-[4/5]' };
   $('#bento').innerHTML = DIVS.map((d) => {
-    const big = d.id === 'catering';
-    if (big) return `<article data-acc style="--acc-l:#9FC2AE;--acc-d:#9FC2AE" class="bento-card reveal group relative flex min-h-[260px] cursor-pointer flex-col overflow-hidden rounded-[30px] bg-bosque p-7 text-white sm:p-8 ${span[d.id]}" data-card="${d.id}">
-      <div class="glow pointer-events-none absolute inset-0"></div>
-      <div class="relative flex items-start justify-between gap-4">
-        <span class="inline-flex flex-col items-start gap-1"><span class="gerad text-white" style="--h:46px" aria-hidden="true"></span><span class="sub sub--catering" style="font-size:13px;color:#C9DBCF">CATERING</span></span>
+    if (d.id === 'catering') return `<article data-acc style="--acc-l:#9FC2AE;--acc-d:#9FC2AE;background:var(--g-bosque)" class="bento-card nm on-dark reveal relative flex cursor-pointer flex-col justify-between p-7 text-marfil sm:p-9 ${span[d.id]}" data-card="${d.id}">
+      <span class="inline-flex flex-col items-start gap-1"><span class="gerad text-marfil" style="--h:46px" aria-hidden="true"></span><span class="sub sub--catering" style="font-size:13px;color:#C9DBCF">CATERING</span></span>
+      <div class="mt-8 grid grid-cols-5 items-end gap-4">
+        <img src="${PH[d.photos[0]]}" alt="Almuerzo del menú semanal" class="ph col-span-3 aspect-[4/5]">
+        <div class="col-span-2 grid gap-4"><img src="${PH[d.photos[1]]}" alt="Plato del menú" class="ph aspect-square"><p class="font-serif text-[22px] leading-snug text-marfil/85">Menú nuevo cada semana.</p></div>
       </div>
-      <div class="relative my-8 flex items-center gap-4">${d.photos.map((p, k) => `<img src="${PH[p]}" alt="" class="${k ? '-ml-10' : ''} h-36 w-36 rounded-full object-cover ring-4 ring-bosque transition duration-500 group-hover:scale-[1.03] sm:h-44 sm:w-44">`).join('')}
-        <span class="ml-2 hidden max-w-[150px] font-serif text-xl italic leading-snug text-white/80 sm:block">Menú nuevo cada semana</span></div>
-      <div class="relative mt-auto">
-        <h3 class="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Gerad Catering</h3>
-        <p class="mt-2 max-w-md text-[15px] leading-relaxed text-white/75">${d.line}</p>
-        <button type="button" data-go="${d.id}" class="go mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-bosque transition hover:bg-marfil">Ver detalles ${ico('arrow', 'h-4 w-4')}<span class="sr-only"> de Gerad Catering</span></button>
+      <div class="mt-8">
+        <h3 class="ttl text-[36px] sm:text-[42px]">Gerad Catering</h3>
+        <p class="mt-2 max-w-md text-[15px] leading-relaxed text-marfil/75">${d.line}</p>
+        <button type="button" data-go="${d.id}" class="nm-btn mt-6 px-5 py-3 text-sm">Ver detalles<span class="sr-only"> de Gerad Catering</span></button>
       </div>
     </article>`;
-    return `<article ${accStyle(d)} class="bento-card reveal group relative flex min-h-[240px] cursor-pointer overflow-hidden rounded-[30px] border border-slate-200 bg-white p-7 sm:p-8 ${span[d.id]}" data-card="${d.id}" style="--acc-l:${d.l};--acc-d:${d.l}">
-      <span aria-hidden="true" class="absolute inset-x-0 top-0 h-1.5 acc-bg"></span>
-      <div class="glow pointer-events-none absolute inset-0"></div>
-      <div class="relative flex min-w-0 flex-1 flex-col">
-        ${lockup(d, 36, '12px')}
-        <h3 class="mt-6 text-2xl font-semibold tracking-[-0.02em] text-carbon">Gerad <span class="acc-text">${d.name}</span></h3>
-        <p class="mt-2 max-w-sm text-[15px] leading-relaxed text-slate-600">${d.line}</p>
-        <button type="button" data-go="${d.id}" class="go mt-auto inline-flex items-center gap-2 self-start rounded-full border px-5 py-2.5 text-sm font-semibold acc-text transition hover:bg-slate-50" style="margin-top:24px;border-color:color-mix(in srgb, ${d.l} 35%, transparent)">Ver detalles ${ico('arrow', 'h-4 w-4')}<span class="sr-only"> de Gerad ${d.name}</span></button>
+    const flip = d.id === 'fastfood' || d.id === 'light';
+    return `<article ${accStyle(d)} class="bento-card nm reveal relative flex cursor-pointer flex-col gap-6 p-6 sm:p-7 ${flip ? 'sm:flex-row' : ''} ${span[d.id]}" data-card="${d.id}" style="--acc-l:${d.l};--acc-d:${d.l}">
+      <img src="${PH[d.photos[0]]}" alt="" class="ph ${shape[d.id]} ${flip ? 'sm:w-[42%] sm:shrink-0' : ''}">
+      <div class="flex min-w-0 flex-1 flex-col">
+        ${lockup(d, 32, '12px')}
+        <h3 class="ttl mt-5 text-[28px] text-tinta">Gerad <span class="acc-text">${d.name}</span></h3>
+        <p class="mt-2 max-w-sm text-[15px] leading-relaxed text-tinta-2">${d.line}</p>
+        <button type="button" data-go="${d.id}" class="nm-btn mt-auto self-start px-5 py-3 text-sm acc-text" style="margin-top:22px">Ver detalles<span class="sr-only"> de Gerad ${d.name}</span></button>
       </div>
-      <img src="${PH[d.photos[0]]}" alt="" class="relative ml-5 h-28 w-28 shrink-0 self-center rounded-full object-cover ring-4 transition duration-500 group-hover:scale-105 sm:h-36 sm:w-36" style="--tw-ring-color:color-mix(in srgb, ${d.l} 18%, white)">
     </article>`;
   }).join('');
 }
@@ -554,7 +538,7 @@ const FF_ITEMS = [
   { k: 'lasana', name: 'Lasaña de la casa', line: 'Capas de pasta, boloñesa y queso gratinado.' },
 ];
 function renderFastFood(d, animate) {
-  const tape = ['Hamburguesas', 'Alitas', 'Wraps', 'Combos', 'Para llevar', 'Para tu oficina'].map((t) => `<span>${t}</span><span class="text-[#F2B33D]">✶</span>`).join('');
+  const tape = ['Hamburguesas', 'Alitas', 'Wraps', 'Combos', 'Para llevar', 'Para tu oficina'].map((t) => `<span>${t}</span>`).join('');
   return `<div class="${animate ? 'panel-in' : ''} ff">
     <div class="grid items-center gap-12 lg:grid-cols-12">
       <div class="lg:col-span-6">
@@ -562,23 +546,20 @@ function renderFastFood(d, animate) {
         <h3 class="ff-font mt-6 text-[64px] uppercase leading-[.92] text-white sm:text-[92px]">¿Hambre?<br><span class="text-[#F2B33D]">Lo resolvemos</span><br>al momento.</h3>
         <p class="mt-6 max-w-md text-[17px] leading-relaxed text-white/85">Hamburguesas, alitas y wraps hechos al momento con la cocina de Gerad. Para el antojo de la tarde, la reunión que se alargó o el pedido de todo el equipo.</p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <button type="button" data-quote="fastfood" class="ff-font rounded-full bg-[#F2B33D] px-8 py-4 text-[20px] uppercase tracking-[.04em] text-[#242424] transition hover:-translate-y-0.5 hover:bg-[#FFC650]">Hacer pedido</button>
-          <a href="${waLink('Hola Gerad Fast Food, quiero hacer un pedido.')}" target="_blank" rel="noopener" class="ff-font rounded-full border-2 border-white/80 px-8 py-4 text-[20px] uppercase tracking-[.04em] text-white transition hover:bg-white hover:text-[#C24D36]">WhatsApp</a>
+          <button type="button" data-quote="fastfood" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]" style="background:#F2B33D;color:#242424">Hacer pedido</button>
+          <a href="${waLink('Hola Gerad Fast Food, quiero hacer un pedido.')}" target="_blank" rel="noopener" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]">WhatsApp</a>
         </div>
       </div>
       <div class="relative lg:col-span-6">
-        <div class="relative mx-auto aspect-square w-full max-w-[470px]">
-          <span class="absolute inset-[6%] rounded-full bg-[#F2B33D]"></span>
-          <img src="${PH.burger}" alt="Hamburguesa con alitas y papas" class="absolute inset-[11%] h-[78%] w-[78%] rounded-full object-cover shadow-[0_40px_60px_-30px_rgba(0,0,0,.7)]">
-          <span class="ff-sticker absolute right-0 top-[4%] grid h-32 w-32 place-items-center rounded-full bg-[#242424] text-center text-white sm:h-36 sm:w-36">
-            <span class="ff-font text-[22px] uppercase leading-[1.02]">Hecho<br><span class="text-[#F2B33D]">al momento</span></span>
-          </span>
+        <div class="mx-auto grid w-full max-w-[520px] grid-cols-5 items-end gap-4">
+          <img src="${PH.burger}" alt="Hamburguesa con alitas y papas" class="ph col-span-3 aspect-[4/5]">
+          <div class="col-span-2 grid gap-4"><img src="${PH.wrap}" alt="Wrap de lomo" class="ph aspect-square"><p class="ff-font text-[26px] uppercase leading-[1.02] text-white">Hecho <span class="text-[#F2B33D]">al momento</span></p></div>
         </div>
       </div>
     </div>
 
-    <div class="-mx-5 mt-14 overflow-hidden bg-[#242424] py-4 text-white sm:-mx-8 lg:mx-[calc(50%-50vw)]" aria-hidden="true">
-      <div class="flex"><div class="marquee ff-font flex shrink-0 items-center gap-8 pr-8 text-[26px] uppercase tracking-[.04em]">${tape + tape + tape}</div><div class="marquee ff-font flex shrink-0 items-center gap-8 pr-8 text-[26px] uppercase tracking-[.04em]">${tape + tape + tape}</div></div>
+    <div class="-mx-5 mt-14 bg-[#242424] py-4 text-white sm:-mx-8 lg:mx-[calc(50%-50vw)]" aria-hidden="true">
+      <div class="ff-font mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-1 px-5 text-[22px] uppercase tracking-[.04em]">${tape}</div>
     </div>
 
     <div class="mt-14">
@@ -586,12 +567,12 @@ function renderFastFood(d, animate) {
         <h4 class="ff-font text-[48px] uppercase leading-none text-white">El menú</h4>
         <p class="text-[15px] text-white/80">Precios y combos del día por WhatsApp.</p>
       </div>
-      <div class="mt-8 grid gap-5 sm:grid-cols-3">${FF_ITEMS.map((it) => `<article class="group overflow-hidden rounded-[28px] bg-[#FFF6EC]">
-          <div class="overflow-hidden"><img src="${PH[it.k]}" alt="${it.name}" class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"></div>
+      <div class="mt-8 grid gap-5 sm:grid-cols-3">${FF_ITEMS.map((it) => `<article class="nm overflow-hidden" style="--g-neu-bg:#FFF6EC;background:#FFF6EC">
+          <img src="${PH[it.k]}" alt="${it.name}" class="ph aspect-[4/3]">
           <div class="p-6">
             <h5 class="ff-font text-[28px] uppercase leading-none text-[#242424]">${it.name}</h5>
             <p class="mt-2 text-[15px] leading-relaxed text-[#242424]/70">${it.line}</p>
-            <a href="${waLink(`Hola Gerad Fast Food, quiero pedir: ${it.name}.`)}" target="_blank" rel="noopener" class="ff-font mt-5 inline-flex rounded-full bg-[#C24D36] px-6 py-3 text-[18px] uppercase tracking-[.04em] text-white transition hover:bg-[#A63E2A]">Pedir</a>
+            <a href="${waLink(`Hola Gerad Fast Food, quiero pedir: ${it.name}.`)}" target="_blank" rel="noopener" class="ff-font nm-btn mt-5 px-6 py-3 text-[18px] uppercase tracking-[.04em]" style="background:#C24D36;color:#fff">Pedir</a>
           </div>
         </article>`).join('')}</div>
     </div>
@@ -599,7 +580,7 @@ function renderFastFood(d, animate) {
   </div>`;
 }
 
-const CTA_CLS = (dark) => `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-4 text-[15px] font-semibold transition hover:-translate-y-0.5 ${dark ? 'bg-[#F5F1EA] text-[#242424]' : 'acc-bg text-white hover:brightness-110'}`;
+const CTA_CLS = () => 'nm-pri whitespace-nowrap px-7 py-4 text-[15px]';
 function renderPanel(animate = true) {
   const d = DIVS.find((x) => x.id === current);
   const p = $('#panel');
@@ -607,45 +588,39 @@ function renderPanel(animate = true) {
   const ideal = d.ideal.map((t, i, a) => (i === 0 ? t : (i === a.length - 1 ? ' y ' : ', ') + t.toLowerCase())).join('');
   if (d.id === 'fastfood') { p.innerHTML = renderFastFood(d, animate); return; }
   const dark = d.id === 'grill';
-  const T = dark ? { h: 'text-[#F5F1EA]', b: 'text-[#F5F1EA]/75', m: 'text-[#F5F1EA]/55', line: 'border-white/15', q: 'text-[#F5F1EA]' } : { h: 'text-carbon', b: 'text-carbon/75', m: 'text-carbon/50', line: 'border-slate-200', q: 'text-bosque' };
+  const T = dark ? { h: 'text-[#F5F1EA]', b: 'text-[#F5F1EA]/75', m: 'text-[#F5F1EA]/55', line: 'border-white/15', q: 'text-[#F5F1EA]' } : { h: 'text-tinta', b: 'text-tinta-2', m: 'text-tinta-2', line: 'border-linea', q: 'text-bosque' };
   const ph = (k) => PH[k];
 
   /* Composición visual propia de cada división */
-  const V = {
-    catering: `<div class="relative mx-auto h-[360px] w-full max-w-[460px] sm:h-[420px]">
-        <img src="${ph('hero')}" alt="Almuerzo de Gerad Catering" class="absolute right-0 top-0 aspect-square w-[64%] rounded-full object-cover ring-[10px] ring-white shadow-[0_30px_60px_-30px_rgba(21,49,33,.6)]">
-        <img src="${ph('sopa')}" alt="Sopa de maní" class="absolute bottom-0 left-0 aspect-square w-[46%] rounded-full object-cover ring-[10px] ring-white">
-        <img src="${ph('quinoa')}" alt="" class="absolute bottom-[6%] right-[6%] aspect-square w-[26%] rounded-full object-cover ring-[8px] ring-white">
-        <span class="absolute left-0 top-[8%] max-w-[150px] font-serif text-xl italic leading-snug text-bosque">Menú nuevo cada semana</span>
+  const V = { // fotografía rectangular, en proporciones distintas por división
+    catering: `<div class="grid grid-cols-5 items-end gap-4">
+        <img src="${ph('hero')}" alt="Almuerzo de Gerad Catering" class="ph col-span-3 aspect-[4/5]">
+        <div class="col-span-2 grid gap-4"><img src="${ph('sopa')}" alt="Sopa de maní" class="ph aspect-square"><img src="${ph('quinoa')}" alt="Plato de quinua" class="ph aspect-[4/3]"></div>
       </div>`,
-    grill: `<div class="relative mx-auto h-[400px] w-full max-w-[440px] sm:h-[460px]">
-        <video class="absolute right-0 top-0 h-full w-[56%] rounded-t-full rounded-b-[28px] object-cover" src="${VIDEO_FUEGO}" autoplay muted loop playsinline aria-label="Fuego de leña de Gerad Grill"></video>
-        <img src="${ph('steak')}" alt="Corte con chimichurri" class="absolute bottom-[8%] left-0 aspect-square w-[52%] rounded-full object-cover ring-[10px] ring-[#242424]">
-        <span class="absolute left-[4%] top-[10%] font-serif text-[64px] italic leading-none text-[#F5F1EA]/15">a leña</span>
+    grill: `<div class="grid grid-cols-5 items-end gap-4">
+        <video class="ph col-span-3 aspect-[4/5]" src="${VIDEO_FUEGO}" autoplay muted loop playsinline aria-label="Fuego de leña de Gerad Grill"></video>
+        <img src="${ph('steak')}" alt="Corte con chimichurri" class="ph col-span-2 aspect-[3/4]">
       </div>`,
-    fastfood: `<div class="relative mx-auto h-[360px] w-full max-w-[460px] sm:h-[420px]">
-        <span class="absolute right-0 top-[10%] h-[70%] w-[62%] rounded-[28px]" style="background:${d.l}"></span>
-        <img src="${ph('burger')}" alt="Hamburguesa con alitas y papas" class="absolute right-[8%] top-0 aspect-square w-[62%] rounded-[28px] object-cover shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]">
-        <img src="${ph('wrap')}" alt="Wrap de lomo" class="absolute bottom-0 left-0 aspect-square w-[42%] rounded-[24px] object-cover ring-[8px] ring-white">
+    fastfood: `<div class="grid grid-cols-5 items-end gap-4">
+        <img src="${ph('burger')}" alt="Hamburguesa con alitas y papas" class="ph col-span-3 aspect-[4/5]">
+        <img src="${ph('wrap')}" alt="Wrap de lomo" class="ph col-span-2 aspect-square">
       </div>`,
-    light: `<div class="relative mx-auto flex h-[360px] w-full max-w-[460px] items-end justify-center gap-5 sm:h-[420px]">
-        <img src="${ph('rollitos')}" alt="Rollitos de lechuga" class="h-[72%] w-[38%] rounded-t-full rounded-b-[24px] object-cover">
-        <img src="${ph('bowl')}" alt="Bowl de verduras" class="h-full w-[46%] rounded-t-full rounded-b-[24px] object-cover">
+    light: `<div class="grid grid-cols-5 items-end gap-4">
+        <img src="${ph('rollitos')}" alt="Rollitos de lechuga" class="ph col-span-2 aspect-[3/4]">
+        <img src="${ph('bowl')}" alt="Bowl de verduras" class="ph col-span-3 aspect-[4/5]">
       </div>`,
-    eventos: `<div class="relative mx-auto h-[380px] w-full max-w-[460px] sm:h-[440px]">
-        <div class="absolute right-[4%] top-0 h-[88%] w-[70%] p-3" style="border:1px solid ${d.l}">
-          <img src="${ph('canapes')}" alt="Mesa de canapés" class="h-full w-full object-cover">
-        </div>
-        <img src="${ph('bocaditos')}" alt="Mesa de bocaditos y postres" class="absolute bottom-0 left-0 aspect-square w-[40%] rounded-full object-cover ring-[10px]" style="--tw-ring-color:#FBF8F1">
+    eventos: `<div class="grid grid-cols-5 items-end gap-4">
+        <img src="${ph('canapes')}" alt="Mesa de canapés" class="ph col-span-3 aspect-[4/5]">
+        <img src="${ph('bocaditos')}" alt="Mesa de bocaditos y postres" class="ph col-span-2 aspect-[3/4]">
       </div>`,
   };
-  const bg = { catering: '#FFFFFF', grill: '#242424', fastfood: '#FFFFFF', light: '#F3F6F2', eventos: '#FBF8F1' }[d.id];
+  
 
   p.innerHTML = `<div data-acc style="--acc-l:${dark ? '#E9D9BF' : d.l};--acc-d:${dark ? '#E9D9BF' : d.l}" class="${animate ? 'panel-in' : ''} relative">
     <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
       <div class="lg:col-span-6">
         <span class="inline-flex flex-col items-start gap-1"><span class="gerad ${dark ? 'text-[#F5F1EA]' : 'text-bosque'}" style="--h:40px" aria-hidden="true"></span><span class="sub sub--${d.id}" style="font-size:12px;color:${dark ? '#E9D9BF' : d.l}">${d.label}</span></span>
-        <h3 class="mt-7 text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] ${T.h} sm:text-[34px]">${d.need}</h3>
+        <h3 class="ttl mt-7 text-[34px] ${T.h} sm:text-[40px]">${d.need}</h3>
         <p class="mt-5 text-[16px] leading-[1.75] ${T.b}">${d.story}</p>
         <p class="mt-7 font-serif text-[26px] italic leading-snug ${T.q}">${d.quote}</p>
       </div>
@@ -657,8 +632,8 @@ function renderPanel(animate = true) {
       <div class="lg:col-span-5">
         <p class="text-[15px] ${T.b}"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
         <div class="mt-6 flex flex-wrap gap-3">
-          ${d.id === 'catering' || d.id === 'eventos' ? `<a href="#${d.id}/${d.id === 'catering' ? 'contratar' : 'fecha'}" class="${CTA_CLS(dark)}">${d.id === 'catering' ? 'Contratar catering' : 'Guardar fecha'} ${ico('arrow', 'h-4 w-4')}</a>` : `<button type="button" data-quote="${d.id}" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-4 text-[15px] font-semibold transition hover:-translate-y-0.5 ${dark ? 'bg-[#F5F1EA] text-[#242424]' : 'acc-bg text-white hover:brightness-110'}">${d.cta} ${ico('arrow', 'h-4 w-4')}</button>`}
-          <a href="${waLink(`Hola Gerad ${d.name}, quisiera más información.`)}" target="_blank" rel="noopener" class="inline-flex items-center justify-center whitespace-nowrap rounded-full border px-7 py-4 text-[15px] font-semibold transition ${dark ? 'border-white/25 text-[#F5F1EA] hover:bg-white/10' : 'border-slate-300 text-carbon hover:border-slate-500'}">WhatsApp</a>
+          ${d.id === 'catering' || d.id === 'eventos' ? `<a href="#${d.id}/${d.id === 'catering' ? 'contratar' : 'fecha'}" class="${CTA_CLS(dark)}">${d.id === 'catering' ? 'Contratar catering' : 'Guardar fecha'}</a>` : `<button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>`}
+          <a href="${waLink(`Hola Gerad ${d.name}, quisiera más información.`)}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>
       </div>
     </div>
@@ -670,6 +645,8 @@ function renderPanel(animate = true) {
 const divBtn = $('#divBtn'), divPop = $('#divPop');
 const setDiv = (open) => { divPop.hidden = !open; divBtn.setAttribute('aria-expanded', open); $('#divChev').style.transform = open ? 'rotate(180deg)' : ''; };
 divBtn.addEventListener('click', () => setDiv(divPop.hidden));
+// Se cierra al desplazarse, para no quedar encima del contenido ni del pie de página
+addEventListener('scroll', () => { if (!divPop.hidden) setDiv(false); }, { passive: true });
 const mobBtn = $('#mobBtn'), mob = $('#mobMenu');
 const setMobDiv = (open) => { const l = $('#mobList'), b = $('#mobDivBtn'); if (!l || !b) return; l.hidden = !open; b.setAttribute('aria-expanded', open); };
 const setMob = (open) => { mob.hidden = !open; mobBtn.setAttribute('aria-expanded', open); if (!open) setMobDiv(false); };
@@ -725,21 +702,14 @@ document.addEventListener('keydown', (e) => {
     location.hash = n.id; e.preventDefault();
   }
 });
-// Brillo que sigue al cursor en las tarjetas
-document.addEventListener('pointermove', (e) => {
-  const c = e.target.closest('.bento-card'); if (!c) return;
-  const r = c.getBoundingClientRect();
-  c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`);
-});
 
 /* ---------- Formularios propios: Catering empresarial y Guardar fecha ---------- */
 const field = (lbl, inner, cls = '') => `<label class="f-lbl ${cls}">${lbl}${inner}</label>`;
 const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
       <div class="lg:col-span-5">
-        <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-carbon/50">Catering empresarial</p>
-        <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque">Almuerzo diario para tu equipo</h2>
+        <h2 class="ttl mt-3 text-[40px] text-bosque">Almuerzo diario para tu equipo</h2>
       </div>
-      <form data-form="catering" class="rounded-[28px] border border-bosque/10 bg-white p-7 sm:p-10 lg:col-span-7" novalidate>
+      <form data-form="catering" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
         <div class="grid gap-5 sm:grid-cols-2">
           ${field('Empresa', '<input name="empresa" required autocomplete="organization" class="f-in" placeholder="Nombre de la empresa">')}
           ${field('Persona de contacto', '<input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre">')}
@@ -751,15 +721,14 @@ const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 g
           ${field('Comentarios', '<textarea name="mensaje" rows="3" class="f-in resize-none" placeholder="Turnos, dietas especiales, lo que debamos saber"></textarea>', 'sm:col-span-2')}
         </div>
         <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Escribe el nombre de la empresa y tu nombre.</p>
-        <button class="neu-green mt-6 w-full rounded-full px-6 py-4 text-[15px] font-semibold">Enviar por WhatsApp</button>
+        <button class="nm-pri mt-6 w-full px-6 py-4 text-[15px]">Enviar por WhatsApp</button>
       </form>
     </div>`;
 const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
       <div class="lg:col-span-5">
-        <p class="text-[11px] font-semibold uppercase tracking-[.3em] text-carbon/50">Eventos</p>
-        <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-[-0.03em] text-bosque">Catering para tu evento</h2>
+        <h2 class="ttl mt-3 text-[40px] text-bosque">Catering para tu evento</h2>
       </div>
-      <form data-form="evento" class="rounded-[28px] border border-bosque/10 bg-white p-7 sm:p-10 lg:col-span-7" novalidate>
+      <form data-form="evento" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
         <div class="grid gap-5 sm:grid-cols-2">
           ${field('Fecha del evento', '<input name="fecha" type="date" required class="f-in">')}
           ${field('Tipo de evento', '<select name="tipo" class="f-in"><option>Matrimonio</option><option>Aniversario</option><option>Cumpleaños</option><option>Evento corporativo</option><option>Coffee break</option><option>Otro</option></select>')}
@@ -770,20 +739,20 @@ const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 
           ${field('Detalles', '<textarea name="mensaje" rows="3" class="f-in resize-none" placeholder="Horario, estilo, lo que imaginas"></textarea>', 'sm:col-span-2')}
         </div>
         <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Elige la fecha y escribe tu nombre.</p>
-        <button class="neu-green mt-6 w-full rounded-full px-6 py-4 text-[15px] font-semibold">Enviar por WhatsApp</button>
+        <button class="nm-pri mt-6 w-full px-6 py-4 text-[15px]">Enviar por WhatsApp</button>
       </form>
     </div>`;
 function renderExtra() {
   const box = $('#extra');
   box.innerHTML = current === 'catering' ? formCatering() : current === 'eventos' ? formEvento() : '';
 }
-const COT_BG = { cat: '#F5F6F5', evt: '#ECEDEB' };
+const COT_BG = { cat: 'var(--g-crema)', evt: 'var(--g-hueso)' };
 let cotShown = null;
 function renderCotizar(sub) {
   const res = sub === 'reservar'; const key = res ? 'evt' : 'cat';
   const bg = COT_BG[key];
-  document.body.style.backgroundColor = bg; document.body.style.setProperty('--neu-bg', bg);
-  [['tabCot', !res], ['tabRes', res]].forEach(([id, on]) => { const t = $('#' + id); t.className = `rounded-full px-5 py-3 text-sm font-semibold text-bosque transition${on ? ' neu' : ''}`; t.setAttribute('aria-selected', String(on)); });
+  document.body.style.backgroundColor = bg; document.body.style.setProperty('--g-neu-bg', bg);
+  [['tabCot', !res], ['tabRes', res]].forEach(([id, on]) => { const t = $('#' + id); t.className = `nm-btn px-5 py-3 text-sm${on ? '' : ' !shadow-none'}`; t.setAttribute('aria-selected', String(on)); });
   const box = $('#cotBox');
   if (cotShown === key && box.innerHTML) return;
   const put = () => { box.innerHTML = res ? formEvento() : formCatering(); requestAnimationFrame(() => box.classList.remove('is-out')); };
@@ -800,7 +769,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- Secciones: cada botón abre su propia vista con su fondo ---------- */
-const VIEW_BG = { inicio: '#FFFFFF', cotizar: '#F4F7F5', catering: '#EEF3EF', grill: '#242424', fastfood: '#C24D36', light: '#F3F6F2', eventos: '#FBF8F1', nosotros: '#F8FAFC', contacto: '#153121' };
+const VIEW_BG = { inicio: '#F6F1E7', cotizar: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#C24D36', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#153121' };
 const TITLES = { inicio: 'Gerad Catering', cotizar: 'Cotizar · Gerad Catering', nosotros: 'Nosotros · Gerad Catering', contacto: 'Contacto · Gerad Catering' };
 function route() {
   let [v, sub] = location.hash.slice(1).split('/');
@@ -808,10 +777,10 @@ function route() {
   if (!VIEW_BG[v]) { const el = document.getElementById(v); sub = el ? v : ''; v = el && el.closest('[data-view]') ? el.closest('[data-view]').dataset.view : 'inicio'; }
   const isDiv = DIVS.some((d) => d.id === v);
   document.querySelectorAll('[data-view]').forEach((sec) => { sec.hidden = !(sec.dataset.view === v || (isDiv && sec.dataset.view === 'division')); });
-  document.body.style.backgroundColor = VIEW_BG[v];
+  document.body.style.backgroundColor = VIEW_BG[v]; document.body.style.setProperty('--g-neu-bg', VIEW_BG[v]);
   document.body.dataset.page = v;
   if (isDiv) { current = v; renderTabs(); renderPanel(true); renderExtra(); }
-  if (v === 'cotizar') { renderCotizar(sub); sub = ''; } else { cotShown = null; document.body.style.removeProperty('--neu-bg'); }
+  if (v === 'cotizar') { renderCotizar(sub); sub = ''; } else { cotShown = null; }
   const d = DIVS.find((x) => x.id === v);
   document.title = d ? `Gerad ${d.name}` : TITLES[v];
   document.querySelectorAll('[data-nav]').forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === v || (a.dataset.nav === 'divisiones' && isDiv && v !== 'catering'))));

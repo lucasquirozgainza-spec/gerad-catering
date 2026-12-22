@@ -9,7 +9,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const bs = (n) => `${Number.isInteger(n) ? miles(n) : n.toFixed(2).replace('.', ',')} Bs.`;
+  const bs = (n) => `Bs ${Number.isInteger(n) ? miles(n) : n.toFixed(2).replace('.', ',')}`; // formato único: Bs 33 y Bs 33,50
   const initials = (n) => n.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
   const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -534,7 +534,7 @@
       ? `<p class="muted" style="text-align:center;padding:40px 0">${CONFIG.aviso ? esc(CONFIG.aviso) : 'Menú aún no publicado.'}</p>`
       : `${closed ? `<p class="note" style="margin-bottom:10px">${ico('clock')}<span>Los pedidos de este día cerraron a las ${esc(CONFIG.deadline)}.</span></p>` : ''}<div class="menu-list fill${closed ? ' is-closed' : ''}">${list.map((d) => menuRow(d.id, d)).join('')}</div>`;
     return `
-    <header class="mhead">${ornament()}<h1>Menú</h1>${ornament(true)}</header>
+    <header class="mhead"><h1>Menú</h1></header>
     ${CONFIG.aviso && weekDays().length ? `<div class="note" style="margin-bottom:10px">${ico('info')}<span>${esc(CONFIG.aviso)}</span></div>` : ''}
     ${weekDays().length > 1 && weekDays().every((i) => canChange(i)) ? weeklyBox() : ''}
     <div class="days" role="tablist" aria-label="Días de la semana">${WEEK.map((w, i) => `<button class="day" role="tab" data-act="day" data-i="${i}" aria-selected="${i === day}">${inCart(i) ? '<span class="dot" aria-label="Con platos en tu pedido"></span>' : ''}<small>${i === TODAY ? 'Hoy' : w.s}</small><b>${w.d}</b></button>`).join('')}</div>
@@ -1080,7 +1080,7 @@
     if (CONFIG.ocr.date) c.push(['Fecha', i.k === 'date' ? '05/12/2026 · distinta al QR' : `${QR_DATE} = fecha del QR`, i.k === 'date' ? 'bad' : 'ok']);
     if (CONFIG.ocr.hour) c.push(['Hora', `${o.time} · entre ${CONFIG.hourFrom} y ${CONFIG.deadline}`, 'ok']);
     if (CONFIG.ocr.account) c.push(['Cuenta destino', `${CONFIG.account.name} ${CONFIG.account.no}`, 'ok']);
-    if (CONFIG.ocr.amount) c.push(['Monto', i.k === 'amount' ? `30 Bs. ≠ ${bs(o.total)}` : i.k === 'legible' ? 'No se pudo leer con certeza' : `${bs(o.total)} = importe del pedido`, i.k === 'amount' ? 'bad' : i.k === 'legible' ? 'warn' : 'ok']);
+    if (CONFIG.ocr.amount) c.push(['Monto', i.k === 'amount' ? `Bs 30 ≠ ${bs(o.total)}` : i.k === 'legible' ? 'No se pudo leer con certeza' : `${bs(o.total)} = importe del pedido`, i.k === 'amount' ? 'bad' : i.k === 'legible' ? 'warn' : 'ok']);
     c.push(['Ordenante', i.k === 'name' ? 'Carla M. · no coincide' : o.who, i.k === 'name' ? 'warn' : 'ok']);
     return c;
   };
@@ -1272,7 +1272,7 @@
     } catch { toast('El navegador bloqueó la descarga', 'info'); return false; }
   };
   const GREEN = [47, 74, 59], OLIVE = [111, 112, 95], CREAM = [246, 243, 236], INK = [58, 59, 53];
-  const money = (n) => `${n.toFixed(2).replace('.', ',')} Bs.`;
+  const money = (n) => `Bs ${n.toFixed(2).replace('.', ',')}`;
   const pdfHead = (doc, logo, title, sub) => {
     const W = doc.internal.pageSize.getWidth();
     if (logo) { const p = doc.getImageProperties(logo); doc.addImage(logo, 'PNG', 14, 9, 40, 40 * p.height / p.width); }
