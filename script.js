@@ -1366,7 +1366,9 @@
         if (rows.length) {
           doc.addPage();
           const y2 = pdfHead(doc, logo, `Pedidos de ${c.name}`, `${cap(dayLong(day))} · se queda quien recibe`);
-          doc.autoTable({ ...tableStyle(), startY: y2, head: [['Trabajador', 'Almuerzo', 'Postre']], body: rows, styles: { ...tableStyle().styles, fontSize: 11, cellPadding: 3 } });
+          const first = doc.internal.getCurrentPageInfo().pageNumber;
+          doc.autoTable({ ...tableStyle(), startY: y2, head: [['Trabajador', 'Almuerzo', 'Postre']], body: rows, styles: { ...tableStyle().styles, fontSize: 11, cellPadding: 3 }, margin: { top: 26 },
+            didDrawPage: () => { if (doc.internal.getCurrentPageInfo().pageNumber !== first) { doc.setFontSize(12); doc.setTextColor(...OLIVE); doc.text(`Pedidos de ${c.name} (continuación)`, 14, 17); } } });
         }
       });
       pdfFoot(doc);
