@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
 <link rel="stylesheet" href="assets/tokens.css?v=202612221912">
-<link rel="stylesheet" href="assets/web/web.css?v=202612221912">
+<link rel="stylesheet" href="assets/web/web.css?v=202612221919">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -50,9 +50,9 @@
   .nm-cta { border-radius: var(--g-r-cta); }
   .nm-in { background: var(--g-neu-bg); border: 0; border-radius: var(--g-r-web-control); box-shadow: var(--g-neu-campo); }
   .nm-btn:focus-visible, .nm-pri:focus-visible, .nm-in:focus-visible, .f-in:focus { outline: 0; box-shadow: var(--g-neu-campo), var(--g-foco); }
-  :is(body[data-page="grill"], body[data-page="fastfood"], body[data-page="contacto"], .on-dark) {
+  :is(body[data-page="grill"], body[data-page="fastfood"], .on-dark) {
     --g-neu-sombra: var(--g-neu-oscuro-sombra); --g-neu-luz: var(--g-neu-oscuro-luz); }
-  :is(body[data-page="grill"], body[data-page="fastfood"], body[data-page="contacto"], .on-dark) .nm-btn { color: var(--g-sobre-oscuro); }
+  :is(body[data-page="grill"], body[data-page="fastfood"], .on-dark) .nm-btn { color: var(--g-sobre-oscuro); }
   .on-dark { --g-neu-bg: var(--g-bosque); }
   /* Navegación */
   .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-cta);
@@ -106,7 +106,7 @@
   #top .nm-btn, #quote .nm-btn { color: var(--g-bosque); }
   #quote { box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .45); }
   .tab[aria-selected="true"] { color: var(--acc); }
-  body[data-page="grill"] #detalle, body[data-page="contacto"] { color: var(--g-sobre-oscuro); }
+  body[data-page="grill"] #detalle { color: var(--g-sobre-oscuro); }
   body[data-page="grill"] #detalle .tab { color: rgba(245,241,234,.5); }
   body[data-page="grill"] #detalle .tab[aria-selected="true"] { color: #E9D9BF; }
   body[data-page="grill"] [data-line] { border-color: rgba(255,255,255,.15); }
@@ -263,31 +263,32 @@
 </section>
 
 <!-- ============ CONTACTO ============ -->
-<section id="v-contacto" data-view="contacto" hidden class="text-white">
-  <div class="mx-auto grid max-w-7xl gap-14 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-28">
+<section id="v-contacto" data-view="contacto" hidden>
+  <div class="mx-auto grid max-w-7xl items-start gap-14 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-28">
     <div class="lg:col-span-5">
-      <h1 class="ttl mt-4 text-[56px] sm:text-[72px]">Hablemos.</h1>
-      <p class="mt-6 max-w-md text-[17px] leading-relaxed text-white/75">Cuéntanos qué necesitas: el almuerzo diario de tu equipo, un pedido grande o un evento. Te respondemos con una propuesta.</p>
-      <dl class="mt-10 grid gap-5 border-t border-white/15 pt-8 text-[15px]">
-        <div><dt class="text-white/50">WhatsApp</dt><dd class="mt-1"><a id="cWa" target="_blank" rel="noopener" class="font-semibold hover:underline"></a></dd></div>
-        <div><dt class="text-white/50">Correo</dt><dd class="mt-1"><a id="cMail" class="font-semibold hover:underline"></a></dd></div>
-        <div><dt class="text-white/50">Ciudad</dt><dd id="cCity" class="mt-1 font-semibold"></dd></div>
+      <h1 class="ttl text-[56px] text-bosque sm:text-[76px]">Hablemos.</h1>
+      <p class="mt-6 max-w-md text-[17px] leading-relaxed text-tinta-2">Cuéntanos qué necesitas: el almuerzo diario de tu equipo, un pedido grande o un evento. Te respondemos con una propuesta.</p>
+      <dl class="mt-12 grid gap-6 border-t border-linea pt-8 text-[15px]">
+        <div class="grid grid-cols-[96px_1fr] items-baseline"><dt class="text-tinta-2">WhatsApp</dt><dd><a id="cWa" target="_blank" rel="noopener" class="font-semibold text-bosque hover:underline"></a></dd></div>
+        <div class="grid grid-cols-[96px_1fr] items-baseline"><dt class="text-tinta-2">Correo</dt><dd><a id="cMail" class="font-semibold text-bosque hover:underline"></a></dd></div>
+        <div class="grid grid-cols-[96px_1fr] items-baseline"><dt class="text-tinta-2">Ciudad</dt><dd id="cCity" class="font-semibold text-bosque"></dd></div>
       </dl>
       <div class="mt-10 grid gap-3 text-[15px]">
-        <a href="#cotizar" class="font-semibold text-[#9FC2AE] hover:underline">¿Para tu empresa? Cotizar catering empresarial</a>
-        <a href="#cotizar/reservar" class="font-semibold text-[#D8BA82] hover:underline">¿Tienes un evento? Reservar una fecha</a>
+        <a href="#cotizar" class="font-semibold text-bosque underline decoration-oro/50 underline-offset-4 hover:decoration-oro">¿Para tu empresa? Cotizar catering empresarial</a>
+        <a href="#cotizar/reservar" class="font-semibold text-bosque underline decoration-oro/50 underline-offset-4 hover:decoration-oro">¿Tienes un evento? Reservar una fecha</a>
       </div>
     </div>
-    <form id="cForm" class="lg:col-span-7 lg:border-l lg:border-white/15 lg:pl-16" novalidate>
-      <div class="grid gap-5 sm:grid-cols-2">
+    <form id="cForm" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
+      <h2 class="ttl text-[32px] text-bosque">Escríbenos</h2>
+      <div class="mt-6 grid gap-5 sm:grid-cols-2">
         <label class="f-lbl">Nombre<input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre"></label>
         <label class="f-lbl">Teléfono<input name="tel" type="tel" autocomplete="tel" class="f-in" placeholder="Para responderte"></label>
         <label class="f-lbl sm:col-span-2">¿Sobre qué nos escribes?<select name="linea" id="cLinea" class="f-in"></select></label>
         <label class="f-lbl sm:col-span-2">Mensaje<textarea name="mensaje" rows="5" class="f-in resize-none" placeholder="Cuéntanos en pocas palabras"></textarea></label>
       </div>
-      <p class="f-err mt-4 hidden text-sm font-semibold text-[#F2A38F]" role="alert">Escribe tu nombre para continuar.</p>
-      <button class="nm-btn mt-6 w-full px-6 py-4 text-[15px]" style="background:var(--g-crema);color:var(--g-bosque)">Enviar por WhatsApp</button>
-      <p class="mt-3 text-center text-xs text-white/55">Se abre WhatsApp con tu mensaje listo para enviar.</p>
+      <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Escribe tu nombre para continuar.</p>
+      <button class="nm-pri mt-6 w-full px-6 py-4 text-[15px]">Enviar por WhatsApp</button>
+      <p class="mt-3 text-center text-xs text-tinta-2">Se abre WhatsApp con tu mensaje listo para enviar.</p>
     </form>
   </div>
 </section>
@@ -769,7 +770,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- Secciones: cada botón abre su propia vista con su fondo ---------- */
-const VIEW_BG = { inicio: '#F6F1E7', cotizar: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#C24D36', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#153121' };
+const VIEW_BG = { inicio: '#F6F1E7', cotizar: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#C24D36', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#FBF8F1' };
 const TITLES = { inicio: 'Gerad Catering', cotizar: 'Cotizar · Gerad Catering', nosotros: 'Nosotros · Gerad Catering', contacto: 'Contacto · Gerad Catering' };
 function route() {
   let [v, sub] = location.hash.slice(1).split('/');
