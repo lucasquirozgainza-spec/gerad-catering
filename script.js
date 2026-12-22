@@ -289,8 +289,16 @@
     return reloading;
   };
   let rtTimer = 0, rtChannel = null;
+  // Tiempo real solo para administración y cocina (el plan gratis permite 200 conexiones en vivo).
+  // Los trabajadores no ocupan conexión: su pantalla se actualiza al volver a la app y cada 2 minutos.
+  let wTimer = null;
   const listen = () => {
-    if (!SB || rtChannel) return;
+    if (!SB) return;
+    if (ME?.rol !== 'admin') {
+      if (!wTimer) { wTimer = setInterval(() => { if (!document.hidden) reload(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session) reload(); }); }
+      return;
+    }
+    if (rtChannel) return;
     rtChannel = SB.channel('gerad-cambios');
     ['pedidos', 'pedido_items', 'reportes', 'comprobantes', 'cocina', 'menu', 'menu_dias', 'catalogo', 'config'].forEach((t) =>
       rtChannel.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => {
