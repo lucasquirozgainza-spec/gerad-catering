@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612221906">
-<link rel="stylesheet" href="assets/web/web.css?v=202612221906">
+<link rel="stylesheet" href="assets/tokens.css?v=202612221912">
+<link rel="stylesheet" href="assets/web/web.css?v=202612221912">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -39,7 +39,7 @@
   #top, #quote { --g-neu-bg: var(--g-crema); --g-neu-sombra: rgba(112, 92, 58, .18); --g-neu-luz: rgba(255, 255, 255, .88); color: var(--g-tinta); }
   .nm { background: var(--g-neu-bg); border-radius: var(--g-r-superficie); box-shadow: var(--g-neu-alto); }
   :where(.nm-btn, .nm-pri) { display: inline-flex; }
-  .nm-btn, .nm-pri { align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--g-r-web-control);
+  .nm-btn, .nm-pri { align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--g-r-cta);
     font-weight: 600; cursor: pointer; transition: box-shadow var(--g-t-normal), background-color var(--g-t-normal), color var(--g-t-normal); }
   .nm-btn { background: var(--g-neu-bg); color: var(--g-bosque); box-shadow: var(--g-neu-alto-sm); }
   .nm-btn:hover { box-shadow: var(--g-neu-alto); }
@@ -55,13 +55,13 @@
   :is(body[data-page="grill"], body[data-page="fastfood"], body[data-page="contacto"], .on-dark) .nm-btn { color: var(--g-sobre-oscuro); }
   .on-dark { --g-neu-bg: var(--g-bosque); }
   /* Navegación */
-  .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-web-control);
+  .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-cta);
     padding: 10px 16px; font-size: 14px; font-weight: 600; transition: box-shadow var(--g-t-normal); }
   .nav-l:hover { box-shadow: var(--g-neu-alto-sm); }
   .nav-l[aria-current="true"], .nav-l[aria-expanded="true"] { box-shadow: var(--g-neu-hundido); }
   .menu-pop { transform-origin: top; transition: opacity var(--g-t-normal), transform var(--g-t-normal); }
   .menu-pop[hidden] { display: block; opacity: 0; transform: translateY(-4px); pointer-events: none; visibility: hidden; }
-  .div-item { display: flex; width: 100%; align-items: center; gap: 14px; padding: 12px; border: 0; background: transparent; text-align: left; border-radius: var(--g-r-web-control); transition: box-shadow var(--g-t-normal); }
+  .div-item { display: flex; width: 100%; align-items: center; gap: 14px; padding: 12px; border: 0; background: transparent; text-align: left; border-radius: var(--g-r-cta); transition: box-shadow var(--g-t-normal); }
   .div-item:hover { box-shadow: var(--g-neu-alto-sm); }
   /* Sub‑marcas y logotipo */
   .bento-card { transition: box-shadow var(--g-t-normal); }
@@ -255,7 +255,7 @@
   <div class="max-w-3xl">
     <h1 class="ttl mt-4 text-[48px] text-bosque sm:text-[64px]">¿Qué quieres cotizar?</h1>
   </div>
-  <div class="nm-in mt-10 inline-flex gap-1 p-1.5" role="tablist" aria-label="Tipo de solicitud">
+  <div class="nm-in mt-10 inline-flex gap-1 p-1.5" style="border-radius:var(--g-r-cta)" role="tablist" aria-label="Tipo de solicitud">
     <a href="#cotizar" id="tabCot" role="tab" class="nav-l px-5 py-3">Catering empresarial</a>
     <a href="#cotizar/reservar" id="tabRes" role="tab" class="nav-l px-5 py-3">Catering para eventos</a>
   </div>

@@ -49,9 +49,9 @@
   --g-r-web: 0;            /* fotos de la web */
   --g-r-superficie: 6px;   /* bloques en relieve de la web */
   --g-r-web-control: 4px;  /* campos y botones de la web */
-  --g-r-cta: 999px;        /* solo el botón Cotizar */
+  --g-r-cta: 999px;        /* botones de la web: forma ovalada */
   --g-r-campo: 6px;        /* portal */
-  --g-r-boton: 8px;        /* portal */
+  --g-r-boton: 999px;      /* todos los botones: forma ovalada */
   --g-r-panel: 10px;       /* portal */
 
   /* Neumorfismo: relieve suave sobre la superficie del fondo.

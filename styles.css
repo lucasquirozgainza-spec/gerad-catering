@@ -1637,3 +1637,8 @@ body, .login { background: var(--g-crema); }
 .w-tabbar { background: var(--g-crema); backdrop-filter: none; -webkit-backdrop-filter: none; border-top: 1px solid var(--g-linea); }
 .w-nav a[aria-current="page"] { background: var(--g-crema); box-shadow: var(--g-neu-hundido); }
 .pick__i img, .cat-row img, .ped img { border-radius: var(--g-r-campo); }
+
+/* Una sola forma para todos los botones: ovalada */
+.btn, .btn--sm, .icon-btn, .madd, .qty, .qty--pill, .seg, .seg button, .cartbar__cta, .linkbtn.btnlike,
+.w-nav a, .w-tabbar a, .me-tabs button, .kds__tools .icon-btn, .a-nav a, .side a, .day, .add-dish { border-radius: 999px; }
+.mrow__side .qty--pill { border-radius: 999px; }
