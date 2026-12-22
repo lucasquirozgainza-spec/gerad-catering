@@ -1332,7 +1332,7 @@
       const doc = new jsPDF({ unit: 'mm', format: 'a4' }); const W = doc.internal.pageSize.getWidth();
       cos.forEach((c, i) => {
         if (i) doc.addPage();
-        let y = pdfHead(doc, logo, 'Hoja de entrega', cap(dayLong(day)));
+        let y = pdfHead(doc, logo, 'Hoja de entrega', `${cap(dayLong(day))} · se queda el chofer`);
         const platos = L.filter((p) => p.by[c.id]).sort((a, b) => b.by[c.id] - a.by[c.id]);
         const postres = S.filter((p) => p.by[c.id]).sort((a, b) => b.by[c.id] - a.by[c.id]);
         const nL = sumBy(L, c.id), nS = sumBy(S, c.id);
@@ -1364,7 +1364,7 @@
         }).sort((x, z) => x[0].localeCompare(z[0], 'es'));
         if (rows.length) {
           doc.addPage();
-          const y2 = pdfHead(doc, logo, `Pedidos de ${c.name}`, cap(dayLong(day)));
+          const y2 = pdfHead(doc, logo, `Pedidos de ${c.name}`, `${cap(dayLong(day))} · se queda quien recibe`);
           doc.autoTable({ ...tableStyle(), startY: y2, head: [['Trabajador', 'Almuerzo', 'Postre']], body: rows, styles: { ...tableStyle().styles, fontSize: 11, cellPadding: 3 } });
         }
       });
