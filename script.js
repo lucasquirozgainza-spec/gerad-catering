@@ -1338,13 +1338,14 @@
         const nL = sumBy(L, c.id), nS = sumBy(S, c.id);
         doc.setFontSize(20); doc.setTextColor(...INK); doc.text(c.name, 14, y + 4);
         doc.setFontSize(10.5); doc.setTextColor(110); doc.text([c.delivery, c.contact].filter(Boolean).join(' · ') || 'Lugar de entrega acordado', 14, y + 11);
-        doc.setFontSize(13); doc.setTextColor(...OLIVE); doc.text(`${nL} ${nL === 1 ? 'almuerzo' : 'almuerzos'}${nS ? ` y ${nS} ${nS === 1 ? 'postre' : 'postres'}` : ''}`, W - 14, y + 4, { align: 'right' });
+        doc.setFontSize(30); doc.setTextColor(...OLIVE); doc.text(String(nL), W - (nS ? 52 : 14), y + 6, { align: 'right' }); doc.setFontSize(9); doc.setTextColor(110); doc.text(nL === 1 ? 'almuerzo' : 'almuerzos', W - (nS ? 52 : 14), y + 12, { align: 'right' });
+        if (nS) { doc.setFontSize(30); doc.setTextColor(...OLIVE); doc.text(String(nS), W - 14, y + 6, { align: 'right' }); doc.setFontSize(9); doc.setTextColor(110); doc.text(nS === 1 ? 'postre' : 'postres', W - 14, y + 12, { align: 'right' }); }
         const bold = (t) => ({ content: t, styles: { fontStyle: 'bold' } });
         const body = platos.map((p) => [p.d.name, { content: p.by[c.id], styles: { halign: 'right' } }]);
         body.push([bold('Total almuerzos'), { content: nL, styles: { fontStyle: 'bold', halign: 'right' } }]);
         postres.forEach((p) => body.push([`Postre: ${p.d.name}`, { content: p.by[c.id], styles: { halign: 'right' } }]));
         if (nS) body.push([bold('Total postres'), { content: nS, styles: { fontStyle: 'bold', halign: 'right' } }]);
-        doc.autoTable({ ...tableStyle(), startY: y + 18, head: [['Plato', { content: 'Cantidad', styles: { halign: 'right' } }]], body, styles: { ...tableStyle().styles, fontSize: 12, cellPadding: 3.2 }, columnStyles: { 1: { cellWidth: 32 } } });
+        doc.autoTable({ ...tableStyle(), startY: y + 20, head: [['Plato', { content: 'Cantidad', styles: { halign: 'right' } }]], body, styles: { ...tableStyle().styles, fontSize: 14, cellPadding: 4 }, columnStyles: { 1: { cellWidth: 32 } } });
         y = doc.lastAutoTable.finalY + 10;
         // Detalle por trabajador para repartir en la empresa
         const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
@@ -1359,9 +1360,9 @@
         // Recepción firmada
         const H = doc.internal.pageSize.getHeight();
         if (y > H - 50) { doc.addPage(); y = 24; }
-        y = Math.max(y, H - 50);
+        y += 4;
         doc.setDrawColor(...OLIVE); doc.setLineWidth(0.3); doc.line(14, y, W - 14, y);
-        doc.setFontSize(11); doc.setTextColor(...INK);
+        doc.setFontSize(12); doc.setTextColor(...INK);
         doc.text(`Recibí conforme ${nL} ${nL === 1 ? 'almuerzo' : 'almuerzos'}${nS ? ` y ${nS} ${nS === 1 ? 'postre' : 'postres'}` : ''}.`, 14, y + 8);
         // Solo lo necesario para firmar rápido: nombre, C.I. y firma
         const w3 = (W - 28 - 16) / 3;
