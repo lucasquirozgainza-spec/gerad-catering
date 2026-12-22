@@ -1311,9 +1311,8 @@
           return [o.who, its.filter(([k]) => !item(k)?.dessert).map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name}`).join(', '), its.filter(([k]) => item(k)?.dessert).map(([k]) => item(k)?.name).join(', ') || '-'];
         });
         if (!rows.length) return;
-        if (y > 250) { doc.addPage(); y = 20; }
-        doc.setFontSize(12); doc.setTextColor(...OLIVE); doc.text(`Reparto · ${c.name} · ${c.delivery} · ${rows.length} pedidos`, 14, y);
-        doc.autoTable({ ...tableStyle(), startY: y + 3, head: [['Trabajador', 'Almuerzo', 'Postre']], body: rows });
+        doc.addPage(); y = pdfHead(doc, logo, `Pedidos de ${c.name}`, `${cap(dayLong(day))} · ${rows.length} pedidos`);
+        doc.autoTable({ ...tableStyle(), startY: y, head: [['Trabajador', 'Almuerzo', 'Postre']], body: rows });
         y = doc.lastAutoTable.finalY + 12;
       });
       pdfFoot(doc);
@@ -1357,7 +1356,9 @@
         // Solo lo necesario para firmar rápido: nombre, C.I. y firma
         const w3 = (W - 28 - 16) / 3;
         [['Nombre', 0], ['C.I.', 1], ['Firma', 2]].forEach(([label, k]) => { const x = 14 + k * (w3 + 8); doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(x, y + 26, x + w3, y + 26); doc.setFontSize(9); doc.setTextColor(110); doc.text(label, x, y + 31); });
-        // Segunda página: lo que pidió cada trabajador, para dejar en la empresa
+      });
+      // Después, las listas por trabajador: cada empresa en su propia página, separadas de las hojas del chofer
+      cos.forEach((c) => {
         const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
           const its = o.items.filter(([k2]) => item(k2)?.day === day);
           return [o.who, its.filter(([k2]) => !item(k2)?.dessert).map(([k2, q]) => `${q > 1 ? q + ' x ' : ''}${item(k2)?.name}`).join(', '), its.filter(([k2]) => item(k2)?.dessert).map(([k2]) => item(k2)?.name).join(', ') || '-'];
