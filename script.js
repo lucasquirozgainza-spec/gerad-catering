@@ -1347,16 +1347,6 @@
         if (nS) body.push([bold('Total postres'), { content: nS, styles: { fontStyle: 'bold', halign: 'right' } }]);
         doc.autoTable({ ...tableStyle(), startY: y + 20, head: [['Plato', { content: 'Cantidad', styles: { halign: 'right' } }]], body, styles: { ...tableStyle().styles, fontSize: 14, cellPadding: 4 }, columnStyles: { 1: { cellWidth: 32 } } });
         y = doc.lastAutoTable.finalY + 10;
-        // Detalle por trabajador para repartir en la empresa
-        const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
-          const its = o.items.filter(([k]) => item(k)?.day === day);
-          return [o.who, its.filter(([k]) => !item(k)?.dessert).map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name}`).join(', '), its.filter(([k]) => item(k)?.dessert).map(([k]) => item(k)?.name).join(', ') || '-', ''];
-        });
-        if (rows.length) {
-          doc.setFontSize(11); doc.setTextColor(...OLIVE); doc.text(`Detalle por trabajador (${rows.length})`, 14, y);
-          doc.autoTable({ ...tableStyle(), startY: y + 3, head: [['Trabajador', 'Almuerzo', 'Postre', 'Entregado']], body: rows, columnStyles: { 3: { cellWidth: 24 } }, margin: { bottom: 54 } });
-          y = doc.lastAutoTable.finalY + 10;
-        }
         // Recepción firmada
         const H = doc.internal.pageSize.getHeight();
         if (y > H - 50) { doc.addPage(); y = 24; }
@@ -1367,6 +1357,16 @@
         // Solo lo necesario para firmar rápido: nombre, C.I. y firma
         const w3 = (W - 28 - 16) / 3;
         [['Nombre', 0], ['C.I.', 1], ['Firma', 2]].forEach(([label, k]) => { const x = 14 + k * (w3 + 8); doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(x, y + 26, x + w3, y + 26); doc.setFontSize(9); doc.setTextColor(110); doc.text(label, x, y + 31); });
+        // Segunda página: lo que pidió cada trabajador, para dejar en la empresa
+        const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
+          const its = o.items.filter(([k2]) => item(k2)?.day === day);
+          return [o.who, its.filter(([k2]) => !item(k2)?.dessert).map(([k2, q]) => `${q > 1 ? q + ' x ' : ''}${item(k2)?.name}`).join(', '), its.filter(([k2]) => item(k2)?.dessert).map(([k2]) => item(k2)?.name).join(', ') || '-'];
+        }).sort((x, z) => x[0].localeCompare(z[0], 'es'));
+        if (rows.length) {
+          doc.addPage();
+          const y2 = pdfHead(doc, logo, `Pedidos de ${c.name}`, cap(dayLong(day)));
+          doc.autoTable({ ...tableStyle(), startY: y2, head: [['Trabajador', 'Almuerzo', 'Postre']], body: rows, styles: { ...tableStyle().styles, fontSize: 11, cellPadding: 3 } });
+        }
       });
       pdfFoot(doc);
       await saveFile(`Hoja de entrega ${WEEK[day].s} ${WEEK[day].d}.pdf`, doc.output('blob'));
