@@ -1353,20 +1353,19 @@
         });
         if (rows.length) {
           doc.setFontSize(11); doc.setTextColor(...OLIVE); doc.text(`Detalle por trabajador (${rows.length})`, 14, y);
-          doc.autoTable({ ...tableStyle(), startY: y + 3, head: [['Trabajador', 'Almuerzo', 'Postre', 'Entregado']], body: rows, columnStyles: { 3: { cellWidth: 24 } }, margin: { bottom: 78 } });
+          doc.autoTable({ ...tableStyle(), startY: y + 3, head: [['Trabajador', 'Almuerzo', 'Postre', 'Entregado']], body: rows, columnStyles: { 3: { cellWidth: 24 } }, margin: { bottom: 54 } });
           y = doc.lastAutoTable.finalY + 10;
         }
         // Recepción firmada
         const H = doc.internal.pageSize.getHeight();
-        if (y > H - 74) { doc.addPage(); y = 24; }
-        y = Math.max(y, H - 74);
+        if (y > H - 50) { doc.addPage(); y = 24; }
+        y = Math.max(y, H - 50);
         doc.setDrawColor(...OLIVE); doc.setLineWidth(0.3); doc.line(14, y, W - 14, y);
         doc.setFontSize(11); doc.setTextColor(...INK);
         doc.text(`Recibí conforme ${nL} ${nL === 1 ? 'almuerzo' : 'almuerzos'}${nS ? ` y ${nS} ${nS === 1 ? 'postre' : 'postres'}` : ''}.`, 14, y + 8);
-        const col = (x, label, yy) => { doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(x, yy, x + 80, yy); doc.setFontSize(9); doc.setTextColor(110); doc.text(label, x, yy + 5); };
-        col(14, 'Nombre de quien recibe', y + 24); col(W - 94, 'Firma', y + 24);
-        col(14, 'C.I.', y + 40); col(W - 94, 'Hora de recepción', y + 40);
-        doc.setFontSize(9); doc.setTextColor(110); doc.text('Entregado por Gerad Catering: ____________________________   Observaciones: ____________________________', 14, y + 52);
+        // Solo lo necesario para firmar rápido: nombre, C.I. y firma
+        const w3 = (W - 28 - 16) / 3;
+        [['Nombre', 0], ['C.I.', 1], ['Firma', 2]].forEach(([label, k]) => { const x = 14 + k * (w3 + 8); doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(x, y + 26, x + w3, y + 26); doc.setFontSize(9); doc.setTextColor(110); doc.text(label, x, y + 31); });
       });
       pdfFoot(doc);
       await saveFile(`Hoja de entrega ${WEEK[day].s} ${WEEK[day].d}.pdf`, doc.output('blob'));
