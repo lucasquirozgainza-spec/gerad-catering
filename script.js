@@ -1308,12 +1308,12 @@
       cos.forEach((c) => {
         const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
           const its = o.items.filter(([k]) => item(k)?.day === day);
-          return [o.who, its.filter(([k]) => !item(k)?.dessert).map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name}`).join(', '), its.filter(([k]) => item(k)?.dessert).map(([k]) => item(k)?.name).join(', ') || '-', PAY[o.pay]?.[0] || ''];
+          return [o.who, its.filter(([k]) => !item(k)?.dessert).map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name}`).join(', '), its.filter(([k]) => item(k)?.dessert).map(([k]) => item(k)?.name).join(', ') || '-'];
         });
         if (!rows.length) return;
         if (y > 250) { doc.addPage(); y = 20; }
         doc.setFontSize(12); doc.setTextColor(...OLIVE); doc.text(`Reparto · ${c.name} · ${c.delivery} · ${rows.length} pedidos`, 14, y);
-        doc.autoTable({ ...tableStyle(), startY: y + 3, head: [['Trabajador', 'Almuerzo', 'Postre', 'Comprobante']], body: rows });
+        doc.autoTable({ ...tableStyle(), startY: y + 3, head: [['Trabajador', 'Almuerzo', 'Postre']], body: rows });
         y = doc.lastAutoTable.finalY + 12;
       });
       pdfFoot(doc);
