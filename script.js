@@ -973,7 +973,7 @@
     const wk = ordersOn(day).filter((o) => o.weekly).length;
     const row = (p) => `<tr><td>${esc(p.d.name)}</td>${cos.map((c) => `<td>${p.by[c.id] || 0}</td>`).join('')}<td class="tot">${p.total}</td></tr>`;
     return `
-    ${aTop('Producción diaria', `${dayLong(day).replace(/^./, (c) => c.toUpperCase())}`, `<div class="seg" role="group" aria-label="Día">${WEEK.map((w, i) => `<button data-act="prod-day" data-i="${i}" aria-pressed="${i === day}">${w.s} ${w.d}</button>`).join('')}</div><button class="btn btn--ghost btn--sm" data-act="pdf-cocina">${ico('download')} Hoja de cocina (PDF)</button><button class="btn btn--sm" data-act="open-kds">${ico('eye')} Pantalla de cocina</button>`)}
+    ${aTop('Producción diaria', `${dayLong(day).replace(/^./, (c) => c.toUpperCase())}`, `<div class="seg" role="group" aria-label="Día">${WEEK.map((w, i) => `<button data-act="prod-day" data-i="${i}" aria-pressed="${i === day}">${w.s} ${w.d}</button>`).join('')}</div><button class="btn btn--ghost btn--sm" data-act="pdf-cocina">${ico('download')} Hoja de cocina</button><button class="btn btn--ghost btn--sm" data-act="pdf-entrega">${ico('download')} Hoja de entrega</button><button class="btn btn--sm" data-act="open-kds">${ico('eye')} Pantalla de cocina</button>`)}
     ${!nL ? `<div class="card empty"><span class="empty__ico">${ico('pot')}</span><h2 class="h3">Aún no hay pedidos para este día</h2></div>` : `
     <section class="card prod-hero">
       <div class="prod-total">
@@ -1276,14 +1276,14 @@
   const pdfHead = (doc, logo, title, sub) => {
     const W = doc.internal.pageSize.getWidth();
     if (logo) { const p = doc.getImageProperties(logo); doc.addImage(logo, 'PNG', 14, 9, 40, 40 * p.height / p.width); }
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(18); doc.setTextColor(...OLIVE); doc.text(title.toUpperCase(), W - 14, 16, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(18); doc.setTextColor(...OLIVE); doc.text(title, W - 14, 16, { align: 'right' });
     doc.setFontSize(10); doc.setTextColor(120); doc.text(sub, W - 14, 22, { align: 'right' });
     doc.setDrawColor(...OLIVE); doc.setLineWidth(0.3); doc.line(14, 28, W - 14, 28);
     return 36;
   };
   const pdfFoot = (doc) => {
     const n = doc.getNumberOfPages(), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text(`Gerad Catering · generado el ${new Date().toLocaleDateString('es-BO')} a las ${nowHM()} · datos de demostración`, 14, H - 8); doc.text(`${i} / ${n}`, W - 14, H - 8, { align: 'right' }); }
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text(`Gerad Catering · generado el ${new Date().toLocaleDateString('es-BO')} a las ${nowHM()}`, 14, H - 8); doc.text(`${i} / ${n}`, W - 14, H - 8, { align: 'right' }); }
   };
   const tableStyle = () => ({ theme: 'grid', styles: { font: 'helvetica', fontSize: 9.5, textColor: INK, lineColor: [225, 222, 214], lineWidth: 0.2, cellPadding: 2.2 },
     headStyles: { fillColor: GREEN, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: CREAM }, margin: { left: 14, right: 14, bottom: 16 } });
@@ -1318,6 +1318,58 @@
       });
       pdfFoot(doc);
       await saveFile(`Hoja de cocina ${WEEK[day].s} ${WEEK[day].d} dic.pdf`, doc.output('blob'));
+    } catch (e) { console.error(e); toast('No se pudo generar el PDF', 'info'); }
+    pdfBusy = false;
+  };
+  /* Hoja de entrega: una página por empresa con el detalle de platos y postres, y espacio para firmar la recepción */
+  const pdfEntrega = async () => {
+    if (pdfBusy) return; pdfBusy = true;
+    toast('Preparando la hoja de entrega…', 'download');
+    try {
+      const day = state.prodDay ?? SDAY(); const L = prodFor(day), S = prodFor(day, true); const cos = cosIn([...L, ...S]);
+      if (!cos.length) { toast('No hay pedidos para ese día', 'info'); pdfBusy = false; return; }
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-gerad.png');
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' }); const W = doc.internal.pageSize.getWidth();
+      cos.forEach((c, i) => {
+        if (i) doc.addPage();
+        let y = pdfHead(doc, logo, 'Hoja de entrega', cap(dayLong(day)));
+        const platos = L.filter((p) => p.by[c.id]).sort((a, b) => b.by[c.id] - a.by[c.id]);
+        const postres = S.filter((p) => p.by[c.id]).sort((a, b) => b.by[c.id] - a.by[c.id]);
+        const nL = sumBy(L, c.id), nS = sumBy(S, c.id);
+        doc.setFontSize(20); doc.setTextColor(...INK); doc.text(c.name, 14, y + 4);
+        doc.setFontSize(10.5); doc.setTextColor(110); doc.text([c.delivery, c.contact].filter(Boolean).join(' · ') || 'Lugar de entrega acordado', 14, y + 11);
+        doc.setFontSize(13); doc.setTextColor(...OLIVE); doc.text(`${nL} ${nL === 1 ? 'almuerzo' : 'almuerzos'}${nS ? ` y ${nS} ${nS === 1 ? 'postre' : 'postres'}` : ''}`, W - 14, y + 4, { align: 'right' });
+        const bold = (t) => ({ content: t, styles: { fontStyle: 'bold' } });
+        const body = platos.map((p) => [p.d.name, { content: p.by[c.id], styles: { halign: 'right' } }]);
+        body.push([bold('Total almuerzos'), { content: nL, styles: { fontStyle: 'bold', halign: 'right' } }]);
+        postres.forEach((p) => body.push([`Postre: ${p.d.name}`, { content: p.by[c.id], styles: { halign: 'right' } }]));
+        if (nS) body.push([bold('Total postres'), { content: nS, styles: { fontStyle: 'bold', halign: 'right' } }]);
+        doc.autoTable({ ...tableStyle(), startY: y + 18, head: [['Plato', { content: 'Cantidad', styles: { halign: 'right' } }]], body, styles: { ...tableStyle().styles, fontSize: 12, cellPadding: 3.2 }, columnStyles: { 1: { cellWidth: 32 } } });
+        y = doc.lastAutoTable.finalY + 10;
+        // Detalle por trabajador para repartir en la empresa
+        const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
+          const its = o.items.filter(([k]) => item(k)?.day === day);
+          return [o.who, its.filter(([k]) => !item(k)?.dessert).map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name}`).join(', '), its.filter(([k]) => item(k)?.dessert).map(([k]) => item(k)?.name).join(', ') || '-', ''];
+        });
+        if (rows.length) {
+          doc.setFontSize(11); doc.setTextColor(...OLIVE); doc.text(`Detalle por trabajador (${rows.length})`, 14, y);
+          doc.autoTable({ ...tableStyle(), startY: y + 3, head: [['Trabajador', 'Almuerzo', 'Postre', 'Entregado']], body: rows, columnStyles: { 3: { cellWidth: 24 } }, margin: { bottom: 78 } });
+          y = doc.lastAutoTable.finalY + 10;
+        }
+        // Recepción firmada
+        const H = doc.internal.pageSize.getHeight();
+        if (y > H - 74) { doc.addPage(); y = 24; }
+        y = Math.max(y, H - 74);
+        doc.setDrawColor(...OLIVE); doc.setLineWidth(0.3); doc.line(14, y, W - 14, y);
+        doc.setFontSize(11); doc.setTextColor(...INK);
+        doc.text(`Recibí conforme ${nL} ${nL === 1 ? 'almuerzo' : 'almuerzos'}${nS ? ` y ${nS} ${nS === 1 ? 'postre' : 'postres'}` : ''}.`, 14, y + 8);
+        const col = (x, label, yy) => { doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(x, yy, x + 80, yy); doc.setFontSize(9); doc.setTextColor(110); doc.text(label, x, yy + 5); };
+        col(14, 'Nombre de quien recibe', y + 24); col(W - 94, 'Firma', y + 24);
+        col(14, 'C.I.', y + 40); col(W - 94, 'Hora de recepción', y + 40);
+        doc.setFontSize(9); doc.setTextColor(110); doc.text('Entregado por Gerad Catering: ____________________________   Observaciones: ____________________________', 14, y + 52);
+      });
+      pdfFoot(doc);
+      await saveFile(`Hoja de entrega ${WEEK[day].s} ${WEEK[day].d}.pdf`, doc.output('blob'));
     } catch (e) { console.error(e); toast('No se pudo generar el PDF', 'info'); }
     pdfBusy = false;
   };
@@ -1862,6 +1914,7 @@
         break;
       }
       case 'pdf-cocina': pdfCocina(); break;
+      case 'pdf-entrega': pdfEntrega(); break;
       case 'pdf-pedidos': pdfPedidos(); break;
       case 'preview': state.day = +el.dataset.i; go('menu'); break;
       case 'zoom': {
