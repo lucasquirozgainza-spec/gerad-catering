@@ -414,9 +414,9 @@
   <div class="login view"><div class="login__box">
     ${loginBrand(true)}
     <div class="login__title"><h1 class="display">¿Cómo quieres entrar?</h1></div>
-    <div class="pick">
-      <button type="button" class="pick__b" data-act="mode" data-v="admin">${ico('shield')}<b>Administración</b><span>Panel, pedidos y cocina</span></button>
-      <button type="button" class="pick__b" data-act="mode" data-v="worker">${ico('book')}<b>Menú de cliente</b><span>Ver el menú y hacer pedidos</span></button>
+    <div class="access">
+      <button type="button" class="access__b" data-act="mode" data-v="admin">${ico('shield')}<b>Administración</b><span>Panel, pedidos y cocina</span></button>
+      <button type="button" class="access__b" data-act="mode" data-v="worker">${ico('book')}<b>Menú de cliente</b><span>Ver el menú y hacer pedidos</span></button>
     </div>
     <button type="button" class="btn btn--ghost btn--block" data-act="logout">${ico('logout')} Salir</button>
   </div></div>`;

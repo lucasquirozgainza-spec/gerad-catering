@@ -1498,16 +1498,16 @@ body[data-route="cocina"] { background: var(--g-950); }
 .kds:not(.kds--login) .kdeliv span, .kds:not(.kds--login) .kds__empty { color: var(--kg-mute); } .kds:not(.kds--login) .kdeliv strong { color: var(--kg-green); }
 
 /* Elegir cómo entrar (cuenta de administración) */
-.pick { display: grid; gap: 14px; margin: 6px 0 14px; }
-.pick__b { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; text-align: left; padding: 18px 20px; border: 0; border-radius: 18px; cursor: pointer; font: inherit; color: var(--g-900, #14271C);
+.access { display: grid; gap: 14px; margin: 6px 0 14px; }
+.access__b { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; text-align: left; padding: 18px 20px; border: 0; border-radius: 18px; cursor: pointer; font: inherit; color: var(--g-900, #14271C);
   background: #F4F7F5; box-shadow: 6px 6px 14px rgba(21, 49, 33, .13), -6px -6px 14px rgba(255, 255, 255, .95); transition: box-shadow .25s, transform .25s; }
-.pick__b:hover { transform: translateY(-1px); box-shadow: 8px 8px 18px rgba(21, 49, 33, .16), -8px -8px 18px #fff; }
-.pick__b:active { transform: none; box-shadow: inset 4px 4px 9px rgba(21, 49, 33, .14), inset -4px -4px 9px rgba(255, 255, 255, .95); }
-.pick__b svg { grid-row: 1 / 3; width: 26px; height: 26px; color: #1F6B45; }
-.pick__b b { font-size: 17px; } .pick__b span { font-size: 13px; color: var(--muted, #6B7A71); }
-.pick { width: 100%; justify-self: stretch; } .pick__b { width: 100%; }
+.access__b:hover { transform: translateY(-1px); box-shadow: 8px 8px 18px rgba(21, 49, 33, .16), -8px -8px 18px #fff; }
+.access__b:active { transform: none; box-shadow: inset 4px 4px 9px rgba(21, 49, 33, .14), inset -4px -4px 9px rgba(255, 255, 255, .95); }
+.access__b svg { grid-row: 1 / 3; width: 26px; height: 26px; color: #1F6B45; }
+.access__b b { font-size: 17px; } .access__b span { font-size: 13px; color: var(--muted, #6B7A71); }
+.access { width: 100%; justify-self: stretch; } .access__b { width: 100%; }
 .login__box > [data-act="logout"] { border: 0; background: none; box-shadow: none; color: var(--muted, #6B7A71); }
-.pick { background: none; overflow: visible; box-shadow: none; padding: 0; }
+.access { background: none; overflow: visible; box-shadow: none; padding: 0; }
 .kds:not(.kds--login) .kcard__n { color: var(--kcol); }
 .kds:not(.kds--login) .kcard--listo .kcard__n { color: var(--kg-mute); }
 /* Tarjetas de cocina en neumorfismo suave, con aire entre ellas */
