@@ -11,6 +11,7 @@ const CONTACTO = {
 
 const PH = { // fotos incluidas en el archivo
   hero: 'assets/web/ca6d07bd3d.jpg', quinoa: 'assets/web/51fcddbb02.jpg',
+  ffClasica: 'assets/web/ff-clasica.jpg', ffDoble: 'assets/web/ff-doble.jpg', ffAlitas: 'assets/web/ff-alitas.jpg',
   burger: 'assets/web/7963c5d060.jpg', wrap: 'assets/web/6c186616b0.jpg',
   steak: 'assets/web/d9ff7a3232.jpg', fuego: 'assets/web/6a10bbeb64.jpg',
   bowl: 'assets/web/1fa8208cbf.jpg', rollitos: 'assets/web/4f2e1ef32d.jpg',
@@ -53,9 +54,9 @@ const DIVS = [
   { id: 'fastfood', name: 'Fast Food', label: 'FAST FOOD', l: '#D42A1E', d: '#F6B81F', icon: 'fastfood',
     line: 'Rápido, sabroso y sin vueltas.',
     title: 'Sabor rápido, sin perder la calidad.',
-    text: 'Wraps, hamburguesas y combos preparados al momento, para llevar o para tu oficina, con la misma cocina Gerad.',
-    feats: [['fastfood', 'Hamburguesas y wraps', 'Recetas propias, preparadas al momento.'], ['clock', 'Listo en minutos', 'Para cuando el hambre no espera.'], ['users', 'Combos para la oficina', 'Pedidos grupales para tu equipo.'], ['truck', 'Para llevar', 'Pide y recoge, o recíbelo donde estés.']],
-    ideal: ['Antojos', 'Oficina', 'Para llevar'], cta: 'Hacer pedido', photos: ['burger', 'wrap'] },
+    text: 'Hamburguesas, alitas y combos preparados al momento, para llevar o para tu oficina, con la misma cocina Gerad.',
+    feats: [['fastfood', 'Hamburguesas y alitas', 'Recetas propias, preparadas al momento.'], ['clock', 'Listo en minutos', 'Para cuando el hambre no espera.'], ['users', 'Combos para la oficina', 'Pedidos grupales para tu equipo.'], ['truck', 'Para llevar', 'Pide y recoge, o recíbelo donde estés.']],
+    ideal: ['Antojos', 'Oficina', 'Para llevar'], cta: 'Hacer pedido', photos: ['ffDoble', 'ffAlitas'] },
   { id: 'eventos', name: 'Eventos', label: 'EVENTOS', l: '#A38349', d: '#D8BA82', icon: 'eventos',
     line: 'Banquetes y montajes para los días importantes.',
     title: 'Los días importantes merecen una mesa a la altura.',
@@ -144,9 +145,9 @@ const STORY = {
     banner: 'steak', gallery: ['fuego'], video: true },
   fastfood: {
     need: 'Cuando el hambre aprieta y no hay tiempo, igual quieres comer bien.',
-    story: 'Gerad Fast Food lleva la misma cocina a un formato rápido: hamburguesas, alitas y wraps preparados al momento. Para el antojo de la tarde, la reunión que se alargó o el pedido grupal de último minuto.',
+    story: 'Gerad Fast Food lleva la misma cocina a un formato rápido: hamburguesas, alitas y papas preparadas al momento. Para el antojo de la tarde, la reunión que se alargó o el pedido grupal de último minuto.',
     quote: 'Rápido no significa cualquier cosa.',
-    banner: 'burger', gallery: ['burger', 'wrap', 'lasana'] },
+    banner: 'ffDoble', gallery: ['ffDoble', 'ffClasica', 'ffAlitas'] },
   eventos: {
     need: 'Una fecha importante no da segundas oportunidades.',
     story: 'Gerad Eventos se encarga de la comida y del servicio para que tú te encargues de tus invitados. Armamos el menú contigo, montamos la mesa y servimos: matrimonios, aniversarios, lanzamientos, coffee breaks y fiestas de fin de año.',
@@ -162,18 +163,18 @@ DIVS.forEach((d) => Object.assign(d, STORY[d.id]));
 
 /* Fast Food: interfaz propia de comida rápida */
 const FF_ITEMS = [
-  { k: 'burger', name: 'Hamburguesa con alitas', line: 'Pan brioche, carne a la plancha, alitas crocantes y papas.' },
-  { k: 'wrap', name: 'Wrap de lomo', line: 'Lomo salteado, arroz y lechuga, con salsa de la casa.' },
-  { k: 'lasana', name: 'Lasaña de la casa', line: 'Capas de pasta, boloñesa y queso gratinado.' },
+  { k: 'ffClasica', name: 'Hamburguesa clásica', line: 'Pan brioche, carne a la plancha, queso, lechuga, tomate y papas fritas.' },
+  { k: 'ffDoble', name: 'Hamburguesa doble con tocino', line: 'Doble carne, queso cheddar derretido, tocino crocante, cebolla y pepinillos.' },
+  { k: 'ffAlitas', name: 'Alitas picantes', line: 'Alitas bañadas en salsa picante, con apio y salsa de la casa.' },
 ];
 function renderFastFood(d, animate) {
-  const tape = ['Hamburguesas', 'Alitas', 'Wraps', 'Combos', 'Para llevar', 'Para tu oficina'].map((t) => `<span>${t}</span>`).join('');
+  const tape = ['Hamburguesas', 'Alitas', 'Papas', 'Combos', 'Para llevar', 'Para tu oficina'].map((t) => `<span>${t}</span>`).join('');
   return `<div class="${animate ? 'panel-in' : ''} ff">
     <div class="grid items-center gap-12 lg:grid-cols-12">
       <div class="lg:col-span-6">
         <span class="inline-flex flex-col items-start gap-1"><span class="gerad text-[#1E1A16]" style="--h:40px" aria-hidden="true"></span><span class="ff-font text-[18px] tracking-[.12em] text-[#D42A1E]">FAST FOOD</span></span>
         <h3 class="ff-font mt-6 text-[64px] uppercase leading-[.92] text-[#1E1A16] sm:text-[92px]">¿Hambre?<br><span class="text-[#D42A1E]">Lo resolvemos</span><br>al momento.</h3>
-        <p class="mt-6 max-w-md text-[17px] leading-relaxed text-[#1E1A16]/80">Hamburguesas, alitas y wraps hechos al momento con la cocina de Gerad. Para el antojo de la tarde, la reunión que se alargó o el pedido de todo el equipo.</p>
+        <p class="mt-6 max-w-md text-[17px] leading-relaxed text-[#1E1A16]/80">Hamburguesas, alitas y papas hechas al momento con la cocina de Gerad. Para el antojo de la tarde, la reunión que se alargó o el pedido de todo el equipo.</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <button type="button" data-quote="fastfood" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]" style="background:#D42A1E;color:#fff">Hacer pedido</button>
           <a href="${waLink('Hola Gerad Fast Food, quiero hacer un pedido.')}" target="_blank" rel="noopener" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]">WhatsApp</a>
@@ -181,8 +182,8 @@ function renderFastFood(d, animate) {
       </div>
       <div class="relative lg:col-span-6">
         <div class="mx-auto grid w-full max-w-[520px] grid-cols-5 items-end gap-4">
-          <img src="${PH.burger}" alt="Hamburguesa con alitas y papas" class="ph col-span-3 aspect-[4/5]">
-          <div class="col-span-2 grid gap-4"><img src="${PH.wrap}" alt="Wrap de lomo" class="ph aspect-square"><p class="ff-font text-[26px] uppercase leading-[1.02] text-[#1E1A16]">Hecho <span class="text-[#D42A1E]">al momento</span></p></div>
+          <img src="${PH.ffDoble}" alt="Hamburguesa doble con tocino y queso" class="ph col-span-3 aspect-[4/5]">
+          <div class="col-span-2 grid gap-4"><img src="${PH.ffAlitas}" alt="Alitas picantes" class="ph aspect-square"><p class="ff-font text-[26px] uppercase leading-[1.02] text-[#1E1A16]">Hecho <span class="text-[#D42A1E]">al momento</span></p></div>
         </div>
       </div>
     </div>
@@ -231,8 +232,8 @@ function renderPanel(animate = true) {
         <img src="${ph('steak')}" alt="Corte con chimichurri" class="ph col-span-2 aspect-[3/4]">
       </div>`,
     fastfood: `<div class="grid grid-cols-5 items-end gap-4">
-        <img src="${ph('burger')}" alt="Hamburguesa con alitas y papas" class="ph col-span-3 aspect-[4/5]">
-        <img src="${ph('wrap')}" alt="Wrap de lomo" class="ph col-span-2 aspect-square">
+        <img src="${ph('ffDoble')}" alt="Hamburguesa doble con tocino y queso" class="ph col-span-3 aspect-[4/5]">
+        <img src="${ph('ffAlitas')}" alt="Alitas picantes" class="ph col-span-2 aspect-square">
       </div>`,
     light: `<div class="grid grid-cols-5 items-end gap-4">
         <img src="${ph('rollitos')}" alt="Rollitos de lechuga" class="ph col-span-2 aspect-[3/4]">
