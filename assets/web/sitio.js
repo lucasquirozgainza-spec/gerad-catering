@@ -271,13 +271,13 @@ function renderPanel(animate = true) {
 /* Gerad Light ampliado: perfiles, entrega nocturna, conservación y planes */
 const LIGHT_PERFILES = [
   { k: 'bowl', n: 'Control', s: 'Para quien quiere comer más liviano sin pasar hambre.',
-    mix: [40, 20, 40], ej: ['Bowl de pollo a la plancha con quinua y verduras', 'Pescado al horno con ensalada tibia', 'Wrap integral de pavo y vegetales'],
+    mix: [25, 25, 50], ej: ['Bowl de pollo a la plancha con quinua y verduras', 'Pescado al horno con ensalada tibia', 'Wrap integral de pavo y vegetales'],
     ideal: 'Quieres bajar porciones, comer más vegetales y dejar las frituras.' },
   { k: 'hero', n: 'Clásica', s: 'El plato de casa de siempre, bien servido y balanceado.',
-    mix: [33, 34, 33], ej: ['Lomo saltado con arroz y papas', 'Milanesa con arroz y ensalada', 'Pique con su porción justa'],
+    mix: [25, 35, 40], ej: ['Lomo saltado con arroz y papas', 'Milanesa con arroz y ensalada', 'Pique con su porción justa'],
     ideal: 'Quieres tu comida de siempre, ordenada y a la hora. Sin disfrazarla de light.' },
   { k: 'steak', n: 'Alta en proteína', s: 'Más proteína y energía para entrenar o trabajar con desgaste.',
-    mix: [45, 40, 15], ej: ['Carne a la plancha con camote y arroz', 'Pollo doble con pasta integral', 'Huevos, carne y papa al horno'],
+    mix: [35, 40, 25], ej: ['Carne a la plancha con camote y arroz', 'Pollo doble con pasta integral', 'Huevos, carne y papa al horno'],
     ideal: 'Entrenas, haces trabajo físico o necesitas porciones más altas.' },
 ];
 const LIGHT_MIX = [['Proteína', 'var(--g-bosque)'], ['Carbohidratos', 'var(--g-oro)'], ['Vegetales', '#8FAE8B']];
@@ -288,7 +288,6 @@ function renderLightMas(d, ideal) {
     <section class="lm mt-20 border-t pt-16 border-linea">
       <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         ${tit('Elige tu perfil', 'Tres tipos de dieta para tu objetivo. Cambias de perfil cuando quieras, sin contratos largos.')}
-        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-tinta-2" aria-label="Cómo se arma el plato">${LIGHT_MIX.map(([n, c]) => `<li class="flex items-center gap-2"><span class="inline-block h-3 w-6 rounded-full" style="background:${c}"></span>${n}</li>`).join('')}</ul>
       </div>
       <div class="mt-10 grid gap-6 lg:grid-cols-3">${LIGHT_PERFILES.map((pf) => `<article class="nm flex flex-col overflow-hidden">
           <img src="${PH[pf.k]}" alt="Plato del perfil ${pf.n}" class="ph aspect-[4/3]" style="border-radius:0">
@@ -297,11 +296,13 @@ function renderLightMas(d, ideal) {
             <p class="mt-2 text-[16px] leading-relaxed text-tinta-2">${pf.s}</p>
             <p class="mt-6 text-[13px] font-semibold text-tinta">Así se arma tu plato</p>
             <div class="mt-2">${barra(pf.mix)}</div>
+            <ul class="mt-2.5 grid gap-1 text-[14px] text-tinta-2">${LIGHT_MIX.map(([n, c], i) => `<li class="flex items-center gap-2"><span class="inline-block h-2.5 w-5 shrink-0 rounded-full" style="background:${c}"></span><span class="flex-1">${n}</span><span class="font-semibold text-tinta">${pf.mix[i]}%</span></li>`).join('')}</ul>
             <p class="mt-6 text-[13px] font-semibold text-tinta">Por ejemplo</p>
             <ul class="mt-2 grid gap-1.5 text-[15px] leading-snug text-tinta-2">${pf.ej.map((e) => `<li>${e}</li>`).join('')}</ul>
             <p class="mt-auto border-t pt-5 text-[15px] leading-relaxed text-tinta-2 border-linea" style="margin-top:28px"><span class="font-semibold acc-text">Ideal si:</span> ${pf.ideal}</p>
           </div>
         </article>`).join('')}</div>
+      <p class="mt-6 max-w-3xl text-[13px] leading-relaxed text-tinta-2">Proporciones del plato según el Plato para Comer Saludable de la Escuela de Salud Pública de Harvard y las guías de plato para deportistas usadas por nutricionistas deportivos. Son una referencia general; cada persona puede necesitar ajustes.</p>
     </section>
 
     <section class="mt-24 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
