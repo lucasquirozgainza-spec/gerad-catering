@@ -64,11 +64,11 @@ const DIVS = [
     feats: [['star', 'Matrimonios y aniversarios', 'Menús de banquete a tu medida.'], ['users', 'Eventos corporativos', 'Lanzamientos, cenas y fiestas de fin de año.'], ['clock', 'Coffee break y bocaditos', 'Para reuniones, cursos y conferencias.'], ['check', 'Montaje y servicio', 'Vajilla, decoración de mesa y personal de servicio.']],
     ideal: ['Bodas', 'Empresas', 'Celebraciones'], cta: 'Cotizar mi evento', photos: ['canapes', 'bocaditos'] },
   { id: 'light', name: 'Light', label: 'LIGHT', l: '#6B866B', d: '#A9C7A7', icon: 'light',
-    line: 'Planes diarios a tu medida: control, clásico o alto en proteína.',
-    title: 'Tu plan diario, a tu medida.',
-    text: 'Lonche diario en tres perfiles, con porciones pensadas para tu objetivo y entrega a tu oficina o la noche anterior.',
-    feats: [['light', 'Control', 'Porciones medidas, proteína magra y más vegetales. Menos frituras y salsas pesadas.'], ['check', 'Clásico', 'El plato de casa de siempre, bien servido y balanceado. Sin disfrazarlo de light.'], ['star', 'Alto en proteína', 'Más proteína y carbohidratos complejos: arroz, papa, camote o pasta. Para entrenamiento o trabajo físico.'], ['clock', 'Entrega nocturna', 'Tu lonche de mañana llega la noche anterior, en cadena de frío, en envase apto para microondas y con instrucciones para recalentar.']],
-    ideal: ['Oficina', 'Quien entrena', 'Quien quiere comer ordenado'], cta: 'Ver planes Light', photos: ['bowl', 'rollitos'] },
+    line: 'Dietas a domicilio: control, clásica o alta en proteína.',
+    title: 'Tu dieta, en la puerta de tu casa.',
+    text: 'Dietas a domicilio en tres perfiles, con porciones pensadas para tu objetivo y entrega en tu casa la noche anterior.',
+    feats: [['light', 'Control', 'Porciones medidas, proteína magra y más vegetales. Menos frituras y salsas pesadas.'], ['check', 'Clásica', 'El plato de casa de siempre, bien servido y balanceado. Sin disfrazarlo de light.'], ['star', 'Alta en proteína', 'Más proteína y carbohidratos complejos: arroz, papa, camote o pasta. Para entrenamiento o trabajo físico.'], ['clock', 'Entrega nocturna', 'Tu dieta de mañana llega a tu casa la noche anterior, en cadena de frío, en envase apto para microondas y con instrucciones para recalentar.']],
+    ideal: ['Quien quiere cuidarse', 'Quien entrena', 'Quien no tiene tiempo para cocinar'], cta: 'Ver planes Light', photos: ['bowl', 'rollitos'] },
 ];
 const accStyle = (d) => `data-acc style="--acc-l:${d.l};--acc-d:${d.d}"`;
 const sub = (d, size = '13px') => `<span class="sub sub--${d.id} acc-text" style="font-size:${size}">${d.label}</span>`;
@@ -163,9 +163,9 @@ const STORY = {
     quote: 'Tú disfrutas. Nosotros nos encargamos del resto.',
     banner: 'canapes', gallery: ['canapes', 'bocaditos'] },
   light: {
-    need: 'Quieres comer ordenado todos los días, sin cocinar y sin una ensalada triste.',
-    story: 'Gerad Light es tu lonche diario en tres perfiles. Control, con porciones medidas y más vegetales. Clásico, el plato de casa bien balanceado. Alto en proteína, para quien entrena o tiene un trabajo de desgaste. Lo recibes en tu oficina o la noche anterior, listo para el día siguiente.',
-    quote: 'Ligero no tiene por qué ser aburrido.',
+    need: 'Tu dieta a domicilio, lista para cada día. Sin cocinar y sin una ensalada triste.',
+    story: 'Gerad Light son dietas a domicilio en tres perfiles. Control, con porciones medidas y más vegetales. Clásica, el plato de casa bien balanceado. Alta en proteína, para quien entrena o tiene un trabajo de desgaste. La recibes en tu casa la noche anterior, lista para el día siguiente.',
+    quote: 'Comer bien no tiene por qué ser aburrido.',
     banner: 'bowl', gallery: ['bowl', 'rollitos', 'quinoa'] },
 };
 DIVS.forEach((d) => Object.assign(d, STORY[d.id]));
@@ -253,7 +253,7 @@ function renderPanel(animate = true) {
       </div>
       <div class="lg:col-span-6">${V[d.id]}</div>
     </div>
-    <div class="mt-12 border-t pt-10 ${T.line}">
+    ${d.id === 'light' ? renderLightMas(d, ideal) : `<div class="mt-12 border-t pt-10 ${T.line}">
       <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">${d.feats.map(([ic, t, s]) => `<div>
           <dt class="text-[16px] font-semibold ${T.h}">${t}</dt><dd class="mt-2 text-[15px] leading-relaxed ${T.b}">${s}</dd></div>`).join('')}</dl>
       ${`      <div class="mt-10 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between ${T.line}">
@@ -263,10 +263,91 @@ function renderPanel(animate = true) {
           <a href="${waLink(`Hola Gerad ${d.name}, quisiera más información.`)}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>
       </div>`}
-    </div>
+    </div>`}
   </div>`;
 }
 
+
+/* Gerad Light ampliado: perfiles, entrega nocturna, conservación y planes */
+const LIGHT_PERFILES = [
+  { k: 'bowl', n: 'Control', s: 'Para quien quiere comer más liviano sin pasar hambre.',
+    mix: [40, 20, 40], ej: ['Bowl de pollo a la plancha con quinua y verduras', 'Pescado al horno con ensalada tibia', 'Wrap integral de pavo y vegetales'],
+    ideal: 'Quieres bajar porciones, comer más vegetales y dejar las frituras.' },
+  { k: 'hero', n: 'Clásica', s: 'El plato de casa de siempre, bien servido y balanceado.',
+    mix: [33, 34, 33], ej: ['Lomo saltado con arroz y papas', 'Milanesa con arroz y ensalada', 'Pique con su porción justa'],
+    ideal: 'Quieres tu comida de siempre, ordenada y a la hora. Sin disfrazarla de light.' },
+  { k: 'steak', n: 'Alta en proteína', s: 'Más proteína y energía para entrenar o trabajar con desgaste.',
+    mix: [45, 40, 15], ej: ['Carne a la plancha con camote y arroz', 'Pollo doble con pasta integral', 'Huevos, carne y papa al horno'],
+    ideal: 'Entrenas, haces trabajo físico o necesitas porciones más altas.' },
+];
+const LIGHT_MIX = [['Proteína', 'var(--g-bosque)'], ['Carbohidratos', 'var(--g-oro)'], ['Vegetales', '#8FAE8B']];
+function renderLightMas(d, ideal) {
+  const barra = (mix) => `<div class="flex h-3 overflow-hidden rounded-full" role="img" aria-label="${LIGHT_MIX.map(([n], i) => `${n} ${mix[i]}%`).join(', ')}">${mix.map((v, i) => `<span style="width:${v}%;background:${LIGHT_MIX[i][1]}"></span>`).join('')}</div>`;
+  const tit = (t, s) => `<div class="max-w-2xl"><h4 class="ttl text-[34px] text-tinta sm:text-[44px]">${t}</h4>${s ? `<p class="mt-4 text-[17px] leading-relaxed text-tinta-2">${s}</p>` : ''}</div>`;
+  return `
+    <section class="lm mt-20 border-t pt-16 border-linea">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        ${tit('Elige tu perfil', 'Tres tipos de dieta para tu objetivo. Cambias de perfil cuando quieras, sin contratos largos.')}
+        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-tinta-2" aria-label="Cómo se arma el plato">${LIGHT_MIX.map(([n, c]) => `<li class="flex items-center gap-2"><span class="inline-block h-3 w-6 rounded-full" style="background:${c}"></span>${n}</li>`).join('')}</ul>
+      </div>
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">${LIGHT_PERFILES.map((pf) => `<article class="nm flex flex-col overflow-hidden">
+          <img src="${PH[pf.k]}" alt="Plato del perfil ${pf.n}" class="ph aspect-[4/3]" style="border-radius:0">
+          <div class="flex flex-1 flex-col p-7">
+            <h5 class="ttl text-[32px] text-bosque">${pf.n}</h5>
+            <p class="mt-2 text-[16px] leading-relaxed text-tinta-2">${pf.s}</p>
+            <p class="mt-6 text-[13px] font-semibold text-tinta">Así se arma tu plato</p>
+            <div class="mt-2">${barra(pf.mix)}</div>
+            <p class="mt-6 text-[13px] font-semibold text-tinta">Por ejemplo</p>
+            <ul class="mt-2 grid gap-1.5 text-[15px] leading-snug text-tinta-2">${pf.ej.map((e) => `<li>${e}</li>`).join('')}</ul>
+            <p class="mt-auto border-t pt-5 text-[15px] leading-relaxed text-tinta-2 border-linea" style="margin-top:28px"><span class="font-semibold acc-text">Ideal si:</span> ${pf.ideal}</p>
+          </div>
+        </article>`).join('')}</div>
+    </section>
+
+    <section class="mt-24 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        ${tit('Entrega nocturna', 'Tu dieta de mañana llega a tu casa la noche anterior. La guardas en el refrigerador y al día siguiente solo la calientas.')}
+      </div>
+      <ol class="lm-ruta lg:col-span-7">
+        <li><h5>Por la tarde</h5><p>Eliges tu perfil y tus platos desde el celular.</p></li>
+        <li><h5>Por la noche</h5><p>La llevamos a tu domicilio en cadena de frío, en envases sellados y aptos para microondas.</p></li>
+        <li><h5>Al día siguiente</h5><p>La calientas en minutos, en casa o donde estés, y comes a tu hora.</p></li>
+      </ol>
+    </section>
+
+    <section class="mt-24 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5"><div class="duo duo--der" style="max-width:460px">
+        <img src="${PH.quinoa}" alt="Plato listo para recalentar" class="ph duo-a">
+        <img src="${PH.rollitos}" alt="Rollitos de lechuga" class="ph duo-b">
+      </div></div>
+      <div class="lg:col-span-7">
+        ${tit('Conservación y recalentado', 'Cada envase lleva sus instrucciones impresas. Así de simple:')}
+        <dl class="mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+          <div><dt class="text-[16px] font-semibold text-tinta">Al recibirlo</dt><dd class="mt-1.5 text-[15px] leading-relaxed text-tinta-2">Guárdalo en el refrigerador de inmediato, sin abrir.</dd></div>
+          <div><dt class="text-[16px] font-semibold text-tinta">Cuándo comerlo</dt><dd class="mt-1.5 text-[15px] leading-relaxed text-tinta-2">Al día siguiente de la entrega. No lo vuelvas a congelar.</dd></div>
+          <div><dt class="text-[16px] font-semibold text-tinta">En microondas</dt><dd class="mt-1.5 text-[15px] leading-relaxed text-tinta-2">Levanta una esquina de la tapa y calienta 2 a 3 minutos, revolviendo a la mitad.</dd></div>
+          <div><dt class="text-[16px] font-semibold text-tinta">En horno</dt><dd class="mt-1.5 text-[15px] leading-relaxed text-tinta-2">Pasa el plato a una fuente y calienta unos 10 minutos, tapado.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="mt-24 border-t pt-16 border-linea">
+      ${tit('Planes', 'Pide tu dieta día a día o deja tu semana resuelta.')}
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        <article class="nm p-8 sm:p-10"><h5 class="ttl text-[30px] text-bosque">Plan diario</h5>
+          <p class="mt-3 text-[16px] leading-relaxed text-tinta-2">Eliges perfil y platos cada día. Ideal para empezar o para semanas cambiantes.</p></article>
+        <article class="nm p-8 sm:p-10" style="background:var(--g-bosque);--g-neu-bg:var(--g-bosque)"><h5 class="ttl text-[30px] text-marfil">Plan semanal</h5>
+          <p class="mt-3 text-[16px] leading-relaxed text-marfil/80">De lunes a viernes con el perfil que elijas, entregada cada noche en tu domicilio.</p></article>
+      </div>
+      <div class="mt-12 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between border-linea">
+        <p class="text-[15px] text-tinta-2"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>
+          <a href="${waLink('Hola Gerad Light, quisiera información de las dietas a domicilio.')}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
+        </div>
+      </div>
+    </section>`;
+}
 
 /* ---------- Menús ---------- */
 const mobBtn = $('#mobBtn'), mob = $('#mobMenu');
