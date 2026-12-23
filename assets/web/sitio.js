@@ -256,10 +256,10 @@ function renderPanel(animate = true) {
     <div class="mt-12 border-t pt-10 ${T.line}">
       <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">${d.feats.map(([ic, t, s]) => `<div>
           <dt class="text-[16px] font-semibold ${T.h}">${t}</dt><dd class="mt-2 text-[15px] leading-relaxed ${T.b}">${s}</dd></div>`).join('')}</dl>
-      ${d.id === 'catering' || d.id === 'eventos' ? '' /* tienen su formulario justo debajo, con «Ideal para» junto al título */ : `      <div class="mt-10 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between ${T.line}">
+      ${`      <div class="mt-10 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between ${T.line}">
         <p class="text-[15px] ${T.b}"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
         <div class="flex flex-wrap gap-3">
-          <button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>
+          ${d.id === 'catering' || d.id === 'eventos' ? `<a href="#cotizar${d.id === 'eventos' ? '/reservar' : ''}" class="${CTA_CLS()}">Cotizar</a>` : `<button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>`}
           <a href="${waLink(`Hola Gerad ${d.name}, quisiera más información.`)}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>
       </div>`}
@@ -366,7 +366,7 @@ const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 
     </div>`;
 function renderExtra() {
   const box = $('#extra');
-  box.innerHTML = current === 'catering' ? formCatering() : current === 'eventos' ? formEvento() : '';
+  box.innerHTML = ''; // los formularios viven solo en Cotizar
 }
 const COT_BG = { cat: 'var(--g-crema)', evt: 'var(--g-hueso)' };
 let cotShown = null;
