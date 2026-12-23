@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231511">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231511">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231514">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231514">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -125,7 +125,20 @@
     background: radial-gradient(closest-side, rgba(233,170,90,.24), rgba(233,170,90,.08) 55%, transparent 100%); }
   .gp-chef { position: relative; z-index: 1; display: block; width: 100%; height: auto;
     -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%); mask-image: linear-gradient(to bottom, #000 82%, transparent 100%); }
-  @media (max-width: 1023px) { .gp-hero { width: auto; max-width: none; height: min(46vh, 380px); } .gp-chef { height: 100%; width: auto; margin-inline: auto; } .gp-portada { gap: 20px !important; } }
+  /* Celular: Gerardo a un lado y el texto al otro, como en la computadora */
+  @media (max-width: 1023px) {
+    .gp-portada { grid-template-columns: 40% 1fr !important; gap: 14px !important; align-items: center; }
+    .gp-hero { width: 100%; max-width: none; height: auto; }
+    .gp-chef { width: 100%; height: auto; }
+    #panel .gp-marca .gerad { --h: 30px !important; }
+    #panel .gp-marca .sub { font-size: 10px !important; }
+    #panel .gp-marca span:last-child { font-size: 14px !important; }
+    #panel .gp-h { margin-top: 10px !important; font-size: 23px !important; line-height: 1.12 !important; }
+    #panel .gp-p { margin-top: 8px !important; font-size: 13px !important; line-height: 1.5 !important; }
+    #panel .gp-acc { margin-top: 12px !important; }
+    #panel .gp-cta { padding: 10px 16px !important; font-size: 13px !important; } }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #panel .gp-marca .gerad { --h: 44px !important; } #panel .gp-h { font-size: 36px !important; } #panel .gp-p { font-size: 16px !important; } #panel .gp-cta { padding: 14px 24px !important; font-size: 15px !important; } }
   @media (min-width: 1024px) { .gp-hero { height: min(calc(100vh - 200px), 700px); width: auto; max-width: none; margin-left: auto; margin-right: auto; }
     .gp-chef { height: 100%; width: auto; } }
   /* Pantallas de poca altura (laptops): el texto se compacta para que la portada entre completa */
@@ -477,6 +490,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231511"></script>
+<script src="assets/web/sitio.js?v=202612231514"></script>
 </body>
 </html>
