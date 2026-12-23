@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231505">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231505">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231508">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231508">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -125,17 +125,19 @@
     background: radial-gradient(closest-side, rgba(233,170,90,.24), rgba(233,170,90,.08) 55%, transparent 100%); }
   .gp-chef { position: relative; z-index: 1; display: block; width: 100%; height: auto;
     -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%); mask-image: linear-gradient(to bottom, #000 82%, transparent 100%); }
-  @media (min-width: 1024px) { .gp-hero { height: min(calc(100vh - 200px), 700px); width: auto; max-width: none; margin-left: auto; margin-right: 0; }
+  @media (min-width: 1024px) { .gp-hero { height: min(calc(100vh - 200px), 700px); width: auto; max-width: none; margin-left: 0; margin-right: auto; }
     .gp-chef { height: 100%; width: auto; } }
   /* Pantallas de poca altura (laptops): el texto se compacta para que la portada entre completa */
   @media (min-width: 1024px) and (max-height: 760px) {
     #panel .gp-marca .gerad { --h: 42px !important; } #panel .gp-marca span:last-child { font-size: 19px !important; }
-    #panel .gp-h { margin-top: 18px !important; font-size: 38px !important; }
-    #panel .gp-p { margin-top: 12px !important; font-size: 16px !important; line-height: 1.6 !important; }
+    #panel .gp-h { margin-top: 18px !important; font-size: 46px !important; }
+    .gp-hero { height: calc(100vh - 140px) !important; }
+    #panel .gp-p { margin-top: 14px !important; font-size: 17px !important; line-height: 1.6 !important; }
     #panel .gp-acc { margin-top: 18px !important; }
     #detalle { padding-top: 12px !important; } }
   /* Grill: foto de los cortes de fondo, de lado a lado, difuminada hacia el carbón de la página */
   .gp-portada { position: relative; isolation: isolate; }
+  .gp-h { text-wrap: balance; }
   .gp-bg { position: absolute; z-index: -1; top: -48px; bottom: -64px; left: 50%; width: 100vw; transform: translateX(-50%);
     background: url("assets/web/gp-cortes.jpg") center 55% / cover no-repeat; opacity: .55; filter: saturate(1.05);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 62%, transparent 100%);
@@ -474,6 +476,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231505"></script>
+<script src="assets/web/sitio.js?v=202612231508"></script>
 </body>
 </html>

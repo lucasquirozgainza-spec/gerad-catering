@@ -257,10 +257,10 @@ function renderPanel(animate = true) {
   p.innerHTML = `<div data-acc style="--acc-l:${dark ? '#E9D9BF' : d.l};--acc-d:${dark ? '#E9D9BF' : d.l}" class="${animate ? 'panel-in' : ''} relative">
     <div class="${d.id === 'grill' ? 'gp-portada ' : ''}grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
       ${d.id === 'grill' ? '<div class="gp-bg" aria-hidden="true"></div>' : ''}
-      <div class="lg:col-span-6">
+      <div class="${d.id === 'grill' ? 'lg:col-span-7' : 'lg:col-span-6'}">
 ${d.id === 'grill' ? `        <span class="gp-marca inline-flex flex-col items-start gap-1.5"><span class="gerad text-[#F5F1EA]" style="--h:58px" aria-hidden="true"></span><span class="sub sub--grill" style="font-size:13px;color:#E9D9BF">GRILL</span><span class="mt-1 font-serif text-[24px] italic leading-none text-[#E9D9BF]">by Gerardo Pedraza</span></span>
-        <h3 class="gp-h ttl mt-9 text-[40px] leading-[1.08] text-[#F5F1EA] sm:text-[54px]">Carne de primera, al fuego de leña.</h3>
-        <p class="gp-p mt-6 max-w-xl text-[18px] leading-[1.75] text-[#F5F1EA]/75">El chef asador Gerardo Pedraza lleva el fuego a tu evento: costillar a la cruz, cortes seleccionados y un servicio completo, de principio a fin.</p>
+        <h3 class="gp-h ttl mt-9 text-[40px] leading-[1.06] text-[#F5F1EA] sm:text-[58px] xl:text-[66px]">Carne de primera, al fuego de leña.</h3>
+        <p class="gp-p mt-6 max-w-2xl text-[19px] leading-[1.75] text-[#F5F1EA]/80">El chef asador Gerardo Pedraza lleva el fuego a tu evento: costillar a la cruz, cortes seleccionados y un servicio completo, de principio a fin.</p>
         <div class="gp-acc mt-9 flex flex-wrap gap-3">
           <a href="https://wa.me/${GERARDO.whatsapp || CONTACTO.whatsapp}?text=${encodeURIComponent('Hola Gerardo, quiero cotizar un asado para mi evento.')}" target="_blank" rel="noopener" class="nm-pri gp-cta px-8 py-4 text-[16px]">Escribirle por WhatsApp</a>
         </div>
@@ -270,7 +270,7 @@ ${d.id === 'grill' ? `        <span class="gp-marca inline-flex flex-col items-s
         <p class="mt-7 font-serif text-[26px] italic leading-snug ${T.q}">${d.quote}</p>
 `}
       </div>
-      <div class="lg:col-span-6${d.id === 'grill' ? ' lg:order-first' : ''}">${V[d.id]}</div>
+      <div class="${d.id === 'grill' ? 'lg:col-span-5 lg:order-first' : 'lg:col-span-6'}">${V[d.id]}</div>
     </div>
     ${d.id === 'light' ? renderLightMas(d, ideal) : d.id === 'grill' ? renderGrillMas() : `<div class="mt-12 border-t pt-10 ${T.line}">
       <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">${d.feats.map(([ic, t, s]) => `<div>
