@@ -11,7 +11,10 @@ const CONTACTO = {
 // Gerad Grill by Gerardo Pedraza: contacto directo con el chef (reemplaza por sus datos reales)
 const GERARDO = {
   whatsapp: '',            // su número, con código de país, sin + ni espacios (vacío = usa el de Gerad)
-  instagram: '#', tiktok: '#', facebook: '#',
+  // Enlaces provisorios: búsqueda de «Gerardo Pedraza» en cada red. Reemplázalos por los perfiles exactos.
+  instagram: 'https://www.instagram.com/explore/search/keyword/?q=Gerardo%20Pedraza',
+  tiktok: 'https://www.tiktok.com/search/user?q=Gerardo%20Pedraza',
+  facebook: 'https://www.facebook.com/search/top?q=Gerardo%20Pedraza',
 };
 
 const PH = { // fotos incluidas en el archivo
@@ -282,11 +285,11 @@ function renderGrillMas() {
   const wa = `https://wa.me/${GERARDO.whatsapp || CONTACTO.whatsapp}?text=${encodeURIComponent('Hola Gerardo, quiero cotizar un asado para mi evento.')}`;
   const C = 'text-[#F5F1EA]', B = 'text-[#F5F1EA]/75', L = 'border-white/15', A = 'text-[#E9D9BF]';
   const h4 = (t) => `<h4 class="ttl text-[36px] leading-tight ${C} sm:text-[46px]">${t}</h4>`;
-  const red = (n, u) => `<a href="${u}" target="_blank" rel="noopener" class="nm-btn px-6 py-3.5 text-[15px]">${n}</a>`;
+  const red = (n, u) => `<a href="${u}" target="_blank" rel="noopener" aria-label="Gerardo Pedraza en ${n}" class="nm-btn px-6 py-3.5 text-[15px]">${n}</a>`;
   return `
     <section class="mt-20 grid items-center gap-12 border-t pt-16 ${L} lg:grid-cols-12 lg:gap-16">
       <div class="lg:col-span-5">
-        <img src="assets/web/asador-gp.jpg" alt="Costillar a la cruz de Gerardo Pedraza" data-foto-chef class="ph aspect-[4/5] w-full" style="border-radius:28px;box-shadow:0 30px 60px -26px rgba(0,0,0,.7)">
+        <img src="assets/web/gp-cortes.jpg" alt="Cortes a la parrilla sobre brasas de leña" class="ph aspect-[4/5] w-full" style="border-radius:28px;box-shadow:0 30px 60px -26px rgba(0,0,0,.7)">
       </div>
       <div class="lg:col-span-7">
         <p class="font-serif text-[20px] italic ${A}">El chef asador</p>
@@ -312,6 +315,7 @@ function renderGrillMas() {
         <div class="lg:col-span-7">
           ${h4('Habla directo con Gerardo')}
           <p class="mt-4 text-[17px] leading-relaxed ${B}">Cuéntale la fecha, el lugar y cuántos invitados tienes. Él mismo te arma la propuesta.</p>
+          <p class="mt-3 text-[15px] ${A}">Búscalo como <span class="font-serif text-[19px] italic">Gerardo Pedraza</span> en Instagram, TikTok y Facebook.</p>
         </div>
         <div class="flex flex-col gap-4 lg:col-span-5 lg:items-end">
           <a href="${wa}" target="_blank" rel="noopener" class="nm-pri px-8 py-4 text-[16px]" style="background:#E9D9BF;color:#1E1A16">Escribirle por WhatsApp</a>
