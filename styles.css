@@ -1754,3 +1754,20 @@ body.fin-dragging .a-main::after { content: 'Suelta el extracto aquí'; position
 .kds__evt--vacio b { font-size: clamp(16px, 1.4vw, 22px); color: #A9967A; }
 .kboard__t .kb-co { width: 24%; }
 .kboard__t tbody .kb-co { font-size: min(1em, 3.2cqw); }
+/* Cocina en celular: logo, evento y botones arriba; números en su propia fila */
+@media (max-width: 680px) {
+  .kds__head, .kds__head:has(.kds__evt) { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 10px; padding: 10px 12px; }
+  .kds__brand { order: 1; } .kds__evt { order: 2; justify-self: center; padding: 4px 12px; max-width: 100%; } .kds__end { order: 3; }
+  .kds__nums { order: 4; grid-column: 1 / -1; justify-content: space-around; gap: 8px; }
+  .kds__nums b { font-size: 24px; } .kds__nums span { font-size: 10px; letter-spacing: .04em; }
+  .kds__evt b { font-size: 18px; } .kds__evt span { display: block; font-size: 10px; }
+  .kds__tools .icon-btn { width: 40px; height: 40px; }
+  .kds__main--board { padding: 8px; }
+  .kboard__t thead th { font-size: 11px; }
+  .kspec { font-size: 13px; max-height: 45%; }
+}
+@media (max-width: 680px) {
+  .kboard__t thead th { font-size: 10px; overflow-wrap: anywhere; hyphens: auto; padding-left: 2px; padding-right: 2px; line-height: 1.1; }
+  .kboard__t .kb-co { width: 21%; padding-left: 8px !important; }
+  .kboard__t th, .kboard__t td { padding-left: 2px; padding-right: 2px; }
+}
