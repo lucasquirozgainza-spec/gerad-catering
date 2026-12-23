@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231209">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231209">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231210">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231210">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -395,14 +395,14 @@
       <label class="grid gap-2 text-sm font-semibold">Nombre
         <input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre">
       </label>
-      <label class="grid gap-2 text-sm font-semibold">Empresa <span class="sr-only">(opcional)</span>
-        <input name="empresa" autocomplete="organization" class="f-in" placeholder="Opcional">
-      </label>
-      <label class="grid gap-2 text-sm font-semibold">Fecha
+      <label class="grid gap-2 text-sm font-semibold"><span id="qFechaLbl">¿Desde cuándo quieres empezar?</span>
         <input name="fecha" type="date" class="f-in">
       </label>
       <label class="grid gap-2 text-sm font-semibold">Personas
-        <input name="personas" type="number" min="1" inputmode="numeric" class="f-in" placeholder="Ej.: 40">
+        <input name="personas" type="number" min="1" inputmode="numeric" class="f-in" placeholder="Ej.: 2">
+      </label>
+      <label class="grid gap-2 text-sm font-semibold">Ubicación
+        <input name="ubicacion" autocomplete="street-address" class="f-in" placeholder="Barrio, calle o edificio">
       </label>
       <label class="grid gap-2 text-sm font-semibold sm:col-span-2">¿Qué necesitas?
         <textarea name="mensaje" rows="3" class="f-in resize-none" placeholder="Cuéntanos en pocas palabras"></textarea>
@@ -414,6 +414,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231209"></script>
+<script src="assets/web/sitio.js?v=202612231210"></script>
 </body>
 </html>

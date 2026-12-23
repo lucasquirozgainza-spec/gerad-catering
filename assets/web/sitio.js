@@ -368,7 +368,7 @@ const PLANES_LIGHT = [
 const bs = (n) => 'Bs ' + n.toLocaleString('es-BO');
 $('#qPlanList').innerHTML = PLANES_LIGHT.map((p, i) => `<label class="q-plan"><input type="radio" name="plan" value="${p.id}" class="sr-only"${i === 0 ? ' checked' : ''}>
   <span><b>${p.n}</b><small>${p.s}</small></span><span class="q-precio">${bs(p.bs)}</span></label>`).join('');
-const syncPlanes = () => { const on = !!$('#qDivs input[value="light"]:checked'); $('#qPlanes').hidden = !on; };
+const syncPlanes = () => { const on = !!$('#qDivs input[value="light"]:checked'); $('#qPlanes').hidden = !on; $('#qFechaLbl').textContent = on ? '¿Desde cuándo quieres empezar?' : 'Fecha'; };
 $('#qDivs').addEventListener('change', syncPlanes);
 function openQuote(id) {
   const r = id && $(`#qDivs input[value="${id}"]`); if (r) r.checked = true;
@@ -385,9 +385,9 @@ $('#qForm').addEventListener('submit', (e) => {
   const lines = [`Hola${d ? ' Gerad ' + d.name : ' Gerad'}, quiero una cotización.`, `Nombre: ${nombre}`];
   const plan = d && d.id === 'light' && PLANES_LIGHT.find((p) => p.id === f.get('plan'));
   if (plan) lines.push(`Plan: ${plan.n} (${bs(plan.bs)})`);
-  if (f.get('empresa')) lines.push(`Empresa: ${f.get('empresa')}`);
-  if (f.get('fecha')) lines.push(`Fecha: ${f.get('fecha')}`);
+  if (f.get('fecha')) lines.push(`${plan ? 'Empezar desde' : 'Fecha'}: ${f.get('fecha')}`);
   if (f.get('personas')) lines.push(`Personas: ${f.get('personas')}`);
+  if ((f.get('ubicacion') || '').trim()) lines.push(`Ubicación: ${f.get('ubicacion').trim()}`);
   if ((f.get('mensaje') || '').trim()) lines.push(`Detalle: ${f.get('mensaje').trim()}`);
   window.open(waLink(lines.join('\n')), '_blank', 'noopener');
   dlg.close(); e.target.reset(); syncPlanes();
