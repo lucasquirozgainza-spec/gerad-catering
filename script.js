@@ -849,7 +849,7 @@
     const ok = state.session === 'admin';
     if (!ok) { state.after = 'cocina'; setTimeout(() => go('admin'), 0); return ''; } // entra con la misma cuenta de administración
     if (TODAY < 0 || TODAY > 4) return `<div class="kds kds--login"><div class="kds-login"><img src="assets/logo-gerad-marfil.png" alt="Gerad"><h1>Hoy no hay servicio</h1><p>La pantalla muestra los pedidos de lunes a viernes.</p></div></div>`;
-    const day = TODAY;
+    const KV = kdsVista(), day = KV.day; // desde la apertura (14:00) la cocina ya muestra los pedidos de mañana
     const L = prodFor(day), Sw = prodFor(day, true);
     const all = [...L, ...Sw];
     const key = (p) => (p.d.dessert ? p.d.id.split('@')[0] + '@' + day : p.d.id);
@@ -880,8 +880,8 @@
       return `<aside class="kevt" aria-label="Próximo evento"><b>${d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `${d} días`}</b><span>${d > 1 ? 'faltan para ' : ''}<strong>${esc(e.nombre)}</strong></span>${more ? `<small>y ${more} ${more === 1 ? 'evento' : 'eventos'} más</small>` : ''}</aside>`; })();
     return `<div class="kds">
       <header class="kds__head">
-        <div class="kds__brand"><img src="assets/logo-gerad.png" alt="Gerad" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}</span></div></div>
-        <div class="kds__cd" id="kdsCd" data-fin="${kdsDeadline(day)}">${kdsCdHtml(kdsDeadline(day))}</div>
+        <div class="kds__brand"><img src="assets/logo-gerad.png" alt="Gerad" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}${day !== TODAY ? ' · mañana' : ''}</span></div></div>
+        <div class="kds__cd" id="kdsCd" data-fin="${KV.fin}" data-modo="${KV.modo}">${kdsCdHtml(KV.fin, KV.modo)}</div>
         <div class="kds__end"><div class="kds__live"><i></i><b>En vivo</b> <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
         <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${state.kdsSound !== false}" title="${state.kdsSound !== false ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound !== false ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div></div>
       </header>
@@ -914,13 +914,29 @@
       </main>
     </div>`;
   };
-  // Cuenta regresiva al cierre de pedidos del día que muestra la cocina (hora de Bolivia)
-  const kdsDeadline = (day) => { const f = WEEK[day]?.date; return f ? new Date(`${f}T${CONFIG.deadline || '10:30'}:00-04:00`).getTime() : 0; };
-  const kdsCdHtml = (fin) => { const ms = fin - Date.now();
+  /* Horario de la cocina (hora de Bolivia), igual que el de los pedidos:
+     hasta las 10:30 cuenta para el cierre de hoy; de 10:30 a 14:00 está cerrado y cuenta para la apertura;
+     desde las 14:00 muestra los pedidos de mañana y cuenta para su cierre (el viernes, los del lunes se ven el lunes) */
+  const kdsVista = () => {
+    const t = TODAY, f = WEEK[t]?.date, now = Date.now();
+    if (!f) return { day: t, fin: 0, modo: 'cerrado' };
+    const cierre = tLP(f, CONFIG.deadline || '10:30'), abre = tLP(f, CONFIG.apertura || '14:00');
+    if (now < cierre) return { day: t, fin: cierre, modo: 'abierto' };
+    if (now < abre) return { day: t, fin: abre, modo: 'espera' };
+    if (t < 4 && WEEK[t + 1]) return { day: t + 1, fin: tLP(WEEK[t + 1].date, CONFIG.deadline || '10:30'), modo: 'abierto' };
+    return { day: t, fin: 0, modo: 'finde' };
+  };
+  const kdsCdHtml = (fin, modo) => { const ms = fin - Date.now();
+    if (modo === 'finde') return '<b>Abierto</b><span>pedidos para el lunes</span>';
     if (!fin || ms <= 0) return '<b>Cerrado</b><span>pedidos del día</span>';
     const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sg = t % 60, p2 = (n) => String(n).padStart(2, '0');
-    return `<b class="${ms < 15 * 60000 ? 'is-pronto' : ''}">${h ? `${h}:${p2(m)}:${p2(sg)}` : `${p2(m)}:${p2(sg)}`}</b><span>para el cierre de pedidos</span>`; };
-  setInterval(() => { const c = document.getElementById('kdsCd'); if (c) c.innerHTML = kdsCdHtml(+c.dataset.fin); }, 1000);
+    const reloj = h ? `${h}:${p2(m)}:${p2(sg)}` : `${p2(m)}:${p2(sg)}`;
+    if (modo === 'espera') return `<b>${reloj}</b><span>para abrir los pedidos de mañana</span>`;
+    return `<b class="${ms < 15 * 60000 ? 'is-pronto' : ''}">${reloj}</b><span>para el cierre de pedidos</span>`; };
+  // Cada segundo actualiza la cuenta; al llegar a cero (cierre o apertura) la pantalla se vuelve a armar sola
+  setInterval(() => { const c = document.getElementById('kdsCd'); if (!c) return;
+    if (+c.dataset.fin && +c.dataset.fin <= Date.now() && route() === 'cocina' && !$('#modalRoot').innerHTML) { render(true); return; }
+    c.innerHTML = kdsCdHtml(+c.dataset.fin, c.dataset.modo); }, 1000);
   setInterval(() => { const c = document.getElementById('kdsClock'); if (c) c.textContent = new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' }); }, 10000);
   setInterval(() => { if (route() === 'cocina' && !$('#modalRoot').innerHTML) render(true); }, 30000); // refresca «hace N min»
 
