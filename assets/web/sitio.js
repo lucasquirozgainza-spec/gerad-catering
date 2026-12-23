@@ -42,7 +42,7 @@ const DIVS = [
     line: 'Almuerzos corporativos para tu empresa, todos los días.',
     title: 'El almuerzo de tu equipo, resuelto cada día.',
     text: 'Publicamos el menú de la semana, cada trabajador elige y paga desde su celular, y nosotros entregamos en tu empresa a la hora acordada.',
-    feats: [['phone', 'Pedido desde el celular', 'Menú con fotos, pago con QR y pedido listo en un minuto.'], ['clock', 'Menú semanal', 'Platos distintos cada día y postre del día.'], ['truck', 'Entrega en tu empresa', 'Puntual, en el punto y horario que definas.'], ['star', 'Pedido semanal', 'Quien pide toda la semana obtiene un descuento especial.']],
+    feats: [['phone', 'Pedido desde el celular', 'Menú con fotos, pago con QR y pedido listo en un minuto.'], ['clock', 'Menú semanal', 'Platos distintos cada día y postre del día.'], ['truck', 'Entrega en tu empresa', 'Puntual, en el punto y horario que definas.'], ['star', 'Pedido semanal', 'Quien arma su semana completa recibe un descuento o un regalo.']],
     ideal: ['Empresas', 'Oficinas', 'Equipos de trabajo'], cta: 'Cotizar catering', photos: ['hero', 'quinoa'] },
   { id: 'grill', name: 'Grill', label: 'GRILL', l: '#242424', d: '#CFCFCF', icon: 'grill',
     line: 'Parrilla y cortes a la brasa con carácter.',
@@ -255,12 +255,12 @@ function renderPanel(animate = true) {
       </div>
       <div class="lg:col-span-6">${V[d.id]}</div>
     </div>
-    <div class="mt-12 grid gap-10 border-t pt-10 lg:grid-cols-12 lg:gap-14 ${T.line}">
-      <dl class="lg:col-span-7">${d.feats.map(([ic, t, s], i) => `<div class="grid gap-1 ${i ? `border-t ${T.line}` : ''} py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-6">
-          <dt class="text-[15px] font-semibold ${T.h}">${t}</dt><dd class="text-[15px] leading-relaxed ${T.b}">${s}</dd></div>`).join('')}</dl>
-      <div class="lg:col-span-5">
+    <div class="mt-12 border-t pt-10 ${T.line}">
+      <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">${d.feats.map(([ic, t, s]) => `<div>
+          <dt class="text-[16px] font-semibold ${T.h}">${t}</dt><dd class="mt-2 text-[15px] leading-relaxed ${T.b}">${s}</dd></div>`).join('')}</dl>
+      <div class="mt-10 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between ${T.line}">
         <p class="text-[15px] ${T.b}"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
-        <div class="mt-6 flex flex-wrap gap-3">
+        <div class="flex flex-wrap gap-3">
           ${d.id === 'catering' || d.id === 'eventos' ? `<a href="#${d.id}/${d.id === 'catering' ? 'contratar' : 'fecha'}" class="${CTA_CLS(dark)}">${d.id === 'catering' ? 'Contratar catering' : 'Guardar fecha'}</a>` : `<button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>`}
           <a href="${waLink(`Hola Gerad ${d.name}, quisiera más información.`)}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>

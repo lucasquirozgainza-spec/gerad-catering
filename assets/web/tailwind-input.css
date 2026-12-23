@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "/home/claude/gerad-catering/index.html";
+@source "/home/claude/gerad-catering/assets/web/sitio.js";
 
   @custom-variant dark (&:where(.dark, .dark *));
   @theme inline {
