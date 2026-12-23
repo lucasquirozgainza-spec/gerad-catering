@@ -256,13 +256,13 @@ function renderPanel(animate = true) {
     <div class="mt-12 border-t pt-10 ${T.line}">
       <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">${d.feats.map(([ic, t, s]) => `<div>
           <dt class="text-[16px] font-semibold ${T.h}">${t}</dt><dd class="mt-2 text-[15px] leading-relaxed ${T.b}">${s}</dd></div>`).join('')}</dl>
-      <div class="mt-10 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between ${T.line}">
+      ${d.id === 'catering' || d.id === 'eventos' ? '' /* tienen su formulario justo debajo, con «Ideal para» junto al título */ : `      <div class="mt-10 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between ${T.line}">
         <p class="text-[15px] ${T.b}"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
         <div class="flex flex-wrap gap-3">
-          ${d.id === 'catering' || d.id === 'eventos' ? `<a href="#${d.id}/${d.id === 'catering' ? 'contratar' : 'fecha'}" class="${CTA_CLS(dark)}">${d.id === 'catering' ? 'Contratar catering' : 'Guardar fecha'}</a>` : `<button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>`}
+          <button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>
           <a href="${waLink(`Hola Gerad ${d.name}, quisiera más información.`)}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>
-      </div>
+      </div>`}
     </div>
   </div>`;
 }
@@ -323,9 +323,12 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------- Formularios propios: Catering empresarial y Guardar fecha ---------- */
 const field = (lbl, inner, cls = '') => `<label class="f-lbl ${cls}">${lbl}${inner}</label>`;
+const idealDe = (id) => { const d = DIVS.find((x) => x.id === id); return d.ideal.map((t, i, a) => (i === 0 ? t : (i === a.length - 1 ? ' y ' : ', ') + t.toLowerCase())).join(''); };
+const idealP = (id) => `<p class="mt-5 text-[16px] leading-relaxed text-tinta-2"><span class="font-semibold text-bosque">Ideal para:</span> ${idealDe(id)}.</p>`;
 const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:items-center lg:gap-16" data-line>
       <div class="lg:col-span-5">
         <h2 class="ttl mt-3 text-[40px] text-bosque">Almuerzo diario para tu equipo</h2>
+        ${idealP('catering')}
       </div>
       <form data-form="catering" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
         <div class="grid gap-5 sm:grid-cols-2">
@@ -345,6 +348,7 @@ const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 g
 const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:items-center lg:gap-16" data-line>
       <div class="lg:col-span-5">
         <h2 class="ttl mt-3 text-[40px] text-bosque">Catering para tu evento</h2>
+        ${idealP('eventos')}
       </div>
       <form data-form="evento" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
         <div class="grid gap-5 sm:grid-cols-2">
