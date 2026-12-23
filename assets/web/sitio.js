@@ -334,7 +334,7 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------- Formularios propios: Catering empresarial y Guardar fecha ---------- */
 const field = (lbl, inner, cls = '') => `<label class="f-lbl ${cls}">${lbl}${inner}</label>`;
-const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
+const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:items-center lg:gap-16" data-line>
       <div class="lg:col-span-5">
         <h2 class="ttl mt-3 text-[40px] text-bosque">Almuerzo diario para tu equipo</h2>
       </div>
@@ -353,7 +353,7 @@ const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 g
         <button class="nm-pri mt-6 w-full px-6 py-4 text-[15px]">Enviar por WhatsApp</button>
       </form>
     </div>`;
-const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:gap-16" data-line>
+const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:items-center lg:gap-16" data-line>
       <div class="lg:col-span-5">
         <h2 class="ttl mt-3 text-[40px] text-bosque">Catering para tu evento</h2>
       </div>
