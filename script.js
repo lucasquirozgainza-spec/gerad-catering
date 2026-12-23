@@ -853,12 +853,12 @@
         <div class="kcard__foot"><span class="kcard__state">${{ pend: 'Pendiente', prep: 'Preparando', listo: 'Listo' }[s.st]}</span><span class="kcard__n">${p.total}</span></div>
       </article>`;
     };
+    const evtBox = (() => { const ev = nextEvents(); if (!ev.length) return ''; const e = ev[0], d = evtDays(e.fecha), more = ev.length - 1;
+      return `<aside class="kevt" aria-label="Próximo evento"><b>${d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `${d} días`}</b><span>${d > 1 ? 'faltan para ' : ''}<strong>${esc(e.nombre)}</strong></span>${more ? `<small>y ${more} ${more === 1 ? 'evento' : 'eventos'} más</small>` : ''}</aside>`; })();
     return `<div class="kds">
       <header class="kds__head">
         <div class="kds__brand"><img src="assets/logo-gerad.png" alt="Gerad" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}</span></div></div>
-        <div class="kds__nums"><div><b>${nL}</b><span>almuerzos</span></div>${nS ? `<div><b>${nS}</b><span>postres</span></div>` : ''}<div><b>${ready}<small>/${nL + nS}</small></b><span>listos</span></div><div><b>${CONFIG.deadline}</b><span>cierre</span></div></div>
-        ${(() => { const ev = nextEvents(); if (!ev.length) return `<div class="kds__evt kds__evt--vacio"><b>Eventos</b><span>Sin eventos próximos · cárgalos en Configuración</span></div>`; const e = ev[0], d = evtDays(e.fecha), more = ev.length - 1;
-          return `<div class="kds__evt" title="${esc(ev.map((x) => `${x.nombre}: ${x.fecha}`).join('\n'))}"><b>${d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `${d} días`}</b><span>${d > 1 ? 'faltan para ' : ''}${esc(e.nombre)}${more ? ` · y ${more} ${more === 1 ? 'evento' : 'eventos'} más` : ''}</span></div>`; })()}
+        <div class="kds__cd" id="kdsCd" data-fin="${kdsDeadline(day)}">${kdsCdHtml(kdsDeadline(day))}</div>
         <div class="kds__end"><div class="kds__live"><i></i><b>En vivo</b> <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
         <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${state.kdsSound !== false}" title="${state.kdsSound !== false ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound !== false ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div></div>
       </header>
@@ -875,17 +875,24 @@
           const nSpec = spec.reduce((a, x) => a + x.q, 0);
           const th = (p) => { const s = st(p), k = key(p);
             return `<th scope="col" class="kb kb--${s.st}${bump.has(k) ? ' is-bump' : ''}${p.d.dessert ? ' kb--postre' : ''}" style="--kcol:${colOf[k]}" data-act="kds-st" data-k="${k}" data-n="${p.total}" tabindex="0" aria-label="${esc(p.d.name)}: ${p.total}. Tocar para cambiar estado"><span class="kb__h">${p.d.dessert ? '<small>Postre</small>' : ''}${esc(p.d.name)}</span>${s.st !== 'pend' ? `<span class="kb__st">${s.st === 'prep' ? 'Preparando' : 'Listo'}</span>` : ''}</th>`; };
-          const rows = cos.length + 2 + (spec.length ? Math.min(4, Math.ceil(spec.length / 2)) * .9 : 0);
-          return `<div class="kboard${spec.length ? ' has-spec' : ''}" style="--rows:${rows};--cols:${cols.length + 2 + (nSpec ? 1 : 0)}"><table class="kboard__t">
+          const foot = spec.length || evtBox;
+          return `<div class="kboard${foot ? ' has-foot' : ''}" style="--rows:${cos.length + 2};--cols:${cols.length + 2.6 + (nSpec ? 1 : 0)};--share:${foot ? (spec.length ? .64 : .8) : 1}"><table class="kboard__t">
             <thead><tr><th scope="col" class="kb-co">Empresa</th>${cols.map(th).join('')}${nSpec ? '<th scope="col" class="kb-sp">Especial</th>' : ''}<th scope="col" class="kb-tot">Total</th></tr></thead>
             <tbody>${cos.map((c) => `<tr><th scope="row" class="kb-co">${esc(c.name)}</th>${cols.map((p) => { const v = cell(p, c); return `<td style="--kcol:${colOf[key(p)]}" class="kb-n${st(p).st === 'listo' ? ' is-listo' : ''}">${v || ''}</td>`; }).join('')}${nSpec ? `<td class="kb-sp">${sp(c.id) || ''}</td>` : ''}<td class="kb-tot">${rowTot(c)}</td></tr>`).join('')}
             <tr class="kb-sum"><th scope="row" class="kb-co">Total</th>${cols.map((p) => `<td style="--kcol:${colOf[key(p)]}" class="kb-n">${colTot(p)}</td>`).join('')}${nSpec ? `<td class="kb-sp">${nSpec}</td>` : ''}<td class="kb-tot">${cos.reduce((a, c) => a + rowTot(c), 0)}</td></tr></tbody></table>
-            ${spec.length ? `<section class="kspec" aria-label="Pedidos especiales"><h2>Especiales</h2><div class="kspec__g">${cos.filter((c) => spec.some((x) => x.cid === c.id)).map((c) => `<div class="kspec__co"><b>${esc(c.name)}</b>${spec.filter((x) => x.cid === c.id).map((x) => `<p><span class="kspec__q">${x.q}</span><span><strong>${esc(x.name)}</strong> ${esc(x.nota)}</span><em>${esc(x.who)}</em></p>`).join('')}</div>`).join('')}</div></section>` : ''}
+            ${foot ? `<div class="kfoot">${spec.length ? `<section class="kspec" aria-label="Pedidos especiales"><h2>Especiales</h2><div class="kspec__g" style="--kc:${Math.min(5, cos.filter((c) => spec.some((x) => x.cid === c.id)).length)}">${cos.filter((c) => spec.some((x) => x.cid === c.id)).map((c) => `<div class="kspec__co"><b>${esc(c.name)}</b>${spec.filter((x) => x.cid === c.id).map((x) => `<p><span class="kspec__q">${x.q}</span><span><strong>${esc(x.name)}</strong> <span class="kspec__n">${esc(x.nota)}</span> <em>${esc(x.who.replace(/\s*\(prueba\)/i, ''))}</em></span></p>`).join('')}</div>`).join('')}</div></section>` : '<div class="kspec kspec--vacio"></div>'}${evtBox}</div>` : ''}
           </div>`;
-        })() : '<p class="kds__empty kboard__empty">Todavía no hay pedidos para hoy.</p>'}
+        })() : `<p class="kds__empty kboard__empty">Todavía no hay pedidos para hoy.</p>${evtBox ? `<div class="kfoot kfoot--solo">${evtBox}</div>` : ''}`}
       </main>
     </div>`;
   };
+  // Cuenta regresiva al cierre de pedidos del día que muestra la cocina (hora de Bolivia)
+  const kdsDeadline = (day) => { const f = WEEK[day]?.date; return f ? new Date(`${f}T${CONFIG.deadline || '10:30'}:00-04:00`).getTime() : 0; };
+  const kdsCdHtml = (fin) => { const ms = fin - Date.now();
+    if (!fin || ms <= 0) return '<b>Cerrado</b><span>pedidos del día</span>';
+    const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sg = t % 60, p2 = (n) => String(n).padStart(2, '0');
+    return `<b class="${ms < 15 * 60000 ? 'is-pronto' : ''}">${h ? `${h}:${p2(m)}:${p2(sg)}` : `${p2(m)}:${p2(sg)}`}</b><span>para el cierre de pedidos</span>`; };
+  setInterval(() => { const c = document.getElementById('kdsCd'); if (c) c.innerHTML = kdsCdHtml(+c.dataset.fin); }, 1000);
   setInterval(() => { const c = document.getElementById('kdsClock'); if (c) c.textContent = new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' }); }, 10000);
   setInterval(() => { if (route() === 'cocina' && !$('#modalRoot').innerHTML) render(true); }, 30000); // refresca «hace N min»
 
@@ -1590,6 +1597,10 @@
   /* Pantalla de cocina: elige columnas y filas para que todas las tarjetas entren sin desplazarse,
      buscando tarjetas lo más grandes y anchas posible (proporción cercana a 2,6 : 1) */
   const fitKds = () => {
+    // Especiales: letra lo más grande posible sin que se corte la lista
+    const sp = document.querySelector('.kfoot .kspec');
+    if (sp) { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); let i = 0;
+      while ((sp.scrollHeight > sp.clientHeight + 1 || sp.scrollWidth > sp.clientWidth + 1) && f > 11 && i++ < 40) { f *= .94; sp.style.fontSize = f + 'px'; } }
     const g = document.getElementById('kdsGrid'); if (!g) return;
     const n = g.querySelectorAll('.kcard').length || 1;
     const gap = parseFloat(getComputedStyle(g).columnGap) || 12;
