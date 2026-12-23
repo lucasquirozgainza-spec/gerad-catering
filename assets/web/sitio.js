@@ -133,9 +133,9 @@ function renderTabs() {
 /* Contenido de "Explorar": la necesidad, la historia y las imágenes de cada división */
 const STORY = {
   catering: {
-    need: 'Tu equipo almuerza bien todos los días, sin salir de la oficina.',
-    story: 'Con un convenio de lunes a viernes, Gerad Catering se encarga del almuerzo de tu empresa. Cada día hay platos distintos; cada persona elige el suyo y lo paga desde el celular, y lo entregamos en tu oficina a la hora acordada. Sin salir a buscar comida, sin filas y sin que nadie tenga que juntar pedidos o cobrar a sus compañeros.',
-    quote: 'Un menú distinto cada día, en tu mesa a la hora de siempre.',
+    need: 'El sabor manda.',
+    story: 'En Gerad Catering cocinamos con amor y sazón para que tu equipo coma bien de verdad, esté donde esté. Cada día rotamos el menú con platos distintos; cada persona elige y paga desde su celular, y nosotros lo llevamos a la hora acordada.',
+    quote: 'Cocina hecha con dedicación, directo a tu equipo.',
     banner: 'hero', gallery: ['sopa', 'quinoa', 'hero'] },
   grill: {
     need: 'Hay conversaciones que solo se dan alrededor del fuego.',
