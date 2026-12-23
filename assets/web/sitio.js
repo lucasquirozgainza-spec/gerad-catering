@@ -20,6 +20,7 @@ const PH = { // fotos incluidas en el archivo
 };
 
 const VIDEO_FUEGO = 'assets/web/8c81e52557.mp4';
+const VIDEO_ASADOR = 'assets/web/asador-gp.mp4'; // costillar a la cruz del chef Gerardo Pedraza
 
 const I = { // íconos de línea
   grill: '<path d="M12 3c1 3.5 4.5 5 4.5 9.2A4.5 4.5 0 0 1 12 16.7a4.5 4.5 0 0 1-4.5-4.5c0-2.3 1.3-3.4 2.2-4.7.4 1.6 1.3 2.4 2.3 2.7C11.6 8 11.2 5.6 12 3z"/><path d="M4 20h16M6.5 20l1.5-3M17.5 20 16 17"/>',
@@ -45,7 +46,7 @@ const DIVS = [
     text: 'Publicamos el menú de la semana, cada trabajador elige y paga desde su celular, y nosotros entregamos en tu empresa a la hora acordada.',
     feats: [['phone', 'Pedido desde el celular', 'Menú con fotos, pago con QR y pedido listo en un minuto.'], ['clock', 'Menú semanal', 'Platos distintos cada día y postre del día.'], ['truck', 'Entrega en tu empresa', 'Puntual, en el punto y horario que definas.'], ['star', 'Pedido semanal', 'Quien arma su semana completa recibe un descuento o un regalo.']],
     ideal: ['Empresas', 'Oficinas', 'Equipos de trabajo'], cta: 'Cotizar catering', photos: ['hero', 'quinoa'] },
-  { id: 'grill', name: 'Grill', label: 'GRILL', l: '#242424', d: '#CFCFCF', icon: 'grill',
+  { id: 'grill', name: 'Grill', label: 'GRILL', by: 'by Gerardo Pedraza', l: '#242424', d: '#CFCFCF', icon: 'grill',
     line: 'Parrilla y cortes a la brasa con carácter.',
     title: 'Fuego lento, cortes con carácter.',
     text: 'Carnes seleccionadas a la brasa, parrilladas para compartir y guarniciones de la casa para reunirse alrededor de la mesa.',
@@ -149,7 +150,7 @@ const STORY = {
     banner: 'hero', gallery: ['sopa', 'quinoa', 'hero'] },
   grill: {
     need: 'Hay conversaciones que solo se dan alrededor del fuego.',
-    story: 'Gerad Grill es nuestra parrilla a leña. Cortes seleccionados, el tiempo justo de fuego y guarniciones de la casa, para compartir en la mesa. También llevamos la parrilla a tu evento con todo lo necesario, para que tú solo pongas a los invitados.',
+    story: 'Gerad Grill es el asador del chef Gerardo Pedraza. Costillar a la cruz, cortes seleccionados, el tiempo justo de fuego y guarniciones de la casa, para compartir en la mesa. También llevamos el asador a tu evento con todo lo necesario, para que tú solo pongas a los invitados.',
     quote: 'El fuego no se apura. Nosotros tampoco.',
     banner: 'steak', gallery: ['fuego'], video: true },
   fastfood: {
@@ -235,7 +236,7 @@ function renderPanel(animate = true) {
   const duo = (a, b, der = false) => `<div class="duo${der ? ' duo--der' : ''}">${a.replace('class="', 'class="ph duo-a ')}${b.replace('class="', 'class="ph duo-b ')}</div>`;
   const V = { // una foto principal y otra superpuesta en la esquina, alternando el lado
     catering: duo(`<img src="${ph('hero')}" alt="Almuerzo de Gerad Catering" class="">`, `<img src="${ph('sopa')}" alt="Sopa de maní" class="">`),
-    grill: duo(`<video class="" src="${VIDEO_FUEGO}" autoplay muted loop playsinline aria-label="Fuego de leña de Gerad Grill"></video>`, `<img src="${ph('steak')}" alt="Corte con chimichurri" class="">`, true),
+    grill: duo(`<video class="" src="${VIDEO_ASADOR}" poster="assets/web/asador-gp.jpg" autoplay muted loop playsinline aria-label="Costillar a la cruz de Gerad Grill"></video>`, `<img src="${ph('steak')}" alt="Corte con chimichurri" class="">`, true),
     fastfood: duo(`<img src="${ph('ffDoble')}" alt="Hamburguesa doble con tocino y queso" class="">`, `<img src="${ph('ffAlitas')}" alt="Alitas picantes" class="">`),
     light: duo(`<img src="${ph('bowl')}" alt="Bowl de verduras" class="">`, `<img src="${ph('rollitos')}" alt="Rollitos de lechuga" class="">`, true),
     eventos: duo(`<img src="${ph('canapes')}" alt="Mesa de canapés" class="">`, `<img src="${ph('bocaditos')}" alt="Mesa de bocaditos y postres" class="">`),
@@ -246,7 +247,7 @@ function renderPanel(animate = true) {
   p.innerHTML = `<div data-acc style="--acc-l:${dark ? '#E9D9BF' : d.l};--acc-d:${dark ? '#E9D9BF' : d.l}" class="${animate ? 'panel-in' : ''} relative">
     <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
       <div class="lg:col-span-6">
-        <span class="inline-flex flex-col items-start gap-1"><span class="gerad ${dark ? 'text-[#F5F1EA]' : 'text-bosque'}" style="--h:40px" aria-hidden="true"></span><span class="sub sub--${d.id}" style="font-size:12px;color:${dark ? '#E9D9BF' : d.l}">${d.label}</span></span>
+        <span class="inline-flex flex-col items-start gap-1"><span class="gerad ${dark ? 'text-[#F5F1EA]' : 'text-bosque'}" style="--h:40px" aria-hidden="true"></span><span class="sub sub--${d.id}" style="font-size:12px;color:${dark ? '#E9D9BF' : d.l}">${d.label}</span>${d.by ? `<span class="mt-1 font-serif text-[19px] italic leading-none" style="color:${dark ? '#E9D9BF' : d.l}">${d.by}</span>` : ''}</span>
         <h3 class="ttl mt-7 text-[34px] ${T.h} sm:text-[40px]">${d.need}</h3>
         <p class="mt-5 text-[16px] leading-[1.75] ${T.b}">${d.story}</p>
         <p class="mt-7 font-serif text-[26px] italic leading-snug ${T.q}">${d.quote}</p>
