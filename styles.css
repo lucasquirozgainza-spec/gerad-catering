@@ -1752,3 +1752,5 @@ body.fin-dragging .a-main::after { content: 'Suelta el extracto aquí'; position
 @media (max-width: 560px) { .cfg-evt { grid-template-columns: 1fr auto; } .cfg-evt input[type=date] { grid-column: 1; } }
 .kds__head:has(.kds__evt) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
 .kds__evt--vacio b { font-size: clamp(16px, 1.4vw, 22px); color: #A9967A; }
+.kboard__t .kb-co { width: 24%; }
+.kboard__t tbody .kb-co { font-size: min(1em, 3.2cqw); }
