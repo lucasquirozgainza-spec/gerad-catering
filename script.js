@@ -1322,62 +1322,30 @@
   const plainSummary = (o) => { const L = lunchesOf(o), S = dessertsOf(o); return (o.weekly ? `${L.length} almuerzos (lun a vie)` : L.map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name || ''}`).join(', ')) + (S.length ? ` + ${S.length} postre${S.length > 1 ? 's' : ''}` : ''); };
   const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
   let pdfBusy = false;
-  // Pedidos con detalle especial (sin arroz, sin papa…) de un día
-  const specOn = (day) => { const r = []; ordersOn(day).forEach((o) => o.items.forEach(([k, q]) => { const it = item(k); if (!it || it.day !== day || it.dessert || !(o.notes || {})[k]) return; r.push({ cid: o.cid, who: o.who, k, name: it.name, q, nota: o.notes[k] }); })); return r; };
-  const PDF_PAL = ['#4FAE7E', '#EE8763', '#9B82D6', '#5E9DDC', '#E2AE2C', '#E2789F', '#7DBA5F', '#EE9842', '#45B2BA', '#BF9A6E'];
-  const pdfColors = (all, keyOf) => { const used = new Set(), m = {}; all.forEach((p) => { const id = p.d.cat || keyOf(p); let h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PDF_PAL.length; while (used.has(h) && used.size < PDF_PAL.length) h = (h + 1) % PDF_PAL.length; used.add(h); m[keyOf(p)] = PDF_PAL[h].match(/\w\w/g).map((x) => parseInt(x, 16)); }); return m; };
-  const pdfWorkerRows = (day, cid) => ordersOn(day).filter((o) => o.cid === cid).map((o) => {
-    const its = o.items.filter(([k]) => item(k)?.day === day);
-    const lun = its.filter(([k]) => !item(k)?.dessert);
-    return [o.who, lun.map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name}`).join('\n') || '-', lun.map(([k]) => (o.notes || {})[k] || '').filter(Boolean).map(cap).join('\n') || '', its.filter(([k]) => item(k)?.dessert).map(([k]) => item(k)?.name).join(', ') || '-'];
-  }).sort((x, z) => x[0].localeCompare(z[0], 'es'));
   const pdfCocina = async () => {
     if (pdfBusy) return; pdfBusy = true;
     toast('Preparando la hoja de cocina…', 'download');
     try {
       const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-gerad.png');
       const day = state.prodDay ?? SDAY(); const L = prodFor(day), S = prodFor(day, true); const cos = cosIn([...L, ...S]);
-      if (!cos.length) { toast('No hay pedidos para ese día', 'info'); pdfBusy = false; return; }
-      const spec = specOn(day); const nSp = spec.reduce((a, x) => a + x.q, 0);
-      const kOf = (p) => p.d.dessert ? 'S' + p.d.id.split('@')[0] : p.d.id;
-      const COL = pdfColors([...L, ...S], kOf);
-      const spBy = (cid, p) => p ? spec.filter((x) => x.cid === cid && x.k === p.d.id).reduce((a, x) => a + x.q, 0) : spec.filter((x) => x.cid === cid).reduce((a, x) => a + x.q, 0);
-      const cols = [...L, ...S];
-      const cell = (p, cid) => Math.max(0, (p.by[cid] || 0) - (p.d.dessert ? 0 : spBy(cid, p)));
-      const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' }); const W = doc.internal.pageSize.getWidth();
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
       let y = pdfHead(doc, logo, 'Hoja de cocina', `${cap(dayLong(day))} · cierre de pedidos ${CONFIG.deadline}`);
       const nL = L.reduce((a, r) => a + r.total, 0), nS = S.reduce((a, r) => a + r.total, 0);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(...INK);
-      doc.text(`${nL} almuerzos${nS ? `  ·  ${nS} postres` : ''}${nSp ? `  ·  ${nSp} especiales` : ''}`, 14, y + 2); doc.setFont('helvetica', 'normal');
-      const bold = (t, extra = {}) => ({ content: t, styles: { fontStyle: 'bold', ...extra } });
-      const head = [[bold('Empresa', { halign: 'left' }), ...cols.map((p) => ({ content: (p.d.dessert ? 'Postre\n' : '') + p.d.name, styles: { fillColor: COL[kOf(p)], textColor: 255 } })), ...(nSp ? [{ content: 'Especial', styles: { fillColor: [163, 131, 73], textColor: 255 } }] : []), bold('Total')]];
-      const body = cos.map((c) => [bold(c.name, { halign: 'left' }), ...cols.map((p) => ({ content: cell(p, c.id) || '', styles: { textColor: COL[kOf(p)], fontStyle: 'bold' } })), ...(nSp ? [{ content: spBy(c.id) || '', styles: { textColor: [138, 109, 58], fontStyle: 'bold', fillColor: [251, 246, 236] } }] : []), bold(cols.reduce((a, p) => a + cell(p, c.id), 0) + spBy(c.id))]);
-      const tot = { fillColor: [236, 241, 238] };
-      body.push([bold('Total', { halign: 'left', ...tot }), ...cols.map((p) => bold(cos.reduce((a, c) => a + cell(p, c.id), 0), { textColor: COL[kOf(p)], ...tot })), ...(nSp ? [bold(nSp, { textColor: [138, 109, 58], ...tot })] : []), bold(nL + nS, tot)]);
-      const rowH = Math.max(12, Math.min(28, (doc.internal.pageSize.getHeight() - y - 8 - 16 - 22) / (cos.length + 1)));
-      const fs = Math.min(40, rowH * 1.45);
-      doc.autoTable({ ...tableStyle(), startY: y + 8, head, body, theme: 'grid',
-        styles: { font: 'helvetica', fontSize: fs, halign: 'center', valign: 'middle', textColor: INK, lineColor: [210, 214, 210], lineWidth: 0.3, minCellHeight: rowH, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 } },
-        headStyles: { fontSize: 12, fillColor: [246, 243, 236], textColor: INK, fontStyle: 'bold', halign: 'center', valign: 'middle', minCellHeight: 14 }, alternateRowStyles: {},
-        columnStyles: { 0: { cellWidth: 62, fontSize: Math.min(fs, 24) } } });
-      // Especiales: grande, por empresa
-      if (spec.length) {
-        doc.addPage('a4', 'landscape'); y = pdfHead(doc, logo, 'Especiales', `${cap(dayLong(day))} · ${nSp} ${nSp === 1 ? 'plato' : 'platos'} con detalle`);
-        const sb = [];
-        cos.filter((c) => spec.some((x) => x.cid === c.id)).forEach((c) => {
-          const xs = spec.filter((x) => x.cid === c.id);
-          xs.forEach((x, i) => sb.push([...(i ? [] : [{ content: c.name, rowSpan: xs.length, styles: { fontStyle: 'bold', fillColor: [251, 246, 236], textColor: [138, 109, 58] } }]), bold(x.q, { halign: 'center' }), bold(x.name), bold(cap(x.nota), { textColor: [176, 60, 40] }), x.who]));
-        });
-        doc.autoTable({ ...tableStyle(), startY: y, head: [['Empresa', 'Cant.', 'Plato', 'Detalle', 'Trabajador']], body: sb, alternateRowStyles: {},
-          styles: { ...tableStyle().styles, fontSize: 16, cellPadding: 3, valign: 'middle' }, headStyles: { ...tableStyle().headStyles, fontSize: 13 }, columnStyles: { 0: { cellWidth: 48 }, 1: { cellWidth: 20 }, 2: { cellWidth: 62 }, 3: { cellWidth: 82 } } });
-      }
-      // Lista por empresa, cada una en su página
+      doc.setFontSize(13); doc.setTextColor(...INK); doc.text(`${nL} almuerzos${nS ? ` y ${nS} postres` : ''} para preparar`, 14, y);
+      const row = (p, pre = '') => [pre + p.d.name, ...cos.map((c) => p.by[c.id] || 0), p.total];
+      const body = [...L.map((p) => row(p)), [{ content: 'Total almuerzos', styles: { fontStyle: 'bold' } }, ...cos.map((c) => ({ content: sumBy(L, c.id), styles: { fontStyle: 'bold' } })), { content: nL, styles: { fontStyle: 'bold' } }]];
+      S.forEach((p) => body.push(row(p, 'Postre: ')));
+      doc.autoTable({ ...tableStyle(), startY: y + 4, head: [['Plato', ...cos.map((c) => c.name), 'Total']], body, columnStyles: { 0: { cellWidth: 80 } } });
+      y = doc.lastAutoTable.finalY + 12;
       cos.forEach((c) => {
-        const rows = pdfWorkerRows(day, c.id); if (!rows.length) return;
-        doc.addPage('a4', 'portrait'); y = pdfHead(doc, logo, `Pedidos de ${c.name}`, `${cap(dayLong(day))} · ${rows.length} pedidos`);
-        const first = doc.internal.getCurrentPageInfo().pageNumber;
-        doc.autoTable({ ...tableStyle(), startY: y, head: [['Trabajador', 'Almuerzo', 'Detalle', 'Postre']], body: rows, styles: { ...tableStyle().styles, fontSize: 13, cellPadding: 3.2 }, headStyles: { ...tableStyle().headStyles, fontSize: 12 }, columnStyles: { 2: { textColor: [176, 60, 40], fontStyle: 'bold' } }, margin: { top: 26 },
-          didDrawPage: () => { if (doc.internal.getCurrentPageInfo().pageNumber !== first) { doc.setFontSize(12); doc.setTextColor(...OLIVE); doc.text(`Pedidos de ${c.name} (continuación)`, 14, 17); } } });
+        const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
+          const its = o.items.filter(([k]) => item(k)?.day === day);
+          return [o.who, its.filter(([k]) => !item(k)?.dessert).map(([k, q]) => `${q > 1 ? q + ' x ' : ''}${item(k)?.name}`).join(', '), its.filter(([k]) => item(k)?.dessert).map(([k]) => item(k)?.name).join(', ') || '-'];
+        });
+        if (!rows.length) return;
+        doc.addPage(); y = pdfHead(doc, logo, `Pedidos de ${c.name}`, `${cap(dayLong(day))} · ${rows.length} pedidos`);
+        doc.autoTable({ ...tableStyle(), startY: y, head: [['Trabajador', 'Almuerzo', 'Postre']], body: rows });
+        y = doc.lastAutoTable.finalY + 12;
       });
       pdfFoot(doc);
       await saveFile(`Hoja de cocina ${WEEK[day].s} ${WEEK[day].d} dic.pdf`, doc.output('blob'));
@@ -1399,28 +1367,23 @@
         const platos = L.filter((p) => p.by[c.id]).sort((a, b) => b.by[c.id] - a.by[c.id]);
         const postres = S.filter((p) => p.by[c.id]).sort((a, b) => b.by[c.id] - a.by[c.id]);
         const nL = sumBy(L, c.id), nS = sumBy(S, c.id);
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(26); doc.setTextColor(...INK); doc.text(c.name, 14, y + 5); doc.setFont('helvetica', 'normal');
+        doc.setFontSize(20); doc.setTextColor(...INK); doc.text(c.name, 14, y + 4);
         doc.setFontSize(10.5); doc.setTextColor(110); doc.text([c.delivery, c.contact].filter(Boolean).join(' · ') || 'Lugar de entrega acordado', 14, y + 11);
-        doc.setFontSize(38); doc.setTextColor(...OLIVE); doc.text(String(nL), W - (nS ? 52 : 14), y + 6, { align: 'right' }); doc.setFontSize(9); doc.setTextColor(110); doc.text(nL === 1 ? 'almuerzo' : 'almuerzos', W - (nS ? 52 : 14), y + 12, { align: 'right' });
-        if (nS) { doc.setFontSize(38); doc.setTextColor(...OLIVE); doc.text(String(nS), W - 14, y + 6, { align: 'right' }); doc.setFontSize(9); doc.setTextColor(110); doc.text(nS === 1 ? 'postre' : 'postres', W - 14, y + 12, { align: 'right' }); }
+        doc.setFontSize(30); doc.setTextColor(...OLIVE); doc.text(String(nL), W - (nS ? 52 : 14), y + 6, { align: 'right' }); doc.setFontSize(9); doc.setTextColor(110); doc.text(nL === 1 ? 'almuerzo' : 'almuerzos', W - (nS ? 52 : 14), y + 12, { align: 'right' });
+        if (nS) { doc.setFontSize(30); doc.setTextColor(...OLIVE); doc.text(String(nS), W - 14, y + 6, { align: 'right' }); doc.setFontSize(9); doc.setTextColor(110); doc.text(nS === 1 ? 'postre' : 'postres', W - 14, y + 12, { align: 'right' }); }
         const bold = (t) => ({ content: t, styles: { fontStyle: 'bold' } });
         const body = platos.map((p) => [p.d.name, { content: p.by[c.id], styles: { halign: 'right' } }]);
         body.push([bold('Total almuerzos'), { content: nL, styles: { fontStyle: 'bold', halign: 'right' } }]);
         postres.forEach((p) => body.push([`Postre: ${p.d.name}`, { content: p.by[c.id], styles: { halign: 'right' } }]));
         if (nS) body.push([bold('Total postres'), { content: nS, styles: { fontStyle: 'bold', halign: 'right' } }]);
-        if (postres.length === 1) body.pop(); // un solo postre: su fila ya es el total
-        const spc = specOn(day).filter((x) => x.cid === c.id);
-        const avail = doc.internal.pageSize.getHeight() - (y + 20) - 10 - 16 - 42 - (spc.length ? 12 + spc.length * 7.5 : 0);
-        const rowH = Math.max(8, Math.min(14, avail / body.length));
-        doc.autoTable({ ...tableStyle(), startY: y + 20, head: [['Plato', { content: 'Cantidad', styles: { halign: 'right' } }]], body, styles: { ...tableStyle().styles, fontSize: Math.min(20, rowH * 1.45), cellPadding: { top: 1, bottom: 1, left: 4, right: 4 }, minCellHeight: rowH, valign: 'middle' }, headStyles: { ...tableStyle().headStyles, fontSize: 13, minCellHeight: 10 }, columnStyles: { 1: { cellWidth: 40, fontStyle: 'bold' } } });
-        if (spc.length) { doc.autoTable({ ...tableStyle(), startY: doc.lastAutoTable.finalY + 6, head: [[{ content: (() => { const n = spc.reduce((a, x) => a + x.q, 0); return `Incluye ${n} ${n === 1 ? 'especial' : 'especiales'}`; })(), colSpan: 3 }]], body: spc.map((x) => [x.name, { content: cap(x.nota), styles: { textColor: [176, 60, 40], fontStyle: 'bold' } }, x.who]), headStyles: { ...tableStyle().headStyles, fillColor: [163, 131, 73], fontSize: 12 }, styles: { ...tableStyle().styles, fontSize: 13, cellPadding: 3 }, alternateRowStyles: {} }); }
+        doc.autoTable({ ...tableStyle(), startY: y + 20, head: [['Plato', { content: 'Cantidad', styles: { halign: 'right' } }]], body, styles: { ...tableStyle().styles, fontSize: 14, cellPadding: 4 }, columnStyles: { 1: { cellWidth: 32 } } });
         y = doc.lastAutoTable.finalY + 10;
         // Recepción firmada
         const H = doc.internal.pageSize.getHeight();
         if (y > H - 50) { doc.addPage(); y = 24; }
         y += 4;
         doc.setDrawColor(...OLIVE); doc.setLineWidth(0.3); doc.line(14, y, W - 14, y);
-        doc.setFontSize(15); doc.setTextColor(...INK);
+        doc.setFontSize(12); doc.setTextColor(...INK);
         doc.text(`Recibí conforme ${nL} ${nL === 1 ? 'almuerzo' : 'almuerzos'}${nS ? ` y ${nS} ${nS === 1 ? 'postre' : 'postres'}` : ''}.`, 14, y + 8);
         // Solo lo necesario para firmar rápido: nombre, C.I. y firma
         const w3 = (W - 28 - 16) / 3;
@@ -1428,12 +1391,15 @@
       });
       // Después, las listas por trabajador: cada empresa en su propia página, separadas de las hojas del chofer
       cos.forEach((c) => {
-        const rows = pdfWorkerRows(day, c.id);
+        const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
+          const its = o.items.filter(([k2]) => item(k2)?.day === day);
+          return [o.who, its.filter(([k2]) => !item(k2)?.dessert).map(([k2, q]) => `${q > 1 ? q + ' x ' : ''}${item(k2)?.name}`).join(', '), its.filter(([k2]) => item(k2)?.dessert).map(([k2]) => item(k2)?.name).join(', ') || '-'];
+        }).sort((x, z) => x[0].localeCompare(z[0], 'es'));
         if (rows.length) {
           doc.addPage();
           const y2 = pdfHead(doc, logo, `Pedidos de ${c.name}`, `${cap(dayLong(day))} · se queda quien recibe`);
           const first = doc.internal.getCurrentPageInfo().pageNumber;
-          doc.autoTable({ ...tableStyle(), startY: y2, head: [['Trabajador', 'Almuerzo', 'Detalle', 'Postre']], body: rows, styles: { ...tableStyle().styles, fontSize: 13, cellPadding: 3.2 }, headStyles: { ...tableStyle().headStyles, fontSize: 12 }, columnStyles: { 2: { textColor: [176, 60, 40], fontStyle: 'bold' } }, margin: { top: 26 },
+          doc.autoTable({ ...tableStyle(), startY: y2, head: [['Trabajador', 'Almuerzo', 'Postre']], body: rows, styles: { ...tableStyle().styles, fontSize: 11, cellPadding: 3 }, margin: { top: 26 },
             didDrawPage: () => { if (doc.internal.getCurrentPageInfo().pageNumber !== first) { doc.setFontSize(12); doc.setTextColor(...OLIVE); doc.text(`Pedidos de ${c.name} (continuación)`, 14, 17); } } });
         }
       });
