@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231503">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231503">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231505">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231505">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -134,6 +134,16 @@
     #panel .gp-p { margin-top: 12px !important; font-size: 16px !important; line-height: 1.6 !important; }
     #panel .gp-acc { margin-top: 18px !important; }
     #detalle { padding-top: 12px !important; } }
+  /* Grill: foto de los cortes de fondo, de lado a lado, difuminada hacia el carbón de la página */
+  .gp-portada { position: relative; isolation: isolate; }
+  .gp-bg { position: absolute; z-index: -1; top: -48px; bottom: -64px; left: 50%; width: 100vw; transform: translateX(-50%);
+    background: url("assets/web/gp-cortes.jpg") center 55% / cover no-repeat; opacity: .55; filter: saturate(1.05);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 62%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 62%, transparent 100%); }
+  .gp-bg::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(36,36,36,.35) 0%, rgba(36,36,36,.55) 45%, rgba(36,36,36,.92) 75%, #242424 100%); }
+  #detalle:has(.gp-bg) { overflow-x: clip; }
+  .gp-hero::before { display: none; }
   /* Navegación */
   .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-cta);
     padding: 10px 16px; font-size: 14px; font-weight: 600; transition: box-shadow var(--g-t-normal); }
@@ -464,6 +474,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231503"></script>
+<script src="assets/web/sitio.js?v=202612231505"></script>
 </body>
 </html>

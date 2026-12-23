@@ -255,7 +255,8 @@ function renderPanel(animate = true) {
   
 
   p.innerHTML = `<div data-acc style="--acc-l:${dark ? '#E9D9BF' : d.l};--acc-d:${dark ? '#E9D9BF' : d.l}" class="${animate ? 'panel-in' : ''} relative">
-    <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+    <div class="${d.id === 'grill' ? 'gp-portada ' : ''}grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+      ${d.id === 'grill' ? '<div class="gp-bg" aria-hidden="true"></div>' : ''}
       <div class="lg:col-span-6">
 ${d.id === 'grill' ? `        <span class="gp-marca inline-flex flex-col items-start gap-1.5"><span class="gerad text-[#F5F1EA]" style="--h:58px" aria-hidden="true"></span><span class="sub sub--grill" style="font-size:13px;color:#E9D9BF">GRILL</span><span class="mt-1 font-serif text-[24px] italic leading-none text-[#E9D9BF]">by Gerardo Pedraza</span></span>
         <h3 class="gp-h ttl mt-9 text-[40px] leading-[1.08] text-[#F5F1EA] sm:text-[54px]">Carne de primera, al fuego de leña.</h3>
@@ -307,7 +308,6 @@ function renderGrillMas() {
 
     <section class="mt-24">
       ${h4('Una experiencia premium')}
-      <img src="assets/web/gp-cortes.jpg" alt="Cortes a la parrilla sobre brasas de leña" class="ph mt-10 aspect-[21/9] w-full" style="border-radius:28px;object-position:center 45%">
       <div class="mt-10 grid gap-y-10 border-y py-10 ${L} md:grid-cols-3 md:gap-y-0">
         ${[['Carne de primera', 'Cortes seleccionados uno por uno, con la grasa y la maduración justas para que cada pieza salga jugosa y sabrosa.'],
            ['Fuego a la vista', 'Costillar a la cruz, parrilla y brasas de leña frente a tus invitados. El asado también es el espectáculo.'],
