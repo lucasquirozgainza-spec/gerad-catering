@@ -241,7 +241,10 @@ function renderPanel(animate = true) {
   const duo = (a, b, der = false) => `<div class="duo${der ? ' duo--der' : ''}">${a.replace('class="', 'class="ph duo-a ')}${b.replace('class="', 'class="ph duo-b ')}</div>`;
   const V = { // una foto principal y otra superpuesta en la esquina, alternando el lado
     catering: duo(`<img src="${ph('hero')}" alt="Almuerzo de Gerad Catering" class="">`, `<img src="${ph('sopa')}" alt="Sopa de maní" class="">`),
-    grill: duo(`<video class="" src="${VIDEO_ASADOR}" poster="assets/web/asador-gp.jpg" autoplay muted loop playsinline aria-label="Costillar a la cruz de Gerad Grill"></video>`, `<video class="" src="${VIDEO_FUEGO}" poster="assets/web/6a10bbeb64.jpg" autoplay muted loop playsinline aria-label="Fuego de leña"></video>`, true),
+    grill: `<div class="gp-hero">
+      <video class="ph gp-fondo" src="${VIDEO_ASADOR}" poster="assets/web/asador-gp.jpg" autoplay muted loop playsinline aria-label="Costillar a la cruz de Gerad Grill"></video>
+      <picture><source srcset="assets/web/gerardo-pedraza.webp" type="image/webp"><img src="assets/web/gerardo-pedraza.png" alt="Chef Gerardo Pedraza" class="gp-chef"></picture>
+    </div>`,
     fastfood: duo(`<img src="${ph('ffDoble')}" alt="Hamburguesa doble con tocino y queso" class="">`, `<img src="${ph('ffAlitas')}" alt="Alitas picantes" class="">`),
     light: duo(`<img src="${ph('bowl')}" alt="Bowl de verduras" class="">`, `<img src="${ph('rollitos')}" alt="Rollitos de lechuga" class="">`, true),
     eventos: duo(`<img src="${ph('canapes')}" alt="Mesa de canapés" class="">`, `<img src="${ph('bocaditos')}" alt="Mesa de bocaditos y postres" class="">`),
