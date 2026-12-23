@@ -265,7 +265,7 @@ function renderPanel(animate = true) {
       <div class="${d.id === 'grill' ? 'lg:col-span-7' : 'lg:col-span-6'}">
 ${d.id === 'grill' ? `        <span class="gp-marca inline-flex flex-col items-start gap-1.5"><span class="gerad text-[#F5F1EA]" style="--h:58px" aria-hidden="true"></span><span class="sub sub--grill" style="font-size:13px;color:#E9D9BF">GRILL</span><span class="mt-1 font-serif text-[24px] italic leading-none text-[#E9D9BF]">by Gerardo Pedraza</span></span>
         <h3 class="gp-h ttl mt-9 text-[40px] leading-[1.06] text-[#F5F1EA] sm:text-[58px] xl:text-[66px]">Carne de primera, al fuego de leña.</h3>
-        <p class="gp-p mt-6 max-w-2xl text-[19px] leading-[1.75] text-[#F5F1EA]/80">El chef asador Gerardo Pedraza lleva el fuego a tu evento: costillar a la cruz, cortes seleccionados y un servicio completo, de principio a fin.</p>
+        <p class="gp-p mt-6 max-w-2xl text-[19px] leading-[1.75] text-[#F5F1EA]/80">Costillar a la cruz y cortes seleccionados, con servicio completo en tu evento.</p>
         <div class="gp-acc mt-9 flex flex-wrap gap-3">
           <a href="https://wa.me/${GERARDO.whatsapp || CONTACTO.whatsapp}?text=${encodeURIComponent('Hola Gerardo, quiero cotizar un asado para mi evento.')}" target="_blank" rel="noopener" class="nm-pri gp-cta px-8 py-4 text-[16px]">Escribirle por WhatsApp</a>
         </div>
