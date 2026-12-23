@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231208">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231208">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231209">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231209">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -220,7 +220,7 @@
       </p>
       <div class="reveal mt-9 flex flex-wrap gap-3">
         <a href="#divisiones" class="nm-pri px-7 py-4 text-[15px]">Ver nuestras cocinas</a>
-        <button type="button" data-quote class="nm-btn px-7 py-4 text-[15px]">Cotizar ahora</button>
+        <a href="#cotizar" class="nm-btn px-7 py-4 text-[15px]">Cotizar ahora</a>
       </div>
     </div>
 
@@ -383,11 +383,11 @@
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <fieldset class="mt-7">
+    <fieldset class="mt-7" hidden><!-- el servicio lo define el botón que abre la ventana -->
       <legend class="mb-3 text-sm font-semibold">Servicio</legend>
       <div id="qDivs" class="grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
     </fieldset>
-    <fieldset id="qPlanes" class="mt-6" hidden>
+    <fieldset id="qPlanes" class="mt-7" hidden>
       <legend class="mb-3 text-sm font-semibold">Elige tu plan</legend>
       <div id="qPlanList" class="grid gap-2.5"></div>
     </fieldset>
@@ -414,6 +414,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231208"></script>
+<script src="assets/web/sitio.js?v=202612231209"></script>
 </body>
 </html>
