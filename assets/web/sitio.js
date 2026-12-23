@@ -103,9 +103,12 @@ function renderBento() {
   $('#bento').innerHTML = DIVS.map((d) => {
     if (d.id === 'catering') return `<article data-acc style="--acc-l:#9FC2AE;--acc-d:#9FC2AE;background:var(--g-bosque)" class="bento-card nm on-dark reveal relative flex cursor-pointer flex-col justify-between p-7 text-marfil sm:p-9 ${span[d.id]}" data-card="${d.id}">
       <span class="inline-flex flex-col items-start gap-1"><span class="gerad text-marfil" style="--h:46px" aria-hidden="true"></span><span class="sub sub--catering" style="font-size:13px;color:#C9DBCF">CATERING</span></span>
-      <div class="mt-8 grid grid-cols-5 items-end gap-4">
-        <img src="${PH[d.photos[0]]}" alt="Almuerzo del menú semanal" class="ph col-span-3 aspect-[4/5]">
-        <div class="col-span-2 grid gap-4"><img src="${PH[d.photos[1]]}" alt="Plato del menú" class="ph aspect-square"><p class="font-serif text-[22px] leading-snug text-marfil/85">Menú nuevo cada semana.</p></div>
+      <div class="mt-8">
+        <div class="duo duo--der" style="--duo-borde:var(--g-bosque)">
+          <img src="${PH[d.photos[0]]}" alt="Almuerzo del menú semanal" class="ph duo-a">
+          <img src="${PH[d.photos[1]]}" alt="Plato del menú" class="ph duo-b">
+        </div>
+        <p class="duo-pie font-serif text-[22px] leading-snug text-marfil/85">Menú nuevo cada semana.</p>
       </div>
       <div class="mt-8">
         <h3 class="ttl text-[36px] sm:text-[42px]">Gerad Catering</h3>
@@ -223,28 +226,15 @@ function renderPanel(animate = true) {
   const ph = (k) => PH[k];
 
   /* Composición visual propia de cada división */
-  const V = { // fotografía rectangular, en proporciones distintas por división
-    catering: `<div class="grid grid-cols-5 items-end gap-4">
-        <img src="${ph('hero')}" alt="Almuerzo de Gerad Catering" class="ph col-span-3 aspect-[4/5]">
-        <div class="col-span-2 grid gap-4"><img src="${ph('sopa')}" alt="Sopa de maní" class="ph aspect-square"><img src="${ph('quinoa')}" alt="Plato de quinua" class="ph aspect-[4/3]"></div>
-      </div>`,
-    grill: `<div class="grid grid-cols-5 items-end gap-4">
-        <video class="ph col-span-3 aspect-[4/5]" src="${VIDEO_FUEGO}" autoplay muted loop playsinline aria-label="Fuego de leña de Gerad Grill"></video>
-        <img src="${ph('steak')}" alt="Corte con chimichurri" class="ph col-span-2 aspect-[3/4]">
-      </div>`,
-    fastfood: `<div class="grid grid-cols-5 items-end gap-4">
-        <img src="${ph('ffDoble')}" alt="Hamburguesa doble con tocino y queso" class="ph col-span-3 aspect-[4/5]">
-        <img src="${ph('ffAlitas')}" alt="Alitas picantes" class="ph col-span-2 aspect-square">
-      </div>`,
-    light: `<div class="grid grid-cols-5 items-end gap-4">
-        <img src="${ph('rollitos')}" alt="Rollitos de lechuga" class="ph col-span-2 aspect-[3/4]">
-        <img src="${ph('bowl')}" alt="Bowl de verduras" class="ph col-span-3 aspect-[4/5]">
-      </div>`,
-    eventos: `<div class="grid grid-cols-5 items-end gap-4">
-        <img src="${ph('canapes')}" alt="Mesa de canapés" class="ph col-span-3 aspect-[4/5]">
-        <img src="${ph('bocaditos')}" alt="Mesa de bocaditos y postres" class="ph col-span-2 aspect-[3/4]">
-      </div>`,
+  const duo = (a, b, der = false) => `<div class="duo${der ? ' duo--der' : ''}">${a.replace('class="', 'class="ph duo-a ')}${b.replace('class="', 'class="ph duo-b ')}</div>`;
+  const V = { // una foto principal y otra superpuesta en la esquina, alternando el lado
+    catering: duo(`<img src="${ph('hero')}" alt="Almuerzo de Gerad Catering" class="">`, `<img src="${ph('sopa')}" alt="Sopa de maní" class="">`),
+    grill: duo(`<video class="" src="${VIDEO_FUEGO}" autoplay muted loop playsinline aria-label="Fuego de leña de Gerad Grill"></video>`, `<img src="${ph('steak')}" alt="Corte con chimichurri" class="">`, true),
+    fastfood: duo(`<img src="${ph('ffDoble')}" alt="Hamburguesa doble con tocino y queso" class="">`, `<img src="${ph('ffAlitas')}" alt="Alitas picantes" class="">`),
+    light: duo(`<img src="${ph('bowl')}" alt="Bowl de verduras" class="">`, `<img src="${ph('rollitos')}" alt="Rollitos de lechuga" class="">`, true),
+    eventos: duo(`<img src="${ph('canapes')}" alt="Mesa de canapés" class="">`, `<img src="${ph('bocaditos')}" alt="Mesa de bocaditos y postres" class="">`),
   };
+
   
 
   p.innerHTML = `<div data-acc style="--acc-l:${dark ? '#E9D9BF' : d.l};--acc-d:${dark ? '#E9D9BF' : d.l}" class="${animate ? 'panel-in' : ''} relative">
