@@ -334,10 +334,10 @@ function renderLightMas(d, ideal) {
 
     <section class="mt-24 border-t pt-16 border-linea">
       ${tit('Planes mensuales', 'Toca el plan que va con tu objetivo y déjanos tus datos. El precio es por mes.')}
-      <div class="mt-10 grid gap-5 md:grid-cols-3">${PLANES_LIGHT.map((p) => `<button type="button" data-plan="${p.id}" class="l-plan nm flex flex-col p-8 text-left" style="--g-neu-bg:${p.c};background:${p.c}">
-          <span class="ttl block text-[28px] text-bosque">${p.n}</span>
-          <span class="mt-2 block text-[15px] leading-relaxed text-tinta-2">${p.s}</span>
-          <span class="mt-auto block pt-6"><span class="ttl text-[44px] leading-none text-bosque">${bs(p.bs)}</span> <span class="text-[15px] text-tinta-2">al mes</span></span>
+      <div class="mt-10 grid gap-5 md:grid-cols-3">${PLANES_LIGHT.map((p) => `<button type="button" data-plan="${p.id}" class="l-plan nm flex flex-col p-8 text-left${p.osc ? ' l-plan--osc' : ''}" style="--g-neu-bg:${p.c};background:${p.c};text-align:left;align-items:stretch">
+          <span class="ttl block text-[28px] ${p.osc ? 'text-marfil' : 'text-bosque'}">${p.n}</span>
+          <span class="mt-2 block text-[15px] leading-relaxed ${p.osc ? 'text-marfil/80' : 'text-tinta-2'}">${p.s}</span>
+          <span class="mt-auto block pt-6"><span class="ttl text-[44px] leading-none ${p.osc ? 'text-marfil' : 'text-bosque'}">${bs(p.bs)}</span> <span class="text-[15px] ${p.osc ? 'text-marfil/75' : 'text-tinta-2'}">al mes</span></span>
         </button>`).join('')}</div>
       <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-[15px] text-tinta-2"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
@@ -360,9 +360,9 @@ mobBtn.addEventListener('click', () => setMob(mob.hidden));
 const dlg = $('#quote');
 // Planes de Gerad Light: aparecen al elegir Light en la ventana
 const PLANES_LIGHT = [
-  { id: 'normal', n: 'Plan Normal', s: 'Porciones normales o recomendadas.', bs: 1250, c: '#F1E6D0' },
-  { id: 'light', n: 'Plan Light o dieta', s: 'Porciones de adelgazamiento.', bs: 900, c: '#DFE8DA' },
-  { id: 'proteina', n: 'Plan Alto en proteína', s: 'Proteínas y carbohidratos para aumentar masa muscular.', bs: 1350, c: '#F1DDD3' },
+  { id: 'normal', n: 'Plan Normal', s: 'Porciones normales o recomendadas.', bs: 1250, c: '#1B3A2A', osc: true },
+  { id: 'light', n: 'Plan Light o dieta', s: 'Porciones de adelgazamiento.', bs: 900, c: '#FFFFFF' },
+  { id: 'proteina', n: 'Plan Alto en proteína', s: 'Proteínas y carbohidratos para aumentar masa muscular.', bs: 1350, c: '#E4D3B4' },
 ];
 const bs = (n) => 'Bs ' + n.toLocaleString('es-BO');
 $('#qPlanList').innerHTML = PLANES_LIGHT.map((p, i) => `<label class="q-plan"><input type="radio" name="plan" value="${p.id}" class="sr-only"${i === 0 ? ' checked' : ''}>
