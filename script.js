@@ -896,7 +896,7 @@
   const aShell = (route, html) => {
     const nav = [
       ['admin-dashboard', 'Dashboard', 'chart'], ['admin-produccion', 'Producción', 'pot'], ['admin-pedidos', 'Pedidos', 'list'],
-      ['admin-comprobantes', 'Comprobantes', 'receipt'], ['admin-empresas', 'Empresas', 'building'], ['admin-menus', 'Menús', 'book'],
+      ['admin-comprobantes', 'Comprobantes', 'receipt'], ['admin-empresas', 'Empresas', 'building'], ['admin-menus', 'Menús', 'book'], ['admin-eventos', 'Eventos', 'cal'],
     ];
     const rc = reviewCount();
     const finNav = `<a href="#admin-finanzas"${route === 'admin-finanzas' ? ' aria-current="page"' : ''}>${ico('wallet')}Finanzas${window.GeradFin?.badge() ? `<span class="badge">${window.GeradFin.badge()}</span>` : ''}</a>`;
@@ -1439,6 +1439,18 @@
   const vInventario = () => (window.GeradInv ? window.GeradInv.view() : '<p class="muted">Cargando inventario…</p>');
 
   /* Admin 8 · Configuración del negocio */
+  const vEventos = () => {
+    const ev = CONFIG.eventos || [];
+    const cuando = (f) => { if (!/^\d{4}-\d\d-\d\d$/.test(f || '')) return ''; const d = evtDays(f); return d < 0 ? 'Ya pasó' : d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `Faltan ${d} días`; };
+    return `
+    ${aTop('Eventos', 'Eventos próximos', `<button class="btn btn--sm" data-act="cfg-save">${ico('check')} Guardar cambios</button>`)}
+    <section class="card pad evt-card">
+      <p class="hint" style="margin-top:0">El más cercano se muestra en la pantalla de cocina, por ejemplo «9 días · faltan para Cena de fin de año Tigo». Los que ya pasaron dejan de mostrarse solos.</p>
+      ${ev.length ? '' : '<p class="muted">Todavía no hay eventos. Añade el primero.</p>'}
+      ${ev.map((e, i) => `<div class="cfg-evt"><input class="input" aria-label="Nombre del evento" placeholder="Ej.: Cena de fin de año Tigo" data-evt="${i}.nombre" value="${esc(e.nombre || '')}"><input class="input" type="date" aria-label="Fecha del evento" data-evt="${i}.fecha" value="${esc(e.fecha || '')}"><span class="cfg-evt__d">${cuando(e.fecha)}</span><button class="icon-btn" data-act="evt-rm" data-i="${i}" aria-label="Quitar evento" title="Quitar evento">${ico('x')}</button></div>`).join('')}
+      <button class="btn btn--ghost btn--sm" data-act="evt-add">${ico('plus')} Añadir evento</button>
+    </section>`;
+  };
   const vConfig = () => {
     const ex = 181, off = Math.round(ex * CONFIG.weeklyOff) / 100;
     const sw = (k, on, label) => `<label class="switch"><input type="checkbox" data-cfgb="${k}" ${on ? 'checked' : ''}><i></i><span>${label}</span></label>`;
@@ -1488,18 +1500,18 @@
         <button class="btn btn--ghost btn--sm" data-act="pw-change">${ico('edit')} Cambiar mi contraseña</button>
       </section>
       <section class="card pad cfg__card">
-        <h2 class="h3">${ico('cal')} Eventos próximos</h2>
-        <p class="hint" style="margin-top:-4px">Se muestran en la pantalla de cocina: «Faltan 12 días para…».</p>
-        ${(CONFIG.eventos || []).map((e, i) => `<div class="cfg-evt"><input class="input" aria-label="Nombre del evento" placeholder="Ej.: Cena de fin de año Tigo" data-evt="${i}.nombre" value="${esc(e.nombre || '')}"><input class="input" type="date" aria-label="Fecha del evento" data-evt="${i}.fecha" value="${esc(e.fecha || '')}"><button class="icon-btn" data-act="evt-rm" data-i="${i}" aria-label="Quitar evento" title="Quitar evento">${ico('x')}</button></div>`).join('')}
-        <button class="btn btn--ghost btn--sm" data-act="evt-add">${ico('plus')} Añadir evento</button>
-      </section>
-      <section class="card pad cfg__card">
         <h2 class="h3">${ico('info')} Aviso en el portal</h2>
         <div class="field"><label for="c-av">Mensaje para los trabajadores (déjalo vacío para no mostrar nada)</label><input id="c-av" class="input" data-cfg="aviso" value="${esc(CONFIG.aviso || '')}" placeholder="Ej.: El servicio de almuerzo vuelve el lunes 26 de enero"></div>
       </section>
     </div>`;
   };
 
+  // iPhone no permite pantalla completa desde el navegador: modo TV (oculta lo que sobra) y cómo abrirla sin barras
+  const kdsTv = () => {
+    const on = document.body.classList.toggle('kds-tv');
+    if (on && !(navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches))
+      toast('En iPhone: toca Compartir y luego «Agregar a inicio». Abre la cocina desde ese ícono y se verá sin barras.', 'info');
+  };
   /* ==========================================================================
      Enrutador
      ========================================================================== */
@@ -1511,7 +1523,7 @@
     'admin-dashboard': () => aShell('admin-dashboard', vDash()), 'admin-produccion': () => aShell('admin-produccion', vProd()),
     'admin-pedidos': () => aShell('admin-pedidos', vPedidos()), 'admin-comprobantes': () => aShell('admin-comprobantes', vComprobantes()),
     'admin-empresas': () => aShell('admin-empresas', vEmpresas()), 'admin-trabajadores': () => aShell('admin-empresas', vEmpresas()),
-    'admin-menus': () => aShell('admin-menus', vMenus()), 'admin-config': () => aShell('admin-config', vConfig()),
+    'admin-menus': () => aShell('admin-menus', vMenus()), 'admin-config': () => aShell('admin-config', vConfig()), 'admin-eventos': () => aShell('admin-eventos', vEventos()),
     'admin-inventario': () => aShell('admin-inventario', vInventario()),
     'admin-finanzas': () => aShell('admin-finanzas', window.GeradFin ? window.GeradFin.view() : '<p class="muted">Cargando finanzas…</p>'),
   };
@@ -1830,7 +1842,13 @@
         break;
       }
       case 'kds-sound': state.kdsSound = state.kdsSound === false; if (state.kdsSound) beep(); render(true); break;
-      case 'kds-full': try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch { /* no disponible */ } break;
+      case 'kds-full': {
+        const el = document.documentElement, fs = document.fullscreenElement || document.webkitFullscreenElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen, exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (fs && exit) { exit.call(document); break; }
+        if (req) { try { const r = req.call(el); if (r && r.catch) r.catch(() => kdsTv()); } catch { kdsTv(); } break; }
+        kdsTv(); break;
+      }
       case 'rv-sel': state.rvSel = el.dataset.no; render(true); break;
       case 'rv-ok': case 'rv-no': {
         const o = ORDERS.find((x) => x.no === el.dataset.no); if (!o) break;
@@ -2044,7 +2062,7 @@
       state.catQ = t.value; const kind = state.catKind || 'plato'; const q = t.value.toLowerCase();
       const g = document.getElementById('catGrid'); if (g) g.innerHTML = catCards(CATALOG.filter((c) => c.type === kind && (!q || c.name.toLowerCase().includes(q))));
     }
-    if (t.dataset.evt) { const [i, f] = t.dataset.evt.split('.'); const e = (CONFIG.eventos || [])[+i]; if (e) { e[f] = t.value; state.cfgDirty = true; } }
+    if (t.dataset.evt) { const [i, f] = t.dataset.evt.split('.'); const e = (CONFIG.eventos || [])[+i]; if (e) { e[f] = t.value; state.cfgDirty = true; if (f === 'fecha') { const sp = t.parentElement.querySelector('.cfg-evt__d'); if (sp) { const d = /^\d{4}-\d\d-\d\d$/.test(t.value) ? evtDays(t.value) : null; sp.textContent = d === null ? '' : d < 0 ? 'Ya pasó' : d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `Faltan ${d} días`; } } } }
     if (t.dataset.cfg) {
       const path = t.dataset.cfg.split('.'); let o = CONFIG; while (path.length > 1) o = o[path.shift()];
       o[path[0]] = t.type === 'number' ? Math.max(0, Math.min(50, +t.value || 0)) : t.value; state.cfgDirty = true;

@@ -1775,3 +1775,34 @@ body.fin-dragging .a-main::after { content: 'Suelta el extracto aquí'; position
   .kboard__t .kb-co { width: 21%; padding-left: 8px !important; }
   .kboard__t th, .kboard__t td { padding-left: 2px; padding-right: 2px; }
 }
+
+/* Pantalla de eventos (admin) */
+.evt-card { max-width: 760px; }
+.cfg-evt { grid-template-columns: 1fr 170px 110px auto; }
+.cfg-evt__d { font-size: 13px; font-weight: 700; color: #8A6D3A; white-space: nowrap; }
+@media (max-width: 560px) { .cfg-evt { grid-template-columns: 1fr auto; } .cfg-evt__d { grid-column: 1; } }
+
+/* Modo TV (iPhone, sin pantalla completa): solo la pizarra */
+body.kds-tv .kds__tools .icon-btn[data-act="kds-sound"], body.kds-tv .kds__day, body.kds-tv .kds__live > b { display: none; }
+body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
+
+/* Celular en horizontal (16:9): todo en una fila, como un monitor */
+@media (orientation: landscape) and (max-height: 560px) {
+  .kds__head, .kds__head:has(.kds__evt) { grid-template-columns: auto minmax(0, 1fr) auto auto; row-gap: 0; gap: 10px;
+    padding: 4px max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left)); }
+  .kds__brand { order: 1; } .kds__nums { order: 2; grid-column: auto; justify-content: center; gap: 14px; } .kds__evt { order: 3; } .kds__end { order: 4; }
+  .kds__day, .kds__live > b, .kds__live i { display: none; }
+  .kds__logo { height: 22px; }
+  .kds__nums b { font-size: 20px; } .kds__nums span { font-size: 9px; letter-spacing: .04em; }
+  .kds__evt { padding: 2px 12px; max-width: 30vw; } .kds__evt b { font-size: 15px; } .kds__evt span { display: block; font-size: 9px; }
+  .kds__live { font-size: 12px; }
+  .kds__tools .icon-btn { width: 34px; height: 34px; }
+  .kds__main--board { padding: 4px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); }
+  .kboard { border-radius: 14px; }
+  .kboard__t thead th { font-size: 10px; padding-top: 6px; padding-bottom: 4px; overflow-wrap: anywhere; line-height: 1.1; }
+  .kboard__t thead .kb::before { height: 4px; }
+  .kboard__t .kb-co { width: 17%; padding-left: 10px !important; }
+  .kspec { font-size: 11px; max-height: 34%; padding: 6px 12px; overflow: auto; }
+  .kspec h2 { display: none; }
+  .kspec__g { grid-template-columns: repeat(3, 1fr); gap: 2px 14px; }
+}
