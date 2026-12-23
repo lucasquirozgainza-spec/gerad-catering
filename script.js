@@ -177,7 +177,7 @@
     }
     return `${cat}#${date}`;
   };
-  const toDBItems = (pairs) => pairs.map(([k, q]) => ({ fecha: itemDate(k), cat: itemCat(k), cant: q, nota: (state.notes || {})[k] || '' }));
+  const toDBItems = (pairs) => pairs.map(([k, q]) => ({ fecha: itemDate(k), cat: itemCat(k), cant: q, nota: noteCfg(k) ? (state.notes || {})[k] || '' : '' }));
   const mapOrder = (p) => {
     const its = (p.pedido_items || []).slice().sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id));
     const items = [];
@@ -586,11 +586,13 @@
     return Object.entries(g).sort((a, b) => a[0] - b[0]);
   };
   /* Detalle especial del plato (ej.: «sin arroz»): la cocina lo ve aparte, en la columna Especial */
-  const NOTE_OPTS = ['Sin arroz', 'Sin ensalada', 'Sin papa', 'Sin cebolla', 'Sin picante'];
-  const noteBox = (k) => { const cur = (state.notes || {})[k] || ''; const on = cur.split(/,\s*/).filter(Boolean);
+  /* Detalle por plato («sin arroz»…): solo en los platos que administración habilitó, con sus opciones rápidas y, si se eligió, la cajita */
+  const noteCfg = (k) => { const d = item(k); const c = d && !d.dessert ? (CONFIG.detalle || {})[d.cat] : null; return c && (c.caja || (c.opciones || []).length) ? { caja: !!c.caja, opts: c.opciones || [] } : null; };
+  const noteOpts = (k) => noteCfg(k)?.opts || [];
+  const noteBox = (k) => { const cfg = noteCfg(k); if (!cfg) return ''; const NOTE_OPTS = cfg.opts; const cur = (state.notes || {})[k] || ''; const on = cur.split(/,\s*/).filter(Boolean);
     const extra = on.filter((x) => !NOTE_OPTS.includes(x)).join(', ');
-    return `<div class="cnote">${NOTE_OPTS.map((o) => `<button type="button" class="cnote__o" data-act="note-opt" data-id="${k}" data-v="${o}" aria-pressed="${on.includes(o)}">${o}</button>`).join('')}
-      <input class="input cnote__in" data-note="${k}" value="${esc(extra)}" placeholder="Otro detalle para la cocina" maxlength="60"></div>`; };
+    return `<div class="cnote">${NOTE_OPTS.map((o) => `<button type="button" class="cnote__o" data-act="note-opt" data-id="${k}" data-v="${esc(o)}" aria-pressed="${on.includes(o)}">${esc(o)}</button>`).join('')}
+      ${cfg.caja ? `<input class="input cnote__in" data-note="${k}" value="${esc(extra)}" placeholder="Otro detalle para la cocina" maxlength="60">` : ''}</div>`; };
   const setNote = (k, opts, extra) => { state.notes = state.notes || {}; const v = [...opts, ...(extra ? [extra.trim()] : [])].filter(Boolean).join(', '); if (v) state.notes[k] = v; else delete state.notes[k]; };
   const vCarrito = () => {
     const items = cartItems();
@@ -1267,6 +1269,10 @@
     <div class="field"><label for="cf-name">Nombre</label><input id="cf-name" name="name" class="input" value="${esc(c.name || '')}" placeholder="Ej.: Sajta de pollo" required></div>
     <div class="field"><label for="cf-desc">Qué lleva</label><textarea id="cf-desc" name="desc" class="textarea" rows="2" placeholder="Ingredientes y guarnición">${esc(c.desc || '')}</textarea></div>
     <div class="field"><label for="cf-tag">Etiqueta</label><select id="cf-tag" name="tag" class="select">${['', 'Más pedido', 'Nuevo', 'Vegetariano', 'Picante', 'Liviano'].map((t) => `<option value="${t}"${(c.tag || '') === t ? ' selected' : ''}>${t || 'Sin etiqueta'}</option>`).join('')}</select></div>
+    ${(() => { const d = (CONFIG.detalle || {})[c.id] || {}; return `<fieldset class="cf-det"><legend>Detalle para la cocina (solo platos)</legend>
+      <label class="switch"><input type="checkbox" name="nota_caja"${d.caja ? ' checked' : ''}><i></i><span>Mostrar la cajita «Otro detalle» al pedir este plato</span></label>
+      <div class="field"><label for="cf-opc">Opciones rápidas, separadas por coma</label><input id="cf-opc" name="nota_opc" class="input" maxlength="160" value="${esc((d.opciones || []).join(', '))}" placeholder="Ej.: Sin arroz, Sin papa, Sin cebolla"></div>
+      <p class="hint">Si lo dejas vacío y sin la cajita, el trabajador no ve ninguna opción de detalle en este plato.</p></fieldset>`; })()}
     <label class="cf-drop">${c.img ? `<img src="${esc(c.img)}" alt="" class="cf-prev">` : ico('image')}<span><b>${c.img ? 'Cambiar foto' : 'Subir foto'}</b><small>Se sube una vez y se usa en todos los menús</small></span><input type="file" name="photo" accept="image/*" data-file="cat-photo"></label>`;
   const vMenus = () => {
     const tab = state.meTab || 'semana';
@@ -1748,7 +1754,7 @@
     switch (a) {
       case 'note-opt': {
         const k = el.dataset.id, cur = ((state.notes || {})[k] || '').split(/,\s*/).filter(Boolean);
-        const opts = cur.filter((x) => NOTE_OPTS.includes(x)), extra = cur.filter((x) => !NOTE_OPTS.includes(x)).join(', ');
+        const NO = noteOpts(k); const opts = cur.filter((x) => NO.includes(x)), extra = noteCfg(k)?.caja ? cur.filter((x) => !NO.includes(x)).join(', ') : '';
         const i = opts.indexOf(el.dataset.v); if (i >= 0) opts.splice(i, 1); else opts.push(el.dataset.v);
         setNote(k, opts, extra); render(true); break; }
       case 'inc': {
@@ -2000,6 +2006,10 @@
                 v.imagen = SB.storage.from('platos').getPublicUrl(path).data.publicUrl;
               }
               if (c) must(await SB.from('catalogo').update(v).eq('id', c.id)); else must(await SB.from('catalogo').insert({ id: cid, ...v }));
+              { const opc = String(fd.get('nota_opc') || '').split(',').map((x) => x.trim().replace(/\s+/g, ' ').slice(0, 30)).filter(Boolean).slice(0, 8);
+                const det = v.tipo === 'plato' && (fd.get('nota_caja') || opc.length) ? { caja: !!fd.get('nota_caja'), opciones: [...new Set(opc)] } : null;
+                const prev = JSON.stringify((CONFIG.detalle || {})[cid] || null);
+                if (JSON.stringify(det) !== prev) { CONFIG.detalle = { ...(CONFIG.detalle || {}) }; if (det) CONFIG.detalle[cid] = det; else delete CONFIG.detalle[cid]; await saveConfig(); } }
               state.catKind = v.tipo; state.catQ = '';
               toast(c ? `${v.nombre} actualizado en todos los menús` : `${v.nombre} añadido a Platos`); await reload();
             })().catch((er) => toast(errMsg(er), 'info'));
@@ -2104,7 +2114,7 @@
 
   document.addEventListener('input', (e) => {
     const t = e.target;
-    if (t.dataset.note) { const k = t.dataset.note; const opts = ((state.notes || {})[k] || '').split(/,\s*/).filter((x) => NOTE_OPTS.includes(x)); setNote(k, opts, t.value); return; }
+    if (t.dataset.note) { const k = t.dataset.note; const NO = noteOpts(k); const opts = ((state.notes || {})[k] || '').split(/,\s*/).filter((x) => NO.includes(x)); setNote(k, opts, t.value); return; }
     if (t.dataset.catq !== undefined) {
       state.catQ = t.value; const kind = state.catKind || 'plato'; const q = t.value.toLowerCase();
       const g = document.getElementById('catGrid'); if (g) g.innerHTML = catCards(CATALOG.filter((c) => c.type === kind && (!q || c.name.toLowerCase().includes(q))));

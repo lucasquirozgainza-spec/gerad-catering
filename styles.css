@@ -1899,3 +1899,6 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .ksp-t { width: auto; } .ksp-d { padding-right: .5em !important; } .ksp-cols { grid-template-columns: repeat(auto-fit, minmax(0, max-content)); gap: 2em; }
 .ksp-t th { font-size: .85em; }
 .days { padding-top: 10px; padding-bottom: 14px; margin-top: -6px; }
+.cf-det { border: 0; padding: 14px 16px; margin: 4px 0 14px; border-radius: var(--g-r-panel); box-shadow: var(--g-neu-hundido); display: grid; gap: 12px; }
+.cf-det legend { font-weight: 700; font-size: 14px; padding: 0 4px; }
+.cf-det .field { margin: 0; } .cf-det .hint { margin: 0; }
