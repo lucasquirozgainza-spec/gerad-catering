@@ -79,10 +79,7 @@ let current = 'catering';
 
 /* ---------- Render ---------- */
 function renderNav() {
-  $('#heroStack').innerHTML = DIVS.map((d) => `<li class="border-b border-marfil/15"><button type="button" data-go="${d.id}" data-acc style="--acc-l:${d.d};--acc-d:${d.d}" class="group flex w-full items-center justify-between gap-3 px-2 py-3.5 text-left transition hover:bg-marfil/[.05]">
-      <span class="flex items-center gap-3"><span class="acc-text">${ico(d.icon, 'h-5 w-5')}</span><span class="gerad text-marfil" style="--h:22px" aria-hidden="true"></span>${sub(d, '11px')}<span class="sr-only">Gerad ${d.name}</span></span>
-      <span class="text-[13px] text-marfil/55 transition group-hover:text-marfil">Ver</span></button></li>`).join('');
-  $('#tape').innerHTML = DIVS.map((d) => `<span>Gerad ${d.name}</span>`).join('');
+  $('#tape').innerHTML = DIVS.map((d) => `<button type="button" data-go="${d.id}" class="tape-go">Gerad ${d.name}</button>`).join('');
   $('#footList').innerHTML = DIVS.map((d) => `<li><button type="button" data-go="${d.id}" class="text-[15px] text-white/75 transition hover:text-white">Gerad ${d.name}</button></li>`).join('');
   $('#qDivs').innerHTML = DIVS.map((d) => `<label ${accStyle(d)} class="nm-btn relative cursor-pointer justify-start px-3 py-3 text-sm has-[:checked]:shadow-[var(--g-neu-hundido)]">
       <input type="radio" name="division" value="${d.id}" class="sr-only"><span class="acc-text">${ico(d.icon, 'h-5 w-5')}</span>${d.name}</label>`).join('');

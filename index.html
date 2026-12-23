@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231049">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231049">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231053">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231053">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -64,6 +64,14 @@
   .duo.duo--der > .duo-a { margin-left: 0; margin-right: auto; }
   .duo.duo--der > .duo-b { left: auto; right: 0; }
   .duo-pie { margin-top: 18px; }
+  .hero-em { font-style: italic; color: var(--g-oro, #A8803A); }
+  .hero-duo { max-width: 500px; padding-bottom: 10%; }
+  @media (max-width: 639px) { .hero-sello { top: 4%; padding: 14px 16px; border-radius: 18px; } .hero-sello .gerad { --h: 32px !important; } .hero-sello span + span { font-size: 14px; } }
+  .hero-duo > .duo-a { width: 80%; }
+  .hero-sello { position: absolute; top: 9%; left: 0; padding: 20px 24px; border-radius: 22px; background: var(--g-bosque);
+    box-shadow: 0 24px 48px -20px rgba(20, 14, 6, .55); }
+  .tape-go { transition: color .2s; }
+  .tape-go:hover { color: var(--g-oro, #C9A45C); }
   /* Navegación */
   .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-cta);
     padding: 10px 16px; font-size: 14px; font-weight: 600; transition: box-shadow var(--g-t-normal); }
@@ -180,11 +188,11 @@
 
 <!-- ============ HERO ============ -->
 <section id="v-inicio" data-view="inicio" class="relative overflow-hidden">
-  <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-20">
-    <div class="lg:col-span-7">
-      <h1 class="reveal ttl text-[48px] text-bosque sm:text-[64px] lg:text-[78px]">Gastronomía que crea experiencias.</h1>
-      <p class="reveal mt-7 max-w-xl text-lg leading-relaxed text-tinta-2">
-        Una marca, cinco experiencias. Desde la parrilla del fin de semana hasta el almuerzo diario de tu empresa, con la misma cocina y el mismo cuidado.
+  <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-10 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:pb-24 lg:pt-10">
+    <div class="lg:col-span-6">
+      <h1 class="reveal ttl text-[50px] leading-[1.02] text-bosque sm:text-[68px] lg:text-[84px]">Gastronomía que crea <em class="hero-em">experiencias.</em></h1>
+      <p class="reveal mt-7 max-w-lg text-lg leading-relaxed text-tinta-2">
+        Una marca, cinco cocinas. Desde la parrilla del fin de semana hasta el almuerzo diario de tu empresa, con el mismo cuidado en cada plato.
       </p>
       <div class="reveal mt-9 flex flex-wrap gap-3">
         <a href="#divisiones" class="nm-pri px-7 py-4 text-[15px]">Ver nuestras cocinas</a>
@@ -192,25 +200,21 @@
       </div>
     </div>
 
-    <!-- Tarjeta de marca madre -->
-    <div class="reveal lg:col-span-5">
-      <div class="nm on-dark relative p-8 text-marfil sm:p-10" style="background:var(--g-bosque);box-shadow:var(--g-neu-alto)">
-        <div class="relative text-center">
-          <span class="gerad text-marfil" style="--h:clamp(72px,9vw,130px)" role="img" aria-label="GERAD"></span>
-          <p class="mt-1 text-[12px] font-medium uppercase tracking-[.38em] text-marfil/90">Catering</p>
-          <div class="mx-auto mt-5 flex max-w-xs items-center gap-3 text-oro">
-            <span class="h-px flex-1 bg-current/60"></span>
-            <span class="font-serif text-lg text-marfil/85">Una marca, cinco experiencias</span>
-            <span class="h-px flex-1 bg-current/60"></span>
-          </div>
+    <!-- Fotografía: fuego en movimiento, un plato del día y la marca -->
+    <div class="reveal lg:col-span-6">
+      <div class="hero-duo duo">
+        <video class="ph duo-a" src="assets/web/8c81e52557.mp4" poster="assets/web/6a10bbeb64.jpg" autoplay muted loop playsinline aria-label="Fuego de leña en la cocina de Gerad"></video>
+        <img src="assets/web/ca6d07bd3d.jpg" alt="Almuerzo de Gerad Catering" class="ph duo-b">
+        <div class="hero-sello" aria-hidden="true">
+          <span class="gerad text-marfil" style="--h:46px"></span>
+          <span class="mt-2 block font-serif text-[17px] leading-snug text-marfil/85">Cinco cocinas,<br>un mismo estándar.</span>
         </div>
-        <ul id="heroStack" class="relative mt-8 grid border-t border-marfil/15"></ul>
       </div>
     </div>
   </div>
 
   <!-- Cinta -->
-  <div class="border-y border-bosque/10 bg-bosque py-4 text-marfil dark:border-marfil/10 dark:bg-bosque-900" aria-hidden="true">
+  <div class="border-y border-bosque/10 bg-bosque py-4 text-marfil dark:border-marfil/10 dark:bg-bosque-900">
     <div class="flex">
       <div class="mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-2 px-5 font-serif text-[19px]" id="tape"></div>
     </div>
@@ -376,6 +380,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231049"></script>
+<script src="assets/web/sitio.js?v=202612231053"></script>
 </body>
 </html>
