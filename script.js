@@ -849,14 +849,18 @@
         <div class="kds__end"><div class="kds__live"><i></i><b>En vivo</b> <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
         <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${state.kdsSound !== false}" title="${state.kdsSound !== false ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound !== false ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div></div>
       </header>
-      <main class="kds__main">
-        <section class="kds__grid" id="kdsGrid">${all.length ? all.map(card).join('') : '<p class="kds__empty" style="grid-column:1/-1;align-self:center;text-align:center;font-size:20px">Todavía no hay pedidos para hoy.</p>'}</section>
-        <aside class="kds__side">
-          <h2>Cambios en vivo</h2>
-          <div class="kds__feed">${LIVE.feed.length ? LIVE.feed.slice(0, 30).map((f) => { const [a, b, i] = feedText(f); return `<div class="kfeed${fresh.has(f.id) ? ' is-new' : ''}">${ico(i)}<div><b>${esc(b)}</b><span>${esc(a)} · ${ago(f.at)}</span></div></div>`; }).join('') : `<p class="kds__empty">Aquí aparecen al instante los pedidos nuevos, los cambios de plato y los reportes.</p>`}</div>
-          <h2>Entregas</h2>
-          ${cos.map((c) => `<div class="kdeliv">${coLogo(c, 34)}<div><b>${esc(c.name)}</b><span>${esc(c.delivery)}</span></div><strong>${sumBy(L, c.id) + sumBy(Sw, c.id)}</strong></div>`).join('')}
-        </aside>
+      <main class="kds__main kds__main--board">
+        ${all.length ? (() => {
+          const rowsN = L.length + 1 + (Sw.length ? Sw.length + 1 : 0) + 1;
+          const tr = (p) => { const s = st(p), k = key(p);
+            return `<tr class="kb kb--${s.st}${bump.has(k) ? ' is-bump' : ''}" style="--kcol:${colOf[k]}" data-act="kds-st" data-k="${k}" data-n="${p.total}" tabindex="0" aria-label="${esc(p.d.name)}: ${p.total}. Tocar para cambiar estado">
+              <th scope="row"><span class="kb__n">${esc(p.d.name)}</span>${s.st !== 'pend' ? `<span class="kb__st">${s.st === 'prep' ? 'Preparando' : 'Listo'}</span>` : ''}</th>
+              ${cos.map((c) => `<td>${p.by[c.id] || 0}</td>`).join('')}<td class="kb__t">${p.total}</td></tr>`; };
+          const sum = (lbl, rows) => `<tr class="kb-sum"><th scope="row">${lbl}</th>${cos.map((c) => `<td>${sumBy(rows, c.id)}</td>`).join('')}<td class="kb__t">${rows.reduce((a, p) => a + p.total, 0)}</td></tr>`;
+          return `<div class="kboard" style="--rows:${rowsN}"><table class="kboard__t">
+            <thead><tr><th scope="col">Plato</th>${cos.map((c) => `<th scope="col">${esc(c.name)}</th>`).join('')}<th scope="col" class="kb__t">Total</th></tr></thead>
+            <tbody>${L.map(tr).join('')}${sum('Almuerzos', L)}${Sw.map(tr).join('')}${Sw.length ? sum('Postres', Sw) : ''}</tbody></table></div>`;
+        })() : '<p class="kds__empty kboard__empty">Todavía no hay pedidos para hoy.</p>'}
       </main>
     </div>`;
   };
