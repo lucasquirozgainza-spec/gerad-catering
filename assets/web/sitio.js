@@ -144,9 +144,14 @@ function moveInk(instant) {
   ink.style.left = t.offsetLeft + 'px'; ink.style.width = t.offsetWidth + 'px';
   ink.style.backgroundColor = getComputedStyle(t).getPropertyValue('--tc');
   if (ink.classList.contains('sin-anim')) requestAnimationFrame(() => requestAnimationFrame(() => ink.classList.remove('sin-anim')));
-  if (t.scrollIntoView && innerWidth < 1024) t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  // En celular solo se desliza la barra de pestañas de costado; nunca se mueve la página
+  const wrap = t.closest('.tabs-wrap');
+  if (wrap && wrap.scrollWidth > wrap.clientWidth) wrap.scrollTo({ left: t.offsetLeft - (wrap.clientWidth - t.offsetWidth) / 2, behavior: instant ? 'auto' : 'smooth' });
 }
-addEventListener('resize', () => moveInk(true));
+// En iPhone, al hacer scroll aparece y desaparece la barra del navegador y eso dispara «resize»:
+// solo recolocamos la línea cuando cambia el ancho real de la pantalla
+let anchoPrevio = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== anchoPrevio) { anchoPrevio = innerWidth; moveInk(true); } });
 if (document.fonts) document.fonts.ready.then(() => moveInk(true));
 
 /* Contenido de "Explorar": la necesidad, la historia y las imágenes de cada división */
@@ -270,7 +275,7 @@ ${d.id === 'grill' ? `        <span class="gp-marca inline-flex flex-col items-s
         <p class="mt-7 font-serif text-[26px] italic leading-snug ${T.q}">${d.quote}</p>
 `}
       </div>
-      <div class="${d.id === 'grill' ? 'lg:col-span-5 lg:order-first' : 'lg:col-span-6'}">${V[d.id]}</div>
+      <div class="${d.id === 'grill' ? 'order-first lg:col-span-5' : 'lg:col-span-6'}">${V[d.id]}</div>
     </div>
     ${d.id === 'light' ? renderLightMas(d, ideal) : d.id === 'grill' ? renderGrillMas() : `<div class="mt-12 border-t pt-10 ${T.line}">
       <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">${d.feats.map(([ic, t, s]) => `<div>
@@ -577,8 +582,10 @@ function route() {
   setMob(false);
   document.querySelectorAll('[data-view]:not([hidden]) .reveal').forEach((el) => el.classList.add('is-in'));
   const target = sub && document.getElementById(sub);
-  if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: 'auto', block: 'start' }));
-  else window.scrollTo(0, 0);
+  // Al cambiar de vista se va al inicio de esa sección (sin animación, para que en iPhone no quede a medio camino)
+  const top = (y) => { const de = document.documentElement, prev = de.style.scrollBehavior; de.style.scrollBehavior = 'auto'; window.scrollTo(0, y); de.style.scrollBehavior = prev; };
+  if (target) requestAnimationFrame(() => top(target.getBoundingClientRect().top + scrollY - (document.querySelector('header')?.offsetHeight || 0)));
+  else { top(0); requestAnimationFrame(() => top(0)); }
 }
 window.addEventListener('hashchange', route);
 function select(id) { location.hash = id; }
