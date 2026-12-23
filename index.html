@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231007">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231007">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231014">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231014">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -52,9 +52,9 @@
   .nm-cta { border-radius: var(--g-r-cta); }
   .nm-in { background: var(--g-neu-bg); border: 0; border-radius: var(--g-r-web-control); box-shadow: var(--g-neu-campo); }
   .nm-btn:focus-visible, .nm-pri:focus-visible, .nm-in:focus-visible, .f-in:focus { outline: 0; box-shadow: var(--g-neu-campo), var(--g-foco); }
-  :is(body[data-page="grill"], body[data-page="fastfood"], .on-dark) {
+  :is(body[data-page="grill"], .on-dark) {
     --g-neu-sombra: var(--g-neu-oscuro-sombra); --g-neu-luz: var(--g-neu-oscuro-luz); }
-  :is(body[data-page="grill"], body[data-page="fastfood"], .on-dark) .nm-btn { color: var(--g-sobre-oscuro); }
+  :is(body[data-page="grill"], .on-dark) .nm-btn { color: var(--g-sobre-oscuro); }
   .on-dark { --g-neu-bg: var(--g-bosque); }
   /* Navegación */
   .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-cta);
@@ -113,12 +113,13 @@
   body[data-page="grill"] #detalle .tab[aria-selected="true"] { color: #E9D9BF; }
   body[data-page="grill"] [data-line] { border-color: rgba(255,255,255,.15); }
   .ff-font { font-family: "Anton", "Impact", "Arial Narrow", sans-serif; font-weight: 400; }
-  body[data-page="fastfood"] #detalle { color: #fff; }
-  body[data-page="fastfood"] #detalle .tab { color: rgba(255,255,255,.6); }
-  body[data-page="fastfood"] #detalle .tab[aria-selected="true"] { color: #F2B33D; }
-  body[data-page="fastfood"] #detalle .tab::after { background: #F2B33D; }
-  body[data-page="fastfood"] [data-line] { border-color: rgba(255,255,255,.25); }
-  body[data-page="fastfood"] { --g-neu-sombra: rgba(90, 22, 10, .38); --g-neu-luz: rgba(255, 170, 150, .16); }
+  body[data-page="fastfood"] #detalle { color: #1E1A16; }
+  body[data-page="fastfood"] #detalle .tab { color: rgba(30,26,22,.6); }
+  body[data-page="fastfood"] #detalle .tab[aria-selected="true"] { color: #D42A1E; }
+  body[data-page="fastfood"] #detalle .tab::after { background: #D42A1E; }
+  body[data-page="fastfood"] [data-line] { border-color: rgba(30,26,22,.2); }
+  body[data-page="fastfood"] { --g-neu-sombra: rgba(140, 90, 0, .38); --g-neu-luz: rgba(255, 236, 170, .55); }
+  body[data-page="fastfood"] .nm-btn { color: #1E1A16; }
   body[data-page="grill"] { --g-neu-sombra: rgba(0, 0, 0, .45); --g-neu-luz: rgba(255, 255, 255, .05); }
 </style>
 </head>
@@ -371,6 +372,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231007"></script>
+<script src="assets/web/sitio.js?v=202612231014"></script>
 </body>
 </html>

@@ -50,7 +50,7 @@ const DIVS = [
     text: 'Carnes seleccionadas a la brasa, parrilladas para compartir y guarniciones de la casa para reunirse alrededor de la mesa.',
     feats: [['grill', 'Cortes a la brasa', 'Selección de carnes en su punto exacto.'], ['users', 'Parrilladas para grupos', 'Tablas para compartir en familia o con amigos.'], ['star', 'Guarniciones de la casa', 'Acompañamientos y salsas propias.'], ['truck', 'Parrilla para tu evento', 'Llevamos la parrilla a donde estés.']],
     ideal: ['Fines de semana', 'Celebraciones', 'Reuniones'], cta: 'Reservar en Grill', photos: ['steak', 'fuego'] },
-  { id: 'fastfood', name: 'Fast Food', label: 'FAST FOOD', l: '#C24D36', d: '#EE8C76', icon: 'fastfood',
+  { id: 'fastfood', name: 'Fast Food', label: 'FAST FOOD', l: '#D42A1E', d: '#F6B81F', icon: 'fastfood',
     line: 'Rápido, sabroso y sin vueltas.',
     title: 'Sabor rápido, sin perder la calidad.',
     text: 'Wraps, hamburguesas y combos preparados al momento, para llevar o para tu oficina, con la misma cocina Gerad.',
@@ -171,37 +171,37 @@ function renderFastFood(d, animate) {
   return `<div class="${animate ? 'panel-in' : ''} ff">
     <div class="grid items-center gap-12 lg:grid-cols-12">
       <div class="lg:col-span-6">
-        <span class="inline-flex flex-col items-start gap-1"><span class="gerad text-white" style="--h:40px" aria-hidden="true"></span><span class="ff-font text-[18px] tracking-[.12em] text-[#F2B33D]">FAST FOOD</span></span>
-        <h3 class="ff-font mt-6 text-[64px] uppercase leading-[.92] text-white sm:text-[92px]">¿Hambre?<br><span class="text-[#F2B33D]">Lo resolvemos</span><br>al momento.</h3>
-        <p class="mt-6 max-w-md text-[17px] leading-relaxed text-white/85">Hamburguesas, alitas y wraps hechos al momento con la cocina de Gerad. Para el antojo de la tarde, la reunión que se alargó o el pedido de todo el equipo.</p>
+        <span class="inline-flex flex-col items-start gap-1"><span class="gerad text-[#1E1A16]" style="--h:40px" aria-hidden="true"></span><span class="ff-font text-[18px] tracking-[.12em] text-[#D42A1E]">FAST FOOD</span></span>
+        <h3 class="ff-font mt-6 text-[64px] uppercase leading-[.92] text-[#1E1A16] sm:text-[92px]">¿Hambre?<br><span class="text-[#D42A1E]">Lo resolvemos</span><br>al momento.</h3>
+        <p class="mt-6 max-w-md text-[17px] leading-relaxed text-[#1E1A16]/80">Hamburguesas, alitas y wraps hechos al momento con la cocina de Gerad. Para el antojo de la tarde, la reunión que se alargó o el pedido de todo el equipo.</p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <button type="button" data-quote="fastfood" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]" style="background:#F2B33D;color:#242424">Hacer pedido</button>
+          <button type="button" data-quote="fastfood" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]" style="background:#D42A1E;color:#fff">Hacer pedido</button>
           <a href="${waLink('Hola Gerad Fast Food, quiero hacer un pedido.')}" target="_blank" rel="noopener" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]">WhatsApp</a>
         </div>
       </div>
       <div class="relative lg:col-span-6">
         <div class="mx-auto grid w-full max-w-[520px] grid-cols-5 items-end gap-4">
           <img src="${PH.burger}" alt="Hamburguesa con alitas y papas" class="ph col-span-3 aspect-[4/5]">
-          <div class="col-span-2 grid gap-4"><img src="${PH.wrap}" alt="Wrap de lomo" class="ph aspect-square"><p class="ff-font text-[26px] uppercase leading-[1.02] text-white">Hecho <span class="text-[#F2B33D]">al momento</span></p></div>
+          <div class="col-span-2 grid gap-4"><img src="${PH.wrap}" alt="Wrap de lomo" class="ph aspect-square"><p class="ff-font text-[26px] uppercase leading-[1.02] text-[#1E1A16]">Hecho <span class="text-[#D42A1E]">al momento</span></p></div>
         </div>
       </div>
     </div>
 
-    <div class="-mx-5 mt-14 bg-[#242424] py-4 text-white sm:-mx-8 lg:mx-[calc(50%-50vw)]" aria-hidden="true">
+    <div class="-mx-5 mt-14 bg-[#1E1A16] py-4 text-[#F6B81F] sm:-mx-8 lg:mx-[calc(50%-50vw)]" aria-hidden="true">
       <div class="ff-font mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-1 px-5 text-[22px] uppercase tracking-[.04em]">${tape}</div>
     </div>
 
     <div class="mt-14">
       <div class="flex flex-wrap items-end justify-between gap-4">
-        <h4 class="ff-font text-[48px] uppercase leading-none text-white">El menú</h4>
-        <p class="text-[15px] text-white/80">Precios y combos del día por WhatsApp.</p>
+        <h4 class="ff-font text-[48px] uppercase leading-none text-[#1E1A16]">El menú</h4>
+        <p class="text-[15px] text-[#1E1A16]/75">Precios y combos del día por WhatsApp.</p>
       </div>
-      <div class="mt-8 grid gap-5 sm:grid-cols-3">${FF_ITEMS.map((it) => `<article class="nm overflow-hidden" style="--g-neu-bg:#FFF6EC;background:#FFF6EC">
+      <div class="mt-8 grid gap-5 sm:grid-cols-3">${FF_ITEMS.map((it) => `<article class="nm flex flex-col overflow-hidden" style="--g-neu-bg:#FFF8EA;background:#FFF8EA">
           <img src="${PH[it.k]}" alt="${it.name}" class="ph aspect-[4/3]">
-          <div class="p-6">
+          <div class="flex flex-1 flex-col items-start p-6">
             <h5 class="ff-font text-[28px] uppercase leading-none text-[#242424]">${it.name}</h5>
-            <p class="mt-2 text-[15px] leading-relaxed text-[#242424]/70">${it.line}</p>
-            <a href="${waLink(`Hola Gerad Fast Food, quiero pedir: ${it.name}.`)}" target="_blank" rel="noopener" class="ff-font nm-btn mt-5 px-6 py-3 text-[18px] uppercase tracking-[.04em]" style="background:#C24D36;color:#fff">Pedir</a>
+            <p class="mt-2 mb-5 text-[15px] leading-relaxed text-[#242424]/70">${it.line}</p>
+            <a href="${waLink(`Hola Gerad Fast Food, quiero pedir: ${it.name}.`)}" target="_blank" rel="noopener" class="ff-font nm-btn mt-auto px-6 py-3 text-[18px] uppercase tracking-[.04em]" style="background:#D42A1E;color:#fff">Pedir</a>
           </div>
         </article>`).join('')}</div>
     </div>
@@ -398,7 +398,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- Secciones: cada botón abre su propia vista con su fondo ---------- */
-const VIEW_BG = { inicio: '#F6F1E7', cotizar: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#C24D36', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#FBF8F1' };
+const VIEW_BG = { inicio: '#F6F1E7', cotizar: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#F6B81F', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#FBF8F1' };
 const TITLES = { inicio: 'Gerad Catering', cotizar: 'Cotizar · Gerad Catering', nosotros: 'Nosotros · Gerad Catering', contacto: 'Contacto · Gerad Catering' };
 function route() {
   let [v, sub] = location.hash.slice(1).split('/');
