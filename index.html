@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231019">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231019">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231022">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231022">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -120,6 +120,12 @@
   body[data-page="fastfood"] [data-line] { border-color: rgba(30,26,22,.2); }
   body[data-page="fastfood"] { --g-neu-sombra: rgba(140, 90, 0, .38); --g-neu-luz: rgba(255, 236, 170, .55); }
   body[data-page="fastfood"] .nm-btn { color: #1E1A16; }
+  body[data-page="fastfood"] footer { background: #FFFFFF !important; color: #1E1A16; }
+  body[data-page="fastfood"] footer :is(.text-white, [class*="text-white/"], .gerad) { color: #1E1A16 !important; }
+  body[data-page="fastfood"] footer [class*="text-white/"] { color: rgba(30,26,22,.72) !important; }
+  body[data-page="fastfood"] footer .text-oro { color: #D42A1E !important; }
+  body[data-page="fastfood"] footer a:hover { color: #D42A1E !important; }
+  body[data-page="fastfood"] footer .border-white\/10 { border-color: rgba(30,26,22,.12) !important; }
   body[data-page="grill"] { --g-neu-sombra: rgba(0, 0, 0, .45); --g-neu-luz: rgba(255, 255, 255, .05); }
 </style>
 </head>
@@ -372,6 +378,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231019"></script>
+<script src="assets/web/sitio.js?v=202612231022"></script>
 </body>
 </html>
