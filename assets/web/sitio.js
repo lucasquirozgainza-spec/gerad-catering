@@ -333,14 +333,13 @@ function renderLightMas(d, ideal) {
     </section>
 
     <section class="mt-24 border-t pt-16 border-linea">
-      ${tit('Planes', 'Pide tu dieta día a día o deja tu semana resuelta.')}
-      <div class="mt-10 grid gap-6 md:grid-cols-2">
-        <article class="nm p-8 sm:p-10"><h5 class="ttl text-[30px] text-bosque">Plan diario</h5>
-          <p class="mt-3 text-[16px] leading-relaxed text-tinta-2">Eliges perfil y platos cada día. Ideal para empezar o para semanas cambiantes.</p></article>
-        <article class="nm p-8 sm:p-10" style="background:var(--g-bosque);--g-neu-bg:var(--g-bosque)"><h5 class="ttl text-[30px] text-marfil">Plan semanal</h5>
-          <p class="mt-3 text-[16px] leading-relaxed text-marfil/80">De lunes a viernes con el perfil que elijas, entregada cada noche en tu domicilio.</p></article>
-      </div>
-      <div class="mt-12 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between border-linea">
+      ${tit('Planes mensuales', 'Elige el plan que va con tu objetivo. El precio es por mes.')}
+      <div class="mt-10 grid gap-y-10 border-y py-10 border-linea md:grid-cols-3 md:gap-y-0">${PLANES_LIGHT.map((p, i) => `<div class="flex flex-col ${i ? 'md:border-l md:pl-10 border-linea' : ''} md:pr-10">
+          <h5 class="ttl text-[28px] text-bosque">${p.n}</h5>
+          <p class="mt-2 text-[15px] leading-relaxed text-tinta-2">${p.s}</p>
+          <p class="mt-auto pt-6 text-tinta"><span class="ttl text-[44px] leading-none text-bosque">${bs(p.bs)}</span> <span class="text-[15px] text-tinta-2">al mes</span></p>
+        </div>`).join('')}</div>
+      <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-[15px] text-tinta-2"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
         <div class="flex flex-wrap gap-3">
           <button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>
@@ -368,7 +367,7 @@ const PLANES_LIGHT = [
 ];
 const bs = (n) => 'Bs ' + n.toLocaleString('es-BO');
 $('#qPlanList').innerHTML = PLANES_LIGHT.map((p, i) => `<label class="q-plan"><input type="radio" name="plan" value="${p.id}" class="sr-only"${i === 0 ? ' checked' : ''}>
-  <span><b>${p.n}</b><small>${p.s}</small></span><span class="q-precio">${bs(p.bs)}</span></label>`).join('');
+  <span><b>${p.n}</b><small>${p.s}</small></span><span class="q-precio">${bs(p.bs)}<small class="q-mes">al mes</small></span></label>`).join('');
 const syncPlanes = () => { const on = !!$('#qDivs input[value="light"]:checked'); $('#qPlanes').hidden = !on; $('#qFechaLbl').textContent = on ? '¿Desde cuándo quieres empezar?' : 'Fecha'; };
 $('#qDivs').addEventListener('change', syncPlanes);
 // Vibración cortita al elegir plan (en Android), para que se sienta como apretar una burbuja
@@ -387,7 +386,7 @@ $('#qForm').addEventListener('submit', (e) => {
   const d = DIVS.find((x) => x.id === f.get('division'));
   const lines = [`Hola${d ? ' Gerad ' + d.name : ' Gerad'}, quiero una cotización.`, `Nombre: ${nombre}`];
   const plan = d && d.id === 'light' && PLANES_LIGHT.find((p) => p.id === f.get('plan'));
-  if (plan) lines.push(`Plan: ${plan.n} (${bs(plan.bs)})`);
+  if (plan) lines.push(`Plan: ${plan.n} (${bs(plan.bs)} al mes)`);
   if (f.get('fecha')) lines.push(`${plan ? 'Empezar desde' : 'Fecha'}: ${f.get('fecha')}`);
   if (f.get('personas')) lines.push(`Personas: ${f.get('personas')}`);
   if ((f.get('ubicacion') || '').trim()) lines.push(`Ubicación: ${f.get('ubicacion').trim()}`);
