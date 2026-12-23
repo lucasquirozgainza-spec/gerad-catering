@@ -121,10 +121,10 @@ function renderBento() {
 }
 
 function renderTabs() {
-  // Color de cada pestaña según el fondo de la cocina abierta: oscuro (Grill), mostaza (Fast Food) o claro (las demás)
-  const tc = (d) => current === 'grill' ? d.d : current === 'fastfood' ? (d.id === 'fastfood' ? d.l : '#1E1A16') : d.l;
+  // Color de la línea: el de la cocina abierta, ajustado a su fondo (Grill es oscuro)
+  const tc = (d) => current === 'grill' ? d.d : d.l;
   $('#tabs').innerHTML = DIVS.map((d) => `<button type="button" role="tab" id="tab-${d.id}" aria-controls="panel" aria-selected="${d.id === current}" tabindex="${d.id === current ? 0 : -1}" data-tab="${d.id}" data-acc
-    class="tab relative shrink-0 text-[19px] font-semibold" style="--acc-l:${d.l};--acc-d:${d.d};--tc:${tc(d)}">${d.name}</button>`).join('');
+    class="tab relative shrink-0 text-[16px] font-semibold" style="--acc-l:${d.l};--acc-d:${d.d};--tc:${tc(d)}">${d.name}</button>`).join('');
   moveInk();
 }
 // La línea baja se desliza hasta la pestaña elegida y toma su color

@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231118">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231118">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231123">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231123">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -72,9 +72,9 @@
     box-shadow: 0 24px 48px -20px rgba(20, 14, 6, .55); }
   .tape-go { transition: color .2s; }
   .tape-go:hover { color: var(--g-oro, #C9A45C); }
-  /* Barra de cocinas: centrada, cada pestaña con su color y una línea que se desliza a la elegida */
-  #tabs .tab { padding-bottom: 16px; color: color-mix(in srgb, var(--tc) 62%, transparent); transition: color .25s; }
-  #tabs .tab:hover, #tabs .tab[aria-selected="true"] { color: var(--tc); }
+  /* Barra de cocinas: a la derecha, un solo color y una línea que se desliza a la elegida con el color de esa cocina */
+  #tabs .tab { padding-bottom: 12px; color: inherit; opacity: .5; transition: opacity .25s; }
+  #tabs .tab:hover, #tabs .tab[aria-selected="true"] { opacity: 1; }
   #tabs .tab::after { display: none; }
   .tabs-wrap { padding-bottom: 0; }
   .tab-ink { position: absolute; bottom: 0; left: 0; height: 3px; width: 0; border-radius: 3px; background: var(--g-bosque);
@@ -238,13 +238,12 @@
 <!-- ============ DETALLE DINÁMICO ============ -->
 <section id="detalle" data-view="division" hidden class="pb-14 pt-6 lg:pb-20 lg:pt-8">
   <div class="mx-auto max-w-7xl px-5 sm:px-8">
-    <div class="tabbar border-b lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-end" data-line>
-      <a href="#divisiones" class="view-muted mb-3 inline-block text-[14px] font-semibold transition hover:opacity-100 lg:mb-0 lg:pb-4">Todas las cocinas</a>
+    <div class="tabbar flex flex-col gap-2 border-b lg:flex-row lg:items-end lg:justify-between" data-line>
+      <a href="#divisiones" class="view-muted text-[14px] font-semibold transition hover:opacity-100 lg:pb-3">Todas las cocinas</a>
       <div class="tabs-wrap no-scrollbar relative -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-        <div id="tabs" role="tablist" aria-label="Nuestras cocinas" class="flex gap-9 lg:justify-center"></div>
+        <div id="tabs" role="tablist" aria-label="Nuestras cocinas" class="flex gap-7"></div>
         <span id="tabInk" class="tab-ink" aria-hidden="true"></span>
       </div>
-      <span class="hidden lg:block" aria-hidden="true"></span>
     </div>
     <div id="panel" role="tabpanel" tabindex="-1" class="mt-10 outline-none"></div>
     <div id="extra"></div>
@@ -387,6 +386,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231118"></script>
+<script src="assets/web/sitio.js?v=202612231123"></script>
 </body>
 </html>
