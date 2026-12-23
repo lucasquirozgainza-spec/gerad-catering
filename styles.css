@@ -1742,3 +1742,12 @@ body.fin-dragging .a-main::after { content: 'Suelta el extracto aquí'; position
 .kds:not(.kds--login) .kds__nums span { text-transform: none; letter-spacing: 0; font-size: clamp(12px, 1vw, 16px); }
 .kboard__t thead th { font-size: .5em; }
 .kspec { font-size: calc(var(--fs) * .5); max-height: 42%; }
+
+/* Cocina: cuenta regresiva del próximo evento */
+.kds__evt { display: grid; justify-items: center; padding: 6px 18px; border-radius: 999px; background: #FBF6EC; box-shadow: inset 2px 2px 5px rgba(112, 92, 58, .12), inset -2px -2px 5px rgba(255, 255, 255, .9); white-space: nowrap; max-width: 26vw; }
+.kds__evt b { font-size: clamp(20px, 2vw, 30px); font-weight: 800; color: #8A6D3A; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.kds__evt span { font-size: 12px; color: #7A6440; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@container (max-width: 820px) { .kds__evt span { display: none; } }
+.cfg-evt { display: grid; grid-template-columns: 1fr 160px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+@media (max-width: 560px) { .cfg-evt { grid-template-columns: 1fr auto; } .cfg-evt input[type=date] { grid-column: 1; } }
+.kds__head:has(.kds__evt) { grid-template-columns: auto minmax(0, 1fr) auto auto; }

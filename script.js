@@ -67,6 +67,9 @@
     adminCodes: ['GERAD-ADMIN'],
   };
   const ADMIN_CODES = CONFIG.adminCodes;
+  // Eventos próximos (se cargan en Configuración): días que faltan, en hora de Bolivia
+  const evtDays = (f) => { const n = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/La_Paz' })); n.setHours(0, 0, 0, 0); const [y, m, d] = String(f).split('-').map(Number); return Math.round((new Date(y, m - 1, d) - n) / 864e5); };
+  const nextEvents = () => (CONFIG.eventos || []).filter((e) => e && e.nombre && /^\d{4}-\d\d-\d\d$/.test(e.fecha || '') && evtDays(e.fecha) >= 0).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const WORKER_ROUTES = ['inicio', 'menu', 'carrito', 'postre', 'pago', 'comprobante', 'confirmacion', 'historial', 'editar', 'reporte'];
 
   /* ---------- Semana de servicio (fechas reales, hora de Bolivia) ----------
@@ -854,6 +857,8 @@
       <header class="kds__head">
         <div class="kds__brand"><img src="assets/logo-gerad.png" alt="Gerad" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}</span></div></div>
         <div class="kds__nums"><div><b>${nL}</b><span>almuerzos</span></div>${nS ? `<div><b>${nS}</b><span>postres</span></div>` : ''}<div><b>${ready}<small>/${nL + nS}</small></b><span>listos</span></div><div><b>${CONFIG.deadline}</b><span>cierre</span></div></div>
+        ${(() => { const ev = nextEvents(); if (!ev.length) return ''; const e = ev[0], d = evtDays(e.fecha), more = ev.length - 1;
+          return `<div class="kds__evt" title="${esc(ev.map((x) => `${x.nombre}: ${x.fecha}`).join('\n'))}"><b>${d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `${d} días`}</b><span>${d > 1 ? 'faltan para ' : ''}${esc(e.nombre)}${more ? ` · y ${more} ${more === 1 ? 'evento' : 'eventos'} más` : ''}</span></div>`; })()}
         <div class="kds__end"><div class="kds__live"><i></i><b>En vivo</b> <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
         <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${state.kdsSound !== false}" title="${state.kdsSound !== false ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound !== false ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div></div>
       </header>
@@ -1483,6 +1488,12 @@
         <button class="btn btn--ghost btn--sm" data-act="pw-change">${ico('edit')} Cambiar mi contraseña</button>
       </section>
       <section class="card pad cfg__card">
+        <h2 class="h3">${ico('cal')} Eventos próximos</h2>
+        <p class="hint" style="margin-top:-4px">Se muestran en la pantalla de cocina: «Faltan 12 días para…».</p>
+        ${(CONFIG.eventos || []).map((e, i) => `<div class="cfg-evt"><input class="input" aria-label="Nombre del evento" placeholder="Ej.: Cena de fin de año Tigo" data-evt="${i}.nombre" value="${esc(e.nombre || '')}"><input class="input" type="date" aria-label="Fecha del evento" data-evt="${i}.fecha" value="${esc(e.fecha || '')}"><button class="icon-btn" data-act="evt-rm" data-i="${i}" aria-label="Quitar evento" title="Quitar evento">${ico('x')}</button></div>`).join('')}
+        <button class="btn btn--ghost btn--sm" data-act="evt-add">${ico('plus')} Añadir evento</button>
+      </section>
+      <section class="card pad cfg__card">
         <h2 class="h3">${ico('info')} Aviso en el portal</h2>
         <div class="field"><label for="c-av">Mensaje para los trabajadores (déjalo vacío para no mostrar nada)</label><input id="c-av" class="input" data-cfg="aviso" value="${esc(CONFIG.aviso || '')}" placeholder="Ej.: El servicio de almuerzo vuelve el lunes 26 de enero"></div>
       </section>
@@ -1779,6 +1790,8 @@
         break;
       }
       case 'soon': toast(el.dataset.msg || 'Disponible pronto.', 'info'); break;
+      case 'evt-add': (CONFIG.eventos ||= []).push({ nombre: '', fecha: '' }); state.cfgDirty = true; render(true); break;
+      case 'evt-rm': (CONFIG.eventos || []).splice(+t.dataset.i, 1); state.cfgDirty = true; render(true); break;
       case 'cfg-save': saveConfig().then(() => { toast('Configuración guardada'); reload(); }).catch((er) => toast(errMsg(er), 'info')); break;
       case 'copy': try { navigator.clipboard.writeText(el.dataset.v).then(() => toast('Código copiado'), () => toast(`Código: ${el.dataset.v}`, 'info')); } catch { toast(`Código: ${el.dataset.v}`, 'info'); } break;
       case 'rv-tab': state.rvTab = el.dataset.v; state.rvSel = null; render(true); break;
@@ -2031,6 +2044,7 @@
       state.catQ = t.value; const kind = state.catKind || 'plato'; const q = t.value.toLowerCase();
       const g = document.getElementById('catGrid'); if (g) g.innerHTML = catCards(CATALOG.filter((c) => c.type === kind && (!q || c.name.toLowerCase().includes(q))));
     }
+    if (t.dataset.evt) { const [i, f] = t.dataset.evt.split('.'); const e = (CONFIG.eventos || [])[+i]; if (e) { e[f] = t.value; state.cfgDirty = true; } }
     if (t.dataset.cfg) {
       const path = t.dataset.cfg.split('.'); let o = CONFIG; while (path.length > 1) o = o[path.shift()];
       o[path[0]] = t.type === 'number' ? Math.max(0, Math.min(50, +t.value || 0)) : t.value; state.cfgDirty = true;
