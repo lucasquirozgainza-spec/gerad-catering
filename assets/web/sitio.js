@@ -122,7 +122,7 @@ function renderBento() {
 
 function renderTabs() {
   $('#tabs').innerHTML = DIVS.map((d) => `<button type="button" role="tab" id="tab-${d.id}" aria-controls="panel" aria-selected="${d.id === current}" tabindex="${d.id === current ? 0 : -1}" data-tab="${d.id}" ${accStyle(d)}
-    class="tab relative shrink-0 pb-2 text-[17px] font-semibold text-carbon/45 transition hover:text-carbon">${d.name}</button>`).join('');
+    class="tab relative shrink-0 pb-2.5 text-[20px] font-semibold text-carbon/60 transition hover:text-carbon">${d.name}</button>`).join('');
 }
 
 /* Contenido de "Explorar": la necesidad, la historia y las imágenes de cada división */

@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231101">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231101">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231104">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231104">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -88,7 +88,7 @@
   .ph { object-fit: cover; border-radius: var(--g-r-web); }
   .ttl { font-family: var(--g-f-titulo); font-weight: 600; letter-spacing: -.01em; line-height: var(--g-lh-titulo); }
   /* Pestañas y panel */
-  .tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform var(--g-t-normal); }
+  .tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform var(--g-t-normal); }
   .tab[aria-selected="true"]::after { transform: scaleX(1); }
   .panel-in { animation: panelIn .3s ease both; }
   @keyframes panelIn { from { opacity: 0; } to { opacity: 1; } }
@@ -125,12 +125,12 @@
   #quote { box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .45); }
   .tab[aria-selected="true"] { color: var(--acc); }
   body[data-page="grill"] #detalle { color: var(--g-sobre-oscuro); }
-  body[data-page="grill"] #detalle .tab { color: rgba(245,241,234,.5); }
+  body[data-page="grill"] #detalle .tab { color: rgba(245,241,234,.65); }
   body[data-page="grill"] #detalle .tab[aria-selected="true"] { color: #E9D9BF; }
   body[data-page="grill"] [data-line] { border-color: rgba(255,255,255,.15); }
   .ff-font { font-family: "Anton", "Impact", "Arial Narrow", sans-serif; font-weight: 400; }
   body[data-page="fastfood"] #detalle { color: #1E1A16; }
-  body[data-page="fastfood"] #detalle .tab { color: rgba(30,26,22,.6); }
+  body[data-page="fastfood"] #detalle .tab { color: rgba(30,26,22,.7); }
   body[data-page="fastfood"] #detalle .tab[aria-selected="true"] { color: #D42A1E; }
   body[data-page="fastfood"] #detalle .tab::after { background: #D42A1E; }
   body[data-page="fastfood"] [data-line] { border-color: rgba(30,26,22,.2); }
@@ -233,10 +233,10 @@
 </div></section>
 
 <!-- ============ DETALLE DINÁMICO ============ -->
-<section id="detalle" data-view="division" hidden class="py-14 lg:py-20">
+<section id="detalle" data-view="division" hidden class="pb-14 pt-6 lg:pb-20 lg:pt-8">
   <div class="mx-auto max-w-7xl px-5 sm:px-8">
     <div class="flex flex-col gap-5 border-b pb-5 lg:flex-row lg:items-end lg:justify-between" data-line>
-      <a href="#divisiones" class="view-muted text-sm font-semibold transition hover:opacity-100">Todas las cocinas</a>
+      <a href="#divisiones" class="view-muted text-[15px] font-semibold transition hover:opacity-100">Todas las cocinas</a>
       <div id="tabs" role="tablist" aria-label="Nuestras cocinas" class="no-scrollbar -mx-5 flex gap-8 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0"></div>
     </div>
     <div id="panel" role="tabpanel" tabindex="-1" class="mt-10 outline-none"></div>
@@ -380,6 +380,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231101"></script>
+<script src="assets/web/sitio.js?v=202612231104"></script>
 </body>
 </html>
