@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231203">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231203">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231208">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231208">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -88,6 +88,14 @@
   .lm-ruta h5 { font-family: var(--font-serif); font-size: 26px; color: var(--g-bosque); line-height: 1.1; }
   .lm-ruta p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--g-tinta-2, #5b5b55); }
   @media (min-width: 640px) { .lm-ruta { grid-template-columns: repeat(3, 1fr); } }
+  /* Planes de Gerad Light dentro de la ventana de cotizar */
+  .q-plan { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 22px; cursor: pointer;
+    background: var(--g-neu-bg); box-shadow: var(--g-neu-alto-sm); transition: box-shadow .2s; }
+  .q-plan:has(:checked) { box-shadow: var(--g-neu-hundido); }
+  .q-plan:has(:focus-visible) { box-shadow: var(--g-neu-hundido), var(--g-foco); }
+  .q-plan b { display: block; font-size: 15px; color: var(--g-bosque); }
+  .q-plan small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--g-tinta-2, #5b5b55); }
+  .q-plan .q-precio { flex-shrink: 0; font-family: var(--font-serif); font-size: 22px; color: var(--g-bosque); white-space: nowrap; }
   /* Navegación */
   .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-cta);
     padding: 10px 16px; font-size: 14px; font-weight: 600; transition: box-shadow var(--g-t-normal); }
@@ -379,6 +387,10 @@
       <legend class="mb-3 text-sm font-semibold">Servicio</legend>
       <div id="qDivs" class="grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
     </fieldset>
+    <fieldset id="qPlanes" class="mt-6" hidden>
+      <legend class="mb-3 text-sm font-semibold">Elige tu plan</legend>
+      <div id="qPlanList" class="grid gap-2.5"></div>
+    </fieldset>
     <div class="mt-5 grid gap-4 sm:grid-cols-2">
       <label class="grid gap-2 text-sm font-semibold">Nombre
         <input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre">
@@ -402,6 +414,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231203"></script>
+<script src="assets/web/sitio.js?v=202612231208"></script>
 </body>
 </html>

@@ -359,8 +359,20 @@ mobBtn.addEventListener('click', () => setMob(mob.hidden));
 
 /* ---------- Cotizar ---------- */
 const dlg = $('#quote');
+// Planes de Gerad Light: aparecen al elegir Light en la ventana
+const PLANES_LIGHT = [
+  { id: 'normal', n: 'Plan Normal', s: 'Porciones normales o recomendadas.', bs: 1250 },
+  { id: 'light', n: 'Plan Light o dieta', s: 'Porciones de adelgazamiento.', bs: 900 },
+  { id: 'proteina', n: 'Plan Alto en proteína', s: 'Proteínas y carbohidratos para aumentar masa muscular.', bs: 1350 },
+];
+const bs = (n) => 'Bs ' + n.toLocaleString('es-BO');
+$('#qPlanList').innerHTML = PLANES_LIGHT.map((p, i) => `<label class="q-plan"><input type="radio" name="plan" value="${p.id}" class="sr-only"${i === 0 ? ' checked' : ''}>
+  <span><b>${p.n}</b><small>${p.s}</small></span><span class="q-precio">${bs(p.bs)}</span></label>`).join('');
+const syncPlanes = () => { const on = !!$('#qDivs input[value="light"]:checked'); $('#qPlanes').hidden = !on; };
+$('#qDivs').addEventListener('change', syncPlanes);
 function openQuote(id) {
   const r = id && $(`#qDivs input[value="${id}"]`); if (r) r.checked = true;
+  syncPlanes();
   $('#qErr').classList.add('hidden');
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 }
@@ -371,12 +383,14 @@ $('#qForm').addEventListener('submit', (e) => {
   if (!nombre) { $('#qErr').classList.remove('hidden'); e.target.nombre.focus(); return; }
   const d = DIVS.find((x) => x.id === f.get('division'));
   const lines = [`Hola${d ? ' Gerad ' + d.name : ' Gerad'}, quiero una cotización.`, `Nombre: ${nombre}`];
+  const plan = d && d.id === 'light' && PLANES_LIGHT.find((p) => p.id === f.get('plan'));
+  if (plan) lines.push(`Plan: ${plan.n} (${bs(plan.bs)})`);
   if (f.get('empresa')) lines.push(`Empresa: ${f.get('empresa')}`);
   if (f.get('fecha')) lines.push(`Fecha: ${f.get('fecha')}`);
   if (f.get('personas')) lines.push(`Personas: ${f.get('personas')}`);
   if ((f.get('mensaje') || '').trim()) lines.push(`Detalle: ${f.get('mensaje').trim()}`);
   window.open(waLink(lines.join('\n')), '_blank', 'noopener');
-  dlg.close(); e.target.reset();
+  dlg.close(); e.target.reset(); syncPlanes();
 });
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
