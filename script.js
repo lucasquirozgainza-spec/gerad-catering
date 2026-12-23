@@ -256,7 +256,7 @@
       await DB.config(); buildWeek(CONFIG.deadline);
       await Promise.all([DB.catalog(), DB.companies()]);
       await DB.menu();
-      if (state.session === 'worker') await DB.worker(); else await DB.staff();
+      if (state.session === 'worker') await DB.worker(); else if (ME?.rol !== 'finanzas') await DB.staff();
     },
     async upload(bucket, file, name) {
       const path = `${ME.id}/${Date.now().toString(36)}-${name || 'archivo'}`;
@@ -873,6 +873,15 @@
       ['admin-comprobantes', 'Comprobantes', 'receipt'], ['admin-empresas', 'Empresas', 'building'], ['admin-menus', 'Menús', 'book'],
     ];
     const rc = reviewCount();
+    const finNav = `<a href="#admin-finanzas"${route === 'admin-finanzas' ? ' aria-current="page"' : ''}>${ico('wallet')}Finanzas${window.GeradFin?.badge() ? `<span class="badge">${window.GeradFin.badge()}</span>` : ''}</a>`;
+    if (ME?.rol === 'finanzas') return `<div class="a-shell">
+      <aside class="a-side">
+        <div class="a-side__brand">${logo().replace('href="#inicio"', 'href="#admin-finanzas"')}<span class="a-side__sub">Finanzas</span></div>
+        <nav class="a-nav" aria-label="Panel"><span class="a-nav__lbl">Finanzas</span>${finNav}</nav>
+        <div class="a-side__foot"><span class="avatar">${esc(initials(`${ME.nombre || ''} ${ME.apellido || ''}`) || 'FI')}</span><div><b>Finanzas</b><span>Gerad Catering</span></div><button class="icon-btn" data-act="admin-logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('logout')}</button></div>
+      </aside>
+      <main class="a-main view">${html}</main>
+    </div>`;
     return `<div class="a-shell">
       <aside class="a-side">
         <div class="a-side__brand">${logo().replace('href="#inicio"', 'href="#admin-dashboard"')}<span class="a-side__sub">Panel de administración</span></div>
@@ -881,6 +890,8 @@
           ${nav.slice(0, 4).map(([r, t, i]) => `<a href="#${r}"${r === route ? ' aria-current="page"' : ''}>${ico(i)}${t}${r === 'admin-comprobantes' && rc ? `<span class="badge">${rc}</span>` : ''}${r === 'admin-pedidos' && LIVE.claims.some((c) => c.status === 'abierto') ? `<span class="badge">${LIVE.claims.filter((c) => c.status === 'abierto').length}</span>` : ''}</a>`).join('')}
           <span class="a-nav__lbl">Gestión</span>
           ${nav.slice(4).map(([r, t, i]) => `<a href="#${r}"${r === route || (r === 'admin-empresas' && route === 'admin-trabajadores') ? ' aria-current="page"' : ''}>${ico(i)}${t}</a>`).join('')}
+          <span class="a-nav__lbl">Finanzas</span>
+          ${finNav}
           <span class="a-nav__lbl">Almacén</span>
           <a href="#admin-inventario"${route === 'admin-inventario' ? ' aria-current="page"' : ''}>${ico('box')}Inventario${window.GeradInv?.badge() ? `<span class="badge">${window.GeradInv.badge()}</span>` : ''}</a>
           <span class="a-nav__lbl">Gerad</span>
@@ -1440,10 +1451,10 @@
         <h2 class="h3">${ico('users')} Accesos</h2>
         <div class="cfg__codes">${COMPANIES.map((c) => `<div><span class="code">${esc(c.code)}</span><span class="muted small">Trabajadores · ${esc(c.name)}</span></div>`).join('')}</div>
         <p class="hint">Los trabajadores se registran con el código de su empresa (se crean en Empresas).</p>
-        <span class="label" style="margin-top:10px">Administración</span>
-        <div class="cfg__codes">${(LIVE.access || []).filter((a) => a.rol === 'admin').map((a) => `<div><span class="code" style="letter-spacing:0">${esc(a.email)}</span><span class="muted small">Administración</span>${a.email !== ME?.email ? `<button class="linkbtn" data-act="acc-pw" data-v="${esc(a.email)}">Contraseña</button><button class="linkbtn" data-act="acc-rm" data-v="${esc(a.email)}">Quitar</button>` : ''}</div>`).join('')}</div>
+        <span class="label" style="margin-top:10px">Administración y finanzas</span>
+        <div class="cfg__codes">${(LIVE.access || []).filter((a) => a.rol === 'admin' || a.rol === 'finanzas').map((a) => `<div><span class="code" style="letter-spacing:0">${esc(a.email)}</span><span class="muted small">${a.rol === 'finanzas' ? 'Solo finanzas' : 'Administración'}</span>${a.email !== ME?.email ? `<button class="linkbtn" data-act="acc-pw" data-v="${esc(a.email)}">Contraseña</button><button class="linkbtn" data-act="acc-rm" data-v="${esc(a.email)}">Quitar</button>` : ''}</div>`).join('')}</div>
         <button class="btn btn--ghost btn--sm" data-act="acc-new">${ico('plus')} Agregar acceso</button>
-        <p class="hint">Tú pones el correo y la contraseña; con esa cuenta se entra al panel, a la cocina y al menú.</p>
+        <p class="hint">Tú pones el correo y la contraseña. Administración entra a todo; la cuenta de finanzas solo ve Finanzas.</p>
       </section>
       <section class="card pad cfg__card">
         <h2 class="h3">${ico('shield')} Mi cuenta</h2>
@@ -1470,6 +1481,7 @@
     'admin-empresas': () => aShell('admin-empresas', vEmpresas()), 'admin-trabajadores': () => aShell('admin-empresas', vEmpresas()),
     'admin-menus': () => aShell('admin-menus', vMenus()), 'admin-config': () => aShell('admin-config', vConfig()),
     'admin-inventario': () => aShell('admin-inventario', vInventario()),
+    'admin-finanzas': () => aShell('admin-finanzas', window.GeradFin ? window.GeradFin.view() : '<p class="muted">Cargando finanzas…</p>'),
   };
   const route = () => { const h = location.hash.slice(1); return ROUTES[h] ? h : 'acceso'; };
   const go = (r) => { if (location.hash.slice(1) === r) render(); else location.hash = r; };
@@ -1481,6 +1493,7 @@
     const admin = r.startsWith('admin-');
     // Cada interfaz exige su sesión: sin código válido, vuelve a su pantalla de acceso
     const isAdm = ME?.rol === 'admin';
+    if (ME?.rol === 'finanzas' && r !== 'admin-finanzas') { location.replace('#admin-finanzas'); return; } // la cuenta de finanzas solo ve su módulo
     if ((admin || r === 'cocina') && state.session !== 'admin' && isAdm) { setMode('admin').then(() => render()); return; }
     if (admin && state.session !== 'admin') { location.replace('#admin'); return; }
     if (r === 'elegir' && !isAdm) { location.replace('#acceso'); return; }
@@ -1821,12 +1834,12 @@
           onSubmit: () => {} });
         break;
       }
-      case 'acc-new': openModal({ title: 'Agregar administrador', submit: 'Agregar',
-        body: `<div class="field"><label for="acN">Nombre</label><input id="acN" name="first" class="input" required></div><div class="field"><label for="acL">Apellido</label><input id="acL" name="last" class="input"></div><div class="field"><label for="acE">Correo</label><input id="acE" name="email" type="email" class="input" autocomplete="off" required></div><div class="field"><label for="acP">Contraseña</label><span class="pw"><input id="acP" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`,
+      case 'acc-new': openModal({ title: 'Agregar acceso', submit: 'Agregar',
+        body: `<div class="field"><label for="acR">Acceso</label><select id="acR" name="rol" class="select"><option value="admin">Administración (todo el panel)</option><option value="finanzas">Solo finanzas</option></select></div><div class="field"><label for="acN">Nombre</label><input id="acN" name="first" class="input" required></div><div class="field"><label for="acL">Apellido</label><input id="acL" name="last" class="input"></div><div class="field"><label for="acE">Correo</label><input id="acE" name="email" type="email" class="input" autocomplete="off" required></div><div class="field"><label for="acP">Contraseña</label><span class="pw"><input id="acP" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`,
         onSubmit: (fd) => { const email = String(fd.get('email') || '').trim().toLowerCase(), pass = String(fd.get('password') || ''), first = String(fd.get('first') || '').trim(), last = String(fd.get('last') || '').trim();
           if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Revisa el correo', 'info'); return false; }
           if (pass.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', 'info'); return false; }
-          SB.rpc('admin_dar_acceso', { p_email: email, p_clave: pass }).then(async ({ data, error }) => {
+          SB.rpc('admin_dar_acceso', { p_email: email, p_clave: pass, p_rol: String(fd.get('rol') || 'admin') }).then(async ({ data, error }) => {
             if (error) throw error;
             if (data === 'nuevo') { // la cuenta no existe: se crea aquí con la contraseña elegida, sin tocar tu sesión
               const tmp = window.supabase.createClient(SBC.url, SBC.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'gerad-alta' } });
@@ -1838,7 +1851,7 @@
       case 'acc-pw': { const em = el.dataset.v; openModal({ title: 'Nueva contraseña', submit: 'Guardar',
         body: `<p class="muted small" style="margin:0 0 12px">${esc(em)}</p><div class="field"><label for="acP2">Contraseña nueva</label><span class="pw"><input id="acP2" name="password" type="password" class="input" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"><button type="button" class="pw__eye" data-act="pw-eye" aria-label="Mostrar contraseña">${ico('eye')}</button></span></div>`,
         onSubmit: (fd) => { const pass = String(fd.get('password') || ''); if (pass.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', 'info'); return false; }
-          SB.rpc('admin_dar_acceso', { p_email: em, p_clave: pass }).then(({ error }) => { if (error) throw error; toast('Contraseña cambiada'); }).catch((er) => toast(errMsg(er), 'info')); } }); break; }
+          SB.rpc('admin_dar_acceso', { p_email: em, p_clave: pass, p_rol: (LIVE.access || []).find((a) => a.email === em)?.rol || 'admin' }).then(({ error }) => { if (error) throw error; toast('Contraseña cambiada'); }).catch((er) => toast(errMsg(er), 'info')); } }); break; }
       case 'acc-rm': { const em = el.dataset.v; SB.rpc('admin_quitar_acceso', { p_email: em }).then(({ error }) => { if (error) throw error; toast('Acceso quitado: ahora es una cuenta de cliente', 'info'); return reload(); }).catch((er) => toast(errMsg(er), 'info')); break; }
       case 'w-toggle': {
         const w = WORKERS.find((x) => x.id === id); if (!w) break;
@@ -2115,10 +2128,10 @@
     if (prof.estado !== 'Activo') { await logout(true); state.loginErr = 'Tu cuenta está desactivada. Habla con Gerad.'; return 'acceso'; }
     ME = prof; state.loginErr = ''; state.loginMsg = '';
     state.worker = { first: prof.nombre, last: prof.apellido, email: prof.email, cid: prof.empresa_id, code: '' };
-    state.session = prof.rol === 'trabajador' ? 'worker' : prof.rol === 'admin' ? 'admin' : 'cocina';
+    state.session = prof.rol === 'trabajador' ? 'worker' : prof.rol === 'admin' || prof.rol === 'finanzas' ? 'admin' : 'cocina';
     await DB.all(); listen();
     state.day = firstOpenDay(); state.meDay = 0;
-    return state.session === 'worker' ? 'menu' : state.session === 'admin' ? 'admin-dashboard' : 'cocina';
+    return state.session === 'worker' ? 'menu' : prof.rol === 'finanzas' ? 'admin-finanzas' : state.session === 'admin' ? 'admin-dashboard' : 'cocina';
   }
   async function setMode(m) {
     if (state.session === m) return;
@@ -2178,6 +2191,6 @@
   }
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
   // Herramientas compartidas con el módulo de inventario (inventario.js)
-  window.__gerad = { rerender: () => render(true), toast, ico, esc, aTop, chip, miles, initials, saveFile, libsPDF, loadScript, live: () => LIVE, liveSave: () => { liveSave(); if (ME?.rol === 'admin') DB.saveDoc('conciliacion', LIVE.recon).catch((e) => toast(errMsg(e), 'info')); }, pays: allPays, db: DB, sb: SB, me: () => ME, signed: (b, p) => DB.signed(b, p) };
+  window.__gerad = { openModal, closeModal, rerender: () => render(true), toast, ico, esc, aTop, chip, miles, initials, saveFile, libsPDF, loadScript, live: () => LIVE, liveSave: () => { liveSave(); if (ME?.rol === 'admin') DB.saveDoc('conciliacion', LIVE.recon).catch((e) => toast(errMsg(e), 'info')); }, pays: allPays, db: DB, sb: SB, me: () => ME, signed: (b, p) => DB.signed(b, p) };
   render();
 }
