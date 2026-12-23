@@ -294,10 +294,10 @@ function renderGrillMas() {
   const red = (n, u) => `<a href="${u}" target="_blank" rel="noopener" aria-label="Gerardo Pedraza en ${n}" class="nm-btn px-6 py-3.5 text-[15px]">${n}</a>`;
   return `
     <section class="mt-20 grid items-center gap-12 border-t pt-16 ${L} lg:grid-cols-12 lg:gap-16">
-      <div class="lg:col-span-5">
-        <img src="assets/web/gp-cortes.jpg" alt="Cortes a la parrilla sobre brasas de leña" class="ph aspect-[4/5] w-full" style="border-radius:28px;box-shadow:0 30px 60px -26px rgba(0,0,0,.7)">
+      <div class="lg:col-span-6">
+        <img src="assets/web/gp-vaca.jpg" alt="Gerardo Pedraza asando una vaca entera" class="ph aspect-[4/3] w-full" style="border-radius:28px;object-position:42% 30%;box-shadow:0 30px 60px -26px rgba(0,0,0,.7)">
       </div>
-      <div class="lg:col-span-7">
+      <div class="lg:col-span-6">
         <p class="font-serif text-[20px] italic ${A}">El chef asador</p>
         ${h4('Gerardo Pedraza')}
         <p class="mt-6 text-[17px] leading-[1.8] ${B}">Gerardo vive el fuego como un oficio. Elige cada corte, prende la leña con tiempo y cuida cada pieza hasta que está en su punto. Asado a la cruz, a la parrilla o al disco, siempre con carne de primera y el sabor de las brasas.</p>
@@ -307,6 +307,7 @@ function renderGrillMas() {
 
     <section class="mt-24">
       ${h4('Una experiencia premium')}
+      <img src="assets/web/gp-cortes.jpg" alt="Cortes a la parrilla sobre brasas de leña" class="ph mt-10 aspect-[21/9] w-full" style="border-radius:28px;object-position:center 45%">
       <div class="mt-10 grid gap-y-10 border-y py-10 ${L} md:grid-cols-3 md:gap-y-0">
         ${[['Carne de primera', 'Cortes seleccionados uno por uno, con la grasa y la maduración justas para que cada pieza salga jugosa y sabrosa.'],
            ['Fuego a la vista', 'Costillar a la cruz, parrilla y brasas de leña frente a tus invitados. El asado también es el espectáculo.'],
@@ -318,13 +319,14 @@ function renderGrillMas() {
 
     <section class="mt-24 overflow-hidden border ${L} p-8 sm:p-12" style="border-radius:32px;background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,0))">
       <div class="grid items-center gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-7">
+        <picture class="mx-auto block w-40 sm:w-44 lg:col-span-2 lg:mx-0 lg:w-full lg:max-w-[150px]"><source srcset="assets/web/gp-logo.webp" type="image/webp"><img src="assets/web/gp-logo.png" alt="Logo de Gerardo Pedraza Asador" class="block h-auto w-full"></picture>
+        <div class="text-center lg:col-span-5 lg:pl-4 lg:text-left">
           ${h4('Sigue a Gerardo')}
           <p class="mt-4 text-[17px] leading-relaxed ${B}">Mira sus asados, sus cortes y los eventos que arma cada semana.</p>
           <p class="mt-3 text-[15px] ${A}">Búscalo como <span class="font-serif text-[19px] italic">Gerardo Pedraza</span> en Instagram, TikTok y Facebook.</p>
         </div>
         <div class="flex flex-col gap-4 lg:col-span-5 lg:items-end">
-          <div class="flex flex-wrap gap-3 lg:justify-end">${red('Instagram', GERARDO.instagram)}${red('TikTok', GERARDO.tiktok)}${red('Facebook', GERARDO.facebook)}</div>
+          <div class="flex flex-wrap justify-center gap-3 lg:flex-nowrap lg:justify-end">${red('Instagram', GERARDO.instagram)}${red('TikTok', GERARDO.tiktok)}${red('Facebook', GERARDO.facebook)}</div>
         </div>
       </div>
     </section>`;
