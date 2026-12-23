@@ -1874,3 +1874,27 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .ktot small { display: block; font-size: .5em; color: #6E5A36; margin-top: .1em; }
 .kevt { flex-basis: clamp(170px, 18cqw, 400px); }
 .ktot small { font-size: .62em; }
+/* Filas alternadas suaves */
+.kboard__t tbody tr:nth-child(even):not(.kb-sum) th, .kboard__t tbody tr:nth-child(even):not(.kb-sum) td { background-color: #F6F3EE; }
+.kboard__t tbody tr:nth-child(even):not(.kb-sum) .kb-sp { background-color: #F3EAD7; }
+.kboard__t tbody tr:nth-child(even):not(.kb-sum) .kb-tot { background-color: #E9EFEB; }
+.kboard__t tbody td, .kboard__t tbody th { border-bottom-color: transparent; }
+/* Especiales por empresa: tabla ordenada (empresa · cantidad · plato · detalle) */
+.ksp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 1.4em; }
+.ksp-t { width: 100%; border-collapse: collapse; }
+.ksp-t th, .ksp-t td { padding: .12em .3em; text-align: left; vertical-align: baseline; line-height: 1.1; }
+.ksp-t tr.ksp-first th, .ksp-t tr.ksp-first td { border-top: 1px solid #EADFC7; padding-top: .25em; }
+.ksp-t tr.ksp-first:first-child th, .ksp-t tr.ksp-first:first-child td { border-top: 0; }
+.ksp-t th { font-size: .72em; font-weight: 800; color: #8A6D3A; white-space: nowrap; width: 1%; padding-right: .6em; }
+.ksp-q { font-weight: 800; color: #8A6D3A; width: 1%; text-align: right !important; }
+.ksp-d { font-weight: 800; color: #14271C; white-space: nowrap; }
+.ksp-n { font-weight: 800; color: #B03C28; }
+.kfoot .kspec { font-size: calc(var(--fs) * .62); }
+.kfoot .kspec h2 { font-size: .5em; }
+/* Evento más llamativo */
+.kevt { background: #C8553D; color: #FFF4EC; border-left: 0; }
+.kevt b { color: #fff; } .kevt strong { color: #fff; } .kevt small { color: #FFD9C9; }
+.kfoot--solo .kevt { background: #C8553D; }
+.ksp-n { white-space: nowrap; } .ksp-t th, .ksp-d { white-space: nowrap; }
+.ksp-t { width: auto; } .ksp-d { padding-right: .5em !important; } .ksp-cols { grid-template-columns: repeat(auto-fit, minmax(0, max-content)); gap: 2em; }
+.ksp-t th { font-size: .85em; }
