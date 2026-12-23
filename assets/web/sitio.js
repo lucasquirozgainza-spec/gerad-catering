@@ -333,16 +333,15 @@ function renderLightMas(d, ideal) {
     </section>
 
     <section class="mt-24 border-t pt-16 border-linea">
-      ${tit('Planes mensuales', 'Elige el plan que va con tu objetivo. El precio es por mes.')}
-      <div class="mt-10 grid gap-y-10 border-y py-10 border-linea md:grid-cols-3 md:gap-y-0">${PLANES_LIGHT.map((p, i) => `<div class="flex flex-col ${i ? 'md:border-l md:pl-10 border-linea' : ''} md:pr-10">
-          <h5 class="ttl text-[28px] text-bosque">${p.n}</h5>
-          <p class="mt-2 text-[15px] leading-relaxed text-tinta-2">${p.s}</p>
-          <p class="mt-auto pt-6 text-tinta"><span class="ttl text-[44px] leading-none text-bosque">${bs(p.bs)}</span> <span class="text-[15px] text-tinta-2">al mes</span></p>
-        </div>`).join('')}</div>
+      ${tit('Planes mensuales', 'Toca el plan que va con tu objetivo y déjanos tus datos. El precio es por mes.')}
+      <div class="mt-10 grid gap-5 md:grid-cols-3">${PLANES_LIGHT.map((p) => `<button type="button" data-plan="${p.id}" class="l-plan nm flex flex-col p-8 text-left">
+          <span class="ttl block text-[28px] text-bosque">${p.n}</span>
+          <span class="mt-2 block text-[15px] leading-relaxed text-tinta-2">${p.s}</span>
+          <span class="mt-auto block pt-6"><span class="ttl text-[44px] leading-none text-bosque">${bs(p.bs)}</span> <span class="text-[15px] text-tinta-2">al mes</span></span>
+        </button>`).join('')}</div>
       <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-[15px] text-tinta-2"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
         <div class="flex flex-wrap gap-3">
-          <button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>
           <a href="${waLink('Hola Gerad Light, quisiera información de las dietas a domicilio.')}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>
       </div>
@@ -372,8 +371,9 @@ const syncPlanes = () => { const on = !!$('#qDivs input[value="light"]:checked')
 $('#qDivs').addEventListener('change', syncPlanes);
 // Vibración cortita al elegir plan (en Android), para que se sienta como apretar una burbuja
 $('#qPlanList').addEventListener('change', () => { try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
-function openQuote(id) {
+function openQuote(id, plan) {
   const r = id && $(`#qDivs input[value="${id}"]`); if (r) r.checked = true;
+  const pr = plan && $(`#qPlanList input[value="${plan}"]`); if (pr) pr.checked = true;
   syncPlanes();
   $('#qErr').classList.add('hidden');
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
@@ -402,6 +402,8 @@ document.addEventListener('click', (e) => {
   const card = e.target.closest('[data-card]');
   const q = e.target.closest('[data-quote]');
   const tab = e.target.closest('[data-tab]');
+  const pl = e.target.closest('[data-plan]');
+  if (pl) { e.preventDefault(); openQuote('light', pl.dataset.plan); return; }
   if (q) { e.preventDefault(); setMob(false); openQuote(q.dataset.quote); return; }
   if (go || card) { e.preventDefault(); location.hash = (go || card).dataset.go || card.dataset.card; return; }
   if (tab) { location.hash = tab.dataset.tab; return; }
