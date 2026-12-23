@@ -13,13 +13,13 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231443">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231443">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231447">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231447">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
   .gerad { display: inline-block; aspect-ratio: 615 / 250; height: var(--h, 40px); background: currentColor;
-    -webkit-mask: url("assets/web/40e71379d7.png") center / contain no-repeat; mask: url("assets/web/40e71379d7.png") center / contain no-repeat; }
+    -webkit-mask: url("assets/web/gerad-logo.svg") center / contain no-repeat; mask: url("assets/web/gerad-logo.svg") center / contain no-repeat; }
   [data-acc] { --acc: var(--acc-l); }
   .dark [data-acc] { --acc: var(--acc-d); }
   .acc-text { color: var(--acc); }
@@ -118,13 +118,22 @@
   .l-plan:hover { box-shadow: var(--g-neu-alto); }
   .l-plan:active { box-shadow: var(--g-neu-hundido); transition-duration: .06s; }
   .l-plan--osc:active { box-shadow: inset 5px 5px 12px rgba(0,0,0,.55), inset -4px -4px 10px rgba(255,255,255,.09); }
-  /* Grill: el chef Gerardo Pedraza a la izquierda, sin marco, fundido con el fondo; el texto a su derecha */
-  .gp-hero { position: relative; margin-inline: auto; width: 100%; max-width: 520px; aspect-ratio: 855 / 1300; }
-  .gp-hero::before { content: ""; position: absolute; inset: 8% -10% 0 -10%; z-index: 0;
-    background: radial-gradient(closest-side, rgba(233,170,90,.22), rgba(233,170,90,.08) 55%, transparent 100%); }
+  /* Grill: el chef Gerardo Pedraza a la izquierda, sin marco, fundido con el fondo; el texto a su derecha.
+     En computadora la foto se ajusta al alto de la pantalla para que todo entre sin bajar */
+  .gp-hero { position: relative; margin-inline: auto; width: 100%; max-width: 440px; aspect-ratio: 855 / 1300; }
+  .gp-hero::before { content: ""; position: absolute; inset: 8% -14% 0 -14%; z-index: 0;
+    background: radial-gradient(closest-side, rgba(233,170,90,.24), rgba(233,170,90,.08) 55%, transparent 100%); }
   .gp-chef { position: relative; z-index: 1; display: block; width: 100%; height: auto;
-    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
-  @media (min-width: 1024px) { .gp-hero { max-width: 500px; margin-left: 0; } }
+    -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%); mask-image: linear-gradient(to bottom, #000 82%, transparent 100%); }
+  @media (min-width: 1024px) { .gp-hero { height: min(calc(100vh - 200px), 700px); width: auto; max-width: none; margin-left: auto; margin-right: 0; }
+    .gp-chef { height: 100%; width: auto; } }
+  /* Pantallas de poca altura (laptops): el texto se compacta para que la portada entre completa */
+  @media (min-width: 1024px) and (max-height: 760px) {
+    #panel .gp-marca .gerad { --h: 42px !important; } #panel .gp-marca span:last-child { font-size: 19px !important; }
+    #panel .gp-h { margin-top: 18px !important; font-size: 38px !important; }
+    #panel .gp-p { margin-top: 12px !important; font-size: 16px !important; line-height: 1.6 !important; }
+    #panel .gp-acc { margin-top: 18px !important; }
+    #detalle { padding-top: 12px !important; } }
   /* Navegación */
   .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-cta);
     padding: 10px 16px; font-size: 14px; font-weight: 600; transition: box-shadow var(--g-t-normal); }
@@ -201,7 +210,13 @@
   body[data-page="grill"] footer .text-oro { color: #8A6A3A !important; }
   body[data-page="grill"] footer a:hover { color: #8A6A3A !important; }
   body[data-page="grill"] footer .border-white\/10 { border-color: rgba(42,37,32,.15) !important; }
-  body[data-page="grill"] { --g-neu-sombra: rgba(0, 0, 0, .45); --g-neu-luz: rgba(255, 255, 255, .05); }
+  body[data-page="grill"] { --g-neu-sombra: rgba(0, 0, 0, .55); --g-neu-luz: rgba(255, 255, 255, .05); }
+  body[data-page="grill"] #detalle { --g-neu-alto-sm: 5px 5px 12px rgba(0, 0, 0, .55), -3px -3px 9px rgba(255, 255, 255, .045); }
+  body[data-page="grill"] #detalle .nm-btn { background: #2A2A2A !important; background-image: none !important; color: #F5F1EA !important;
+    box-shadow: 5px 5px 12px rgba(0,0,0,.55), -3px -3px 9px rgba(255,255,255,.045) !important; }
+  body[data-page="grill"] #detalle .nm-btn:active { box-shadow: inset 4px 4px 9px rgba(0,0,0,.6), inset -2px -2px 6px rgba(255,255,255,.05) !important; }
+  .gp-cta { background: #E9D9BF !important; color: #1E1A16 !important; box-shadow: 5px 5px 12px rgba(0,0,0,.55), -3px -3px 9px rgba(255,255,255,.045) !important; }
+  .gp-cta:active { box-shadow: inset 3px 3px 8px rgba(0,0,0,.35), inset -2px -2px 6px rgba(255,255,255,.4) !important; }
 </style>
 </head>
 <body>
@@ -449,6 +464,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231443"></script>
+<script src="assets/web/sitio.js?v=202612231447"></script>
 </body>
 </html>

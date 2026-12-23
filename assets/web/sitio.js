@@ -257,10 +257,17 @@ function renderPanel(animate = true) {
   p.innerHTML = `<div data-acc style="--acc-l:${dark ? '#E9D9BF' : d.l};--acc-d:${dark ? '#E9D9BF' : d.l}" class="${animate ? 'panel-in' : ''} relative">
     <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
       <div class="lg:col-span-6">
-        <span class="inline-flex flex-col items-start gap-1"><span class="gerad ${dark ? 'text-[#F5F1EA]' : 'text-bosque'}" style="--h:40px" aria-hidden="true"></span><span class="sub sub--${d.id}" style="font-size:12px;color:${dark ? '#E9D9BF' : d.l}">${d.label}</span>${d.by ? `<span class="mt-1 font-serif text-[19px] italic leading-none" style="color:${dark ? '#E9D9BF' : d.l}">${d.by}</span>` : ''}</span>
+${d.id === 'grill' ? `        <span class="gp-marca inline-flex flex-col items-start gap-1.5"><span class="gerad text-[#F5F1EA]" style="--h:58px" aria-hidden="true"></span><span class="sub sub--grill" style="font-size:13px;color:#E9D9BF">GRILL</span><span class="mt-1 font-serif text-[24px] italic leading-none text-[#E9D9BF]">by Gerardo Pedraza</span></span>
+        <h3 class="gp-h ttl mt-9 text-[40px] leading-[1.08] text-[#F5F1EA] sm:text-[54px]">Carne de primera, al fuego de leña.</h3>
+        <p class="gp-p mt-6 max-w-xl text-[18px] leading-[1.75] text-[#F5F1EA]/75">El chef asador Gerardo Pedraza lleva el fuego a tu evento: costillar a la cruz, cortes seleccionados y un servicio completo, de principio a fin.</p>
+        <div class="gp-acc mt-9 flex flex-wrap gap-3">
+          <a href="https://wa.me/${GERARDO.whatsapp || CONTACTO.whatsapp}?text=${encodeURIComponent('Hola Gerardo, quiero cotizar un asado para mi evento.')}" target="_blank" rel="noopener" class="nm-pri gp-cta px-8 py-4 text-[16px]">Escribirle por WhatsApp</a>
+        </div>
+` : `        <span class="inline-flex flex-col items-start gap-1"><span class="gerad ${dark ? 'text-[#F5F1EA]' : 'text-bosque'}" style="--h:40px" aria-hidden="true"></span><span class="sub sub--${d.id}" style="font-size:12px;color:${dark ? '#E9D9BF' : d.l}">${d.label}</span>${d.by ? `<span class="mt-1 font-serif text-[19px] italic leading-none" style="color:${dark ? '#E9D9BF' : d.l}">${d.by}</span>` : ''}</span>
         <h3 class="ttl mt-7 text-[34px] ${T.h} sm:text-[40px]">${d.need}</h3>
         <p class="mt-5 text-[16px] leading-[1.75] ${T.b}">${d.story}</p>
         <p class="mt-7 font-serif text-[26px] italic leading-snug ${T.q}">${d.quote}</p>
+`}
       </div>
       <div class="lg:col-span-6${d.id === 'grill' ? ' lg:order-first' : ''}">${V[d.id]}</div>
     </div>
@@ -312,12 +319,11 @@ function renderGrillMas() {
     <section class="mt-24 overflow-hidden border ${L} p-8 sm:p-12" style="border-radius:32px;background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,0))">
       <div class="grid items-center gap-10 lg:grid-cols-12">
         <div class="lg:col-span-7">
-          ${h4('Habla directo con Gerardo')}
-          <p class="mt-4 text-[17px] leading-relaxed ${B}">Cuéntale la fecha, el lugar y cuántos invitados tienes. Él mismo te arma la propuesta.</p>
+          ${h4('Sigue a Gerardo')}
+          <p class="mt-4 text-[17px] leading-relaxed ${B}">Mira sus asados, sus cortes y los eventos que arma cada semana.</p>
           <p class="mt-3 text-[15px] ${A}">Búscalo como <span class="font-serif text-[19px] italic">Gerardo Pedraza</span> en Instagram, TikTok y Facebook.</p>
         </div>
         <div class="flex flex-col gap-4 lg:col-span-5 lg:items-end">
-          <a href="${wa}" target="_blank" rel="noopener" class="nm-pri px-8 py-4 text-[16px]" style="background:#E9D9BF;color:#1E1A16">Escribirle por WhatsApp</a>
           <div class="flex flex-wrap gap-3 lg:justify-end">${red('Instagram', GERARDO.instagram)}${red('TikTok', GERARDO.tiktok)}${red('Facebook', GERARDO.facebook)}</div>
         </div>
       </div>
