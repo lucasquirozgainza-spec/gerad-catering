@@ -60,7 +60,9 @@
   --g-neu-sombra: rgba(112, 92, 58, .18);
   --g-neu-luz: rgba(255, 255, 255, .88);
   --g-neu-alto: 5px 5px 12px var(--g-neu-sombra), -5px -5px 12px var(--g-neu-luz);
-  --g-neu-alto-sm: 3px 3px 7px var(--g-neu-sombra), -3px -3px 7px var(--g-neu-luz);
+  --g-neu-alto-sm: 4px 4px 9px rgba(112, 92, 58, .26), -4px -4px 9px rgba(255, 255, 255, .95);
+  /* botón en relieve (salido): sombra leve abajo a la derecha, luz arriba a la izquierda, superficie apenas convexa */
+  --g-neu-relieve: linear-gradient(145deg, rgba(255, 255, 255, .55), rgba(112, 92, 58, .07));
   --g-neu-hover: 7px 7px 16px var(--g-neu-sombra), -7px -7px 16px var(--g-neu-luz);
   --g-neu-hundido: inset 3px 3px 7px var(--g-neu-sombra), inset -3px -3px 7px var(--g-neu-luz);
   --g-neu-campo: inset 2px 2px 5px var(--g-neu-sombra), inset -2px -2px 5px var(--g-neu-luz);
@@ -85,3 +87,10 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --g-t-rapida: 0ms; --g-t-normal: 0ms; }
 }
+
+/* Botones: en reposo salen de la pantalla (relieve) y al tocarlos o estar elegidos se meten (hundidos) */
+:is(.btn--ghost, .btn--soft, .btn--danger, .icon-btn, .madd, .cnote__o, .nm-btn, .day, .access__b, .qty, .qty--pill):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-current="page"]) { background-image: var(--g-neu-relieve); }
+:is(.btn, .nm-pri) { background-image: linear-gradient(145deg, rgba(255, 255, 255, .14), rgba(0, 0, 0, .10)); }
+:is(.btn, .btn--ghost, .btn--soft, .btn--danger, .icon-btn, .madd, .cnote__o, .nm-btn, .nm-pri, .day, .access__b):active { background-image: none; box-shadow: var(--g-neu-hundido); }
+:is(.btn, .nm-pri):active { box-shadow: inset 3px 3px 8px rgba(0, 0, 0, .32), inset -2px -2px 6px rgba(255, 255, 255, .10); }
+

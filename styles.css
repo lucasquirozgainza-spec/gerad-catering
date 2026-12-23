@@ -1898,3 +1898,4 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .ksp-n { white-space: nowrap; } .ksp-t th, .ksp-d { white-space: nowrap; }
 .ksp-t { width: auto; } .ksp-d { padding-right: .5em !important; } .ksp-cols { grid-template-columns: repeat(auto-fit, minmax(0, max-content)); gap: 2em; }
 .ksp-t th { font-size: .85em; }
+.days { padding-top: 10px; padding-bottom: 14px; margin-top: -6px; }
