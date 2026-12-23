@@ -371,6 +371,8 @@ $('#qPlanList').innerHTML = PLANES_LIGHT.map((p, i) => `<label class="q-plan"><i
   <span><b>${p.n}</b><small>${p.s}</small></span><span class="q-precio">${bs(p.bs)}</span></label>`).join('');
 const syncPlanes = () => { const on = !!$('#qDivs input[value="light"]:checked'); $('#qPlanes').hidden = !on; $('#qFechaLbl').textContent = on ? '¿Desde cuándo quieres empezar?' : 'Fecha'; };
 $('#qDivs').addEventListener('change', syncPlanes);
+// Vibración cortita al elegir plan (en Android), para que se sienta como apretar una burbuja
+$('#qPlanList').addEventListener('change', () => { try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} });
 function openQuote(id) {
   const r = id && $(`#qDivs input[value="${id}"]`); if (r) r.checked = true;
   syncPlanes();
