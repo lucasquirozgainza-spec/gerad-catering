@@ -121,9 +121,24 @@ function renderBento() {
 }
 
 function renderTabs() {
-  $('#tabs').innerHTML = DIVS.map((d) => `<button type="button" role="tab" id="tab-${d.id}" aria-controls="panel" aria-selected="${d.id === current}" tabindex="${d.id === current ? 0 : -1}" data-tab="${d.id}" ${accStyle(d)}
-    class="tab relative shrink-0 pb-2.5 text-[20px] font-semibold text-carbon/60 transition hover:text-carbon">${d.name}</button>`).join('');
+  // Color de cada pestaña según el fondo de la cocina abierta: oscuro (Grill), mostaza (Fast Food) o claro (las demás)
+  const tc = (d) => current === 'grill' ? d.d : current === 'fastfood' ? (d.id === 'fastfood' ? d.l : '#1E1A16') : d.l;
+  $('#tabs').innerHTML = DIVS.map((d) => `<button type="button" role="tab" id="tab-${d.id}" aria-controls="panel" aria-selected="${d.id === current}" tabindex="${d.id === current ? 0 : -1}" data-tab="${d.id}" data-acc
+    class="tab relative shrink-0 text-[19px] font-semibold" style="--acc-l:${d.l};--acc-d:${d.d};--tc:${tc(d)}">${d.name}</button>`).join('');
+  moveInk();
 }
+// La línea baja se desliza hasta la pestaña elegida y toma su color
+function moveInk(instant) {
+  const t = $('#tabs [aria-selected="true"]'), ink = $('#tabInk');
+  if (!t || !ink) return;
+  if (instant || !ink.offsetWidth) ink.classList.add('sin-anim');
+  ink.style.left = t.offsetLeft + 'px'; ink.style.width = t.offsetWidth + 'px';
+  ink.style.backgroundColor = getComputedStyle(t).getPropertyValue('--tc');
+  if (ink.classList.contains('sin-anim')) requestAnimationFrame(() => requestAnimationFrame(() => ink.classList.remove('sin-anim')));
+  if (t.scrollIntoView && innerWidth < 1024) t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+}
+addEventListener('resize', () => moveInk(true));
+if (document.fonts) document.fonts.ready.then(() => moveInk(true));
 
 /* Contenido de "Explorar": la necesidad, la historia y las imágenes de cada división */
 const STORY = {
