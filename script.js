@@ -880,7 +880,8 @@
             <thead><tr><th scope="col" class="kb-co">Empresa</th>${cols.map(th).join('')}${nSpec ? '<th scope="col" class="kb-sp">Especial</th>' : ''}<th scope="col" class="kb-tot">Total</th></tr></thead>
             <tbody>${cos.map((c) => `<tr><th scope="row" class="kb-co">${esc(c.name)}</th>${cols.map((p) => { const v = cell(p, c); return `<td style="--kcol:${colOf[key(p)]}" class="kb-n${st(p).st === 'listo' ? ' is-listo' : ''}">${v || ''}</td>`; }).join('')}${nSpec ? `<td class="kb-sp">${sp(c.id) || ''}</td>` : ''}<td class="kb-tot">${rowTot(c)}</td></tr>`).join('')}
             <tr class="kb-sum"><th scope="row" class="kb-co">Total</th>${cols.map((p) => `<td style="--kcol:${colOf[key(p)]}" class="kb-n">${colTot(p)}</td>`).join('')}${nSpec ? `<td class="kb-sp">${nSpec}</td>` : ''}<td class="kb-tot">${cos.reduce((a, c) => a + rowTot(c), 0)}</td></tr></tbody></table>
-            ${foot ? `<div class="kfoot">${spec.length ? `<section class="kspec" aria-label="Pedidos especiales"><h2>Especiales</h2><div class="kspec__g" style="--kc:${Math.min(5, cos.filter((c) => spec.some((x) => x.cid === c.id)).length)}">${cos.filter((c) => spec.some((x) => x.cid === c.id)).map((c) => `<div class="kspec__co"><b>${esc(c.name)}</b>${(() => { const g = {}; spec.filter((x) => x.cid === c.id).forEach((x) => { const k = x.name + '|' + x.nota.trim().toLowerCase(); (g[k] ||= { name: x.name, nota: x.nota.trim(), q: 0 }).q += x.q; }); return Object.values(g).sort((a, b) => b.q - a.q); })().map((x) => `<p><span class="kspec__q">${x.q}</span><span><strong>${esc(x.name)}</strong> <span class="kspec__n">${esc(x.nota.toLowerCase())}</span></span></p>`).join('')}</div>`).join('')}</div></section>` : '<div class="kspec kspec--vacio"></div>'}${evtBox}</div>` : ''}
+            ${foot ? `<div class="kfoot">${spec.length ? `<section class="kspec" aria-label="Pedidos especiales"><h2>Especiales</h2><div class="kspec__g" style="--kc:${Math.min(3, cos.filter((c) => spec.some((x) => x.cid === c.id)).length)}">${cos.filter((c) => spec.some((x) => x.cid === c.id)).map((c) => `<div class="kspec__co"><b>${esc(c.name)}</b>${(() => { const g = {}; spec.filter((x) => x.cid === c.id).forEach((x) => { const k = x.name + '|' + x.nota.trim().toLowerCase(); (g[k] ||= { name: x.name, nota: x.nota.trim(), q: 0 }).q += x.q; }); return Object.values(g).sort((a, b) => b.q - a.q); })().map((x) => `<p><span class="kspec__q">${x.q}</span><span><strong>${esc(x.name)}</strong> <span class="kspec__n">${esc(x.nota.toLowerCase())}</span></span></p>`).join('')}</div>`).join('')}</div></section>` : '<div class="kspec kspec--vacio"></div>'}${spec.length ? (() => { const g = {}; spec.forEach((x) => x.nota.split(/[,;]+/).map((t) => t.trim().toLowerCase()).filter(Boolean).forEach((n) => { const e = (g[n] ||= { n, q: 0, d: {} }); e.q += x.q; e.d[x.name] = (e.d[x.name] || 0) + x.q; }));
+              return `<section class="ktot" aria-label="Total de especiales"><h2>Total especiales</h2>${Object.values(g).sort((a, b) => b.q - a.q).map((e) => `<p><b>${e.q}</b><span><strong>${esc(e.n)}</strong><small>${Object.entries(e.d).map(([d, q]) => `${q} ${esc(d)}`).join(' · ')}</small></span></p>`).join('')}</section>`; })() : ''}${evtBox}</div>` : ''}
           </div>`;
         })() : `<p class="kds__empty kboard__empty">Todavía no hay pedidos para hoy.</p>${evtBox ? `<div class="kfoot kfoot--solo">${evtBox}</div>` : ''}`}
       </main>
@@ -1602,9 +1603,10 @@
      buscando tarjetas lo más grandes y anchas posible (proporción cercana a 2,6 : 1) */
   const fitKds = () => {
     // Especiales: letra lo más grande posible sin que se corte la lista
-    const sp = document.querySelector('.kfoot .kspec');
+    document.querySelectorAll('.kfoot .kspec, .kfoot .ktot').forEach((sp) => {
     if (sp) { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); let i = 0;
       while ((sp.scrollHeight > sp.clientHeight + 1 || sp.scrollWidth > sp.clientWidth + 1) && f > 11 && i++ < 40) { f *= .94; sp.style.fontSize = f + 'px'; } }
+    });
     const g = document.getElementById('kdsGrid'); if (!g) return;
     const n = g.querySelectorAll('.kcard').length || 1;
     const gap = parseFloat(getComputedStyle(g).columnGap) || 12;

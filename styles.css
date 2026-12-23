@@ -1865,3 +1865,12 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .kfoot .kspec__co p { gap: .35em; line-height: 1.1; }
 .kspec__q { font-size: 1.1em; }
 .kfoot .kspec__co b { font-size: .78em; font-weight: 800; }
+/* Abajo: especiales por empresa (izquierda), total de especiales (centro), evento (derecha) */
+.ktot { flex: 0 0 clamp(200px, 26cqw, 560px); min-width: 0; overflow: hidden; padding: .4em .8em; border-left: 3px solid #EADFC7; background: #FFF6E6; font-size: calc(var(--fs) * .5); }
+.ktot h2 { margin: 0 0 .2em; font: 800 .5em var(--f-ui); color: #8A6D3A; }
+.ktot p { display: grid; grid-template-columns: auto 1fr; gap: .4em; align-items: baseline; margin: 0 0 .15em; line-height: 1.05; }
+.ktot p > b { font-size: 1.5em; font-weight: 800; color: #B03C28; font-variant-numeric: tabular-nums; min-width: 1.1em; text-align: right; }
+.ktot strong { display: block; font-size: 1.05em; font-weight: 800; color: #B03C28; }
+.ktot small { display: block; font-size: .5em; color: #6E5A36; margin-top: .1em; }
+.kevt { flex-basis: clamp(170px, 18cqw, 400px); }
+.ktot small { font-size: .62em; }
