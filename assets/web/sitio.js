@@ -245,7 +245,6 @@ function renderPanel(animate = true) {
   const V = { // una foto principal y otra superpuesta en la esquina, alternando el lado
     catering: duo(`<img src="${ph('hero')}" alt="Almuerzo de Gerad Catering" class="">`, `<img src="${ph('sopa')}" alt="Sopa de maní" class="">`),
     grill: `<div class="gp-hero">
-      <video class="ph gp-fondo" src="${VIDEO_ASADOR}" poster="assets/web/asador-gp.jpg" autoplay muted loop playsinline aria-label="Costillar a la cruz de Gerad Grill"></video>
       <picture><source srcset="assets/web/gerardo-pedraza.webp" type="image/webp"><img src="assets/web/gerardo-pedraza.png" alt="Chef Gerardo Pedraza" class="gp-chef"></picture>
     </div>`,
     fastfood: duo(`<img src="${ph('ffDoble')}" alt="Hamburguesa doble con tocino y queso" class="">`, `<img src="${ph('ffAlitas')}" alt="Alitas picantes" class="">`),
@@ -263,7 +262,7 @@ function renderPanel(animate = true) {
         <p class="mt-5 text-[16px] leading-[1.75] ${T.b}">${d.story}</p>
         <p class="mt-7 font-serif text-[26px] italic leading-snug ${T.q}">${d.quote}</p>
       </div>
-      <div class="lg:col-span-6">${V[d.id]}</div>
+      <div class="lg:col-span-6${d.id === 'grill' ? ' lg:order-first' : ''}">${V[d.id]}</div>
     </div>
     ${d.id === 'light' ? renderLightMas(d, ideal) : d.id === 'grill' ? renderGrillMas() : `<div class="mt-12 border-t pt-10 ${T.line}">
       <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">${d.feats.map(([ic, t, s]) => `<div>
