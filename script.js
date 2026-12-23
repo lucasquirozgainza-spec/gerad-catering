@@ -905,7 +905,7 @@
             <tr class="kb-sum"><th scope="row" class="kb-co">Total</th>${cols.map((p) => `<td style="--kcol:${colOf[key(p)]}" class="kb-n">${colTot(p)}</td>`).join('')}${nSpec ? `<td class="kb-sp">${nSpec}</td>` : ''}<td class="kb-tot">${cos.reduce((a, c) => a + rowTot(c), 0)}</td></tr></tbody></table>
             ${foot ? `<div class="kfoot">${spec.length ? (() => { const grp = cos.filter((c) => spec.some((x) => x.cid === c.id)).map((c) => { const g = {}; spec.filter((x) => x.cid === c.id).forEach((x) => { const k = x.name + '|' + x.nota.trim().toLowerCase(); (g[k] ||= { name: x.name, nota: x.nota.trim().toLowerCase(), q: 0 }).q += x.q; }); return { c, rows: Object.values(g).sort((p, q) => q.q - p.q) }; });
                 const total = grp.reduce((a, g) => a + g.rows.length, 0); const halves = [[], []]; let n = 0;
-                grp.forEach((g) => { (total > 8 && n >= total / 2 ? halves[1] : halves[0]).push(g); n += g.rows.length; });
+                grp.forEach((g) => { (total > 4 && n >= total / 2 ? halves[1] : halves[0]).push(g); n += g.rows.length; });
                 const tb = (list) => `<table class="ksp-t"><tbody>${list.map((g) => g.rows.map((r, i) => `<tr${i ? '' : ' class="ksp-first"'}><th scope="row">${i ? '' : esc(g.c.name)}</th><td class="ksp-q">${r.q}</td><td class="ksp-d">${esc(r.name)}</td><td class="ksp-n">${esc(r.nota)}</td></tr>`).join('')).join('')}</tbody></table>`;
                 return `<section class="kspec" aria-label="Pedidos especiales"><h2>Especiales por empresa</h2><div class="ksp-cols">${halves.filter((h) => h.length).map(tb).join('')}</div></section>`; })() : '<div class="kspec kspec--vacio"></div>'}${spec.length ? (() => { const g = {}; spec.forEach((x) => x.nota.split(/[,;]+/).map((t) => t.trim().toLowerCase()).filter(Boolean).forEach((n) => { const e = (g[n] ||= { n, q: 0, d: {} }); e.q += x.q; e.d[x.name] = (e.d[x.name] || 0) + x.q; }));
               return `<section class="ktot" aria-label="Total de especiales"><h2>Total especiales</h2>${Object.values(g).sort((a, b) => b.q - a.q).map((e) => `<p><b>${e.q}</b><span><strong>${esc(e.n)}</strong><small>${Object.entries(e.d).map(([d, q]) => `${q} ${esc(d)}`).join(' · ')}</small></span></p>`).join('')}</section>`; })() : ''}${evtBox}</div>` : ''}
@@ -1645,7 +1645,7 @@
      buscando tarjetas lo más grandes y anchas posible (proporción cercana a 2,6 : 1) */
   const fitKds = () => {
     // Especiales: letra lo más grande posible sin que se corte la lista
-    document.querySelectorAll('.kfoot .kspec, .kfoot .ktot').forEach((sp) => {
+    document.querySelectorAll('.kfoot .kspec, .kfoot .ktot, .kfoot .kevt').forEach((sp) => {
     if (sp) { sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize); let i = 0;
       while ((sp.scrollHeight > sp.clientHeight + 1 || sp.scrollWidth > sp.clientWidth + 1) && f > 11 && i++ < 40) { f *= .94; sp.style.fontSize = f + 'px'; } }
     });
