@@ -880,7 +880,7 @@
             <thead><tr><th scope="col" class="kb-co">Empresa</th>${cols.map(th).join('')}${nSpec ? '<th scope="col" class="kb-sp">Especial</th>' : ''}<th scope="col" class="kb-tot">Total</th></tr></thead>
             <tbody>${cos.map((c) => `<tr><th scope="row" class="kb-co">${esc(c.name)}</th>${cols.map((p) => { const v = cell(p, c); return `<td style="--kcol:${colOf[key(p)]}" class="kb-n${st(p).st === 'listo' ? ' is-listo' : ''}">${v || ''}</td>`; }).join('')}${nSpec ? `<td class="kb-sp">${sp(c.id) || ''}</td>` : ''}<td class="kb-tot">${rowTot(c)}</td></tr>`).join('')}
             <tr class="kb-sum"><th scope="row" class="kb-co">Total</th>${cols.map((p) => `<td style="--kcol:${colOf[key(p)]}" class="kb-n">${colTot(p)}</td>`).join('')}${nSpec ? `<td class="kb-sp">${nSpec}</td>` : ''}<td class="kb-tot">${cos.reduce((a, c) => a + rowTot(c), 0)}</td></tr></tbody></table>
-            ${foot ? `<div class="kfoot">${spec.length ? `<section class="kspec" aria-label="Pedidos especiales"><h2>Especiales</h2><div class="kspec__g" style="--kc:${Math.min(5, cos.filter((c) => spec.some((x) => x.cid === c.id)).length)}">${cos.filter((c) => spec.some((x) => x.cid === c.id)).map((c) => `<div class="kspec__co"><b>${esc(c.name)}</b>${spec.filter((x) => x.cid === c.id).map((x) => `<p><span class="kspec__q">${x.q}</span><span><strong>${esc(x.name)}</strong> <span class="kspec__n">${esc(x.nota)}</span> <em>${esc(x.who.replace(/\s*\(prueba\)/i, ''))}</em></span></p>`).join('')}</div>`).join('')}</div></section>` : '<div class="kspec kspec--vacio"></div>'}${evtBox}</div>` : ''}
+            ${foot ? `<div class="kfoot">${spec.length ? `<section class="kspec" aria-label="Pedidos especiales"><h2>Especiales</h2><div class="kspec__g" style="--kc:${Math.min(5, cos.filter((c) => spec.some((x) => x.cid === c.id)).length)}">${cos.filter((c) => spec.some((x) => x.cid === c.id)).map((c) => `<div class="kspec__co"><b>${esc(c.name)}</b>${(() => { const g = {}; spec.filter((x) => x.cid === c.id).forEach((x) => { const k = x.name + '|' + x.nota.trim().toLowerCase(); (g[k] ||= { name: x.name, nota: x.nota.trim(), q: 0 }).q += x.q; }); return Object.values(g).sort((a, b) => b.q - a.q); })().map((x) => `<p><span class="kspec__q">${x.q}</span><span><strong>${esc(x.name)}</strong> <span class="kspec__n">${esc(x.nota.toLowerCase())}</span></span></p>`).join('')}</div>`).join('')}</div></section>` : '<div class="kspec kspec--vacio"></div>'}${evtBox}</div>` : ''}
           </div>`;
         })() : `<p class="kds__empty kboard__empty">Todavía no hay pedidos para hoy.</p>${evtBox ? `<div class="kfoot kfoot--solo">${evtBox}</div>` : ''}`}
       </main>
@@ -1541,6 +1541,10 @@
   const render = (keep = false) => {
     if (!bootDone) return; // hasta saber si hay sesión no se redirige a ningún lado
     const r = route();
+    // Al «Agregar a inicio»: la cocina se instala como «Gerad Cocina»; el resto, como «Menú Gerad»
+    { const m = document.querySelector('link[rel="manifest"]'), t = document.querySelector('meta[name="apple-mobile-web-app-title"]'), ck = r === 'cocina';
+      if (m && m.getAttribute('href') !== (ck ? 'manifest-cocina.json' : 'manifest.json')) m.setAttribute('href', ck ? 'manifest-cocina.json' : 'manifest.json');
+      if (t) t.setAttribute('content', ck ? 'Gerad Cocina' : 'Menú Gerad'); }
     const admin = r.startsWith('admin-');
     // Cada interfaz exige su sesión: sin código válido, vuelve a su pantalla de acceso
     const isAdm = ME?.rol === 'admin';

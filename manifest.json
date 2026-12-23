@@ -1,12 +1,11 @@
 {
-  "name": "Gerad Cocina",
-  "short_name": "Gerad",
-  "start_url": "portal.html#cocina",
+  "name": "Menú Gerad",
+  "short_name": "Menú Gerad",
+  "start_url": "portal.html",
   "scope": "./",
-  "display": "fullscreen",
-  "orientation": "any",
-  "background_color": "#F7F9F8",
-  "theme_color": "#F7F9F8",
+  "display": "standalone",
+  "background_color": "#F6F1E7",
+  "theme_color": "#F6F1E7",
   "icons": [
     { "src": "assets/icono-180.png", "sizes": "180x180", "type": "image/png" },
     { "src": "assets/icono-512.png", "sizes": "512x512", "type": "image/png" }

@@ -1,0 +1,13 @@
+{
+  "name": "Gerad Cocina",
+  "short_name": "Gerad Cocina",
+  "start_url": "portal.html#cocina",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#F7F9F8",
+  "theme_color": "#F7F9F8",
+  "icons": [
+    { "src": "assets/icono-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

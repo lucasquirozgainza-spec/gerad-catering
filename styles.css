@@ -1858,3 +1858,10 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
   .kboard__t thead th { font-size: 10px; }
   .kfoot .kspec__g { grid-template-columns: 1fr; }
 }
+/* Especiales agrupados, sin nombres: corto y grande */
+.kfoot .kspec { font-size: calc(var(--fs) * .8); padding: .35em .7em; }
+.kfoot .kspec h2 { font-size: .55em; }
+.kfoot .kspec__co b { font-size: .7em; }
+.kfoot .kspec__co p { gap: .35em; line-height: 1.1; }
+.kspec__q { font-size: 1.1em; }
+.kfoot .kspec__co b { font-size: .78em; font-weight: 800; }
