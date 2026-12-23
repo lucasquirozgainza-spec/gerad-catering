@@ -377,8 +377,13 @@ function renderCotizar(sub) {
   [['tabCot', !res], ['tabRes', res]].forEach(([id, on]) => { const t = $('#' + id); t.className = `nm-btn px-5 py-3 text-sm${on ? '' : ' !shadow-none'}`; t.setAttribute('aria-selected', String(on)); });
   const box = $('#cotBox');
   if (cotShown === key && box.innerHTML) return;
-  const put = () => { box.innerHTML = res ? formEvento() : formCatering(); requestAnimationFrame(() => box.classList.remove('is-out')); };
-  if (cotShown === null || !box.innerHTML) put(); else { box.classList.add('is-out'); setTimeout(put, 220); }
+  const side = $('#cotSide');
+  const put = () => {
+    box.innerHTML = res ? formEvento() : formCatering();
+    side.innerHTML = box.firstElementChild.firstElementChild.innerHTML; // título e «Ideal para» del formulario
+    requestAnimationFrame(() => { box.classList.remove('is-out'); side.classList.remove('is-out-side'); });
+  };
+  if (cotShown === null || !box.innerHTML) put(); else { box.classList.add('is-out'); side.classList.add('is-out-side'); setTimeout(put, 220); }
   cotShown = key;
 }
 // Las pestañas cambian el formulario sin mover la página

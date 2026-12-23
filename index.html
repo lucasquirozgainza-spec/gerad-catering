@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231130">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231130">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231147">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231147">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -115,7 +115,13 @@
   .mob-divs .div-item .block.truncate { display: none; }
   .mob-divs .div-item .h-10 { height: 22px; }
   #mobDivBtn[aria-expanded="true"] .mob-chev { transform: rotate(180deg); }
-  #cotBox > div { margin-top: 2.5rem; padding-top: 2.5rem; }
+  /* En Cotizar, el título del formulario va a la izquierda junto a las pestañas y el formulario solo a la derecha */
+  #cotBox > div { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  #cotBox > div > div:first-child { display: none !important; }
+  #cotBox form { width: 100%; }
+  .cot-side h2 { margin-top: 0 !important; font-size: 34px !important; }
+  #cotSide { transition: opacity var(--g-t-normal); }
+  #cotBox.is-out + #cotSide, .is-out-side { opacity: 0; }
   #cotBox { transition: opacity var(--g-t-normal); }
   #cotBox.is-out { opacity: 0; }
   /* Formularios */
@@ -268,15 +274,18 @@
 </section>
 
 <!-- ============ COTIZAR Y RESERVAR ============ -->
-<section id="v-cotizar" data-view="cotizar" hidden class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
-  <div class="max-w-3xl">
-    <h1 class="ttl mt-4 text-[48px] text-bosque sm:text-[64px]">¿Qué quieres cotizar?</h1>
+<section id="v-cotizar" data-view="cotizar" hidden class="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
+  <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
+    <div class="lg:col-span-5 lg:pt-6">
+      <h1 class="ttl text-[44px] text-bosque sm:text-[56px]">¿Qué quieres cotizar?</h1>
+      <div class="nm-in mt-8 inline-flex gap-1 p-1.5" style="border-radius:var(--g-r-cta)" role="tablist" aria-label="Tipo de solicitud">
+        <a href="#cotizar" id="tabCot" role="tab" class="nav-l px-5 py-3">Catering empresarial</a>
+        <a href="#cotizar/reservar" id="tabRes" role="tab" class="nav-l px-5 py-3">Catering para eventos</a>
+      </div>
+      <div id="cotSide" class="cot-side mt-10 border-t pt-8" data-line></div>
+    </div>
+    <div id="cotBox" class="lg:col-span-7"></div>
   </div>
-  <div class="nm-in mt-10 inline-flex gap-1 p-1.5" style="border-radius:var(--g-r-cta)" role="tablist" aria-label="Tipo de solicitud">
-    <a href="#cotizar" id="tabCot" role="tab" class="nav-l px-5 py-3">Catering empresarial</a>
-    <a href="#cotizar/reservar" id="tabRes" role="tab" class="nav-l px-5 py-3">Catering para eventos</a>
-  </div>
-  <div id="cotBox"></div>
 </section>
 
 <!-- ============ CONTACTO ============ -->
@@ -386,6 +395,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231130"></script>
+<script src="assets/web/sitio.js?v=202612231147"></script>
 </body>
 </html>
