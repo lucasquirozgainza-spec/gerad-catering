@@ -79,12 +79,6 @@ let current = 'catering';
 
 /* ---------- Render ---------- */
 function renderNav() {
-  const item = (d) => `<button type="button" data-go="${d.id}" ${accStyle(d)} class="div-item">
-      <span class="h-10 w-[3px] shrink-0 acc-bg" aria-hidden="true"></span>
-      <span class="min-w-0"><span class="block text-[15px] font-semibold text-bosque dark:text-marfil">Gerad ${d.name}</span><span class="block truncate text-[13px] text-tinta-2">${d.line}</span></span>
-    </button>`;
-  $('#divPopList').innerHTML = DIVS.map(item).join('');
-  $('#mobList').innerHTML = DIVS.map(item).join('');
   $('#heroStack').innerHTML = DIVS.map((d) => `<li class="border-b border-marfil/15"><button type="button" data-go="${d.id}" data-acc style="--acc-l:${d.d};--acc-d:${d.d}" class="group flex w-full items-center justify-between gap-3 px-2 py-3.5 text-left transition hover:bg-marfil/[.05]">
       <span class="flex items-center gap-3"><span class="acc-text">${ico(d.icon, 'h-5 w-5')}</span><span class="gerad text-marfil" style="--h:22px" aria-hidden="true"></span>${sub(d, '11px')}<span class="sr-only">Gerad ${d.name}</span></span>
       <span class="text-[13px] text-marfil/55 transition group-hover:text-marfil">Ver</span></button></li>`).join('');
@@ -263,18 +257,10 @@ function renderPanel(animate = true) {
 
 
 /* ---------- Menús ---------- */
-const divBtn = $('#divBtn'), divPop = $('#divPop');
-const setDiv = (open) => { divPop.hidden = !open; divBtn.setAttribute('aria-expanded', open); $('#divChev').style.transform = open ? 'rotate(180deg)' : ''; };
-divBtn.addEventListener('click', () => setDiv(divPop.hidden));
-// Se cierra al desplazarse, para no quedar encima del contenido ni del pie de página
-addEventListener('scroll', () => { if (!divPop.hidden) setDiv(false); }, { passive: true });
 const mobBtn = $('#mobBtn'), mob = $('#mobMenu');
-const setMobDiv = (open) => { const l = $('#mobList'), b = $('#mobDivBtn'); if (!l || !b) return; l.hidden = !open; b.setAttribute('aria-expanded', open); };
-const setMob = (open) => { mob.hidden = !open; mobBtn.setAttribute('aria-expanded', open); if (!open) setMobDiv(false); };
+const setMob = (open) => { mob.hidden = !open; mobBtn.setAttribute('aria-expanded', open); };
 document.addEventListener('click', (e) => {
-  if (e.target.closest('#mobDivBtn')) { setMobDiv($('#mobList').hidden); return; }
   if (!mob.hidden && !e.target.closest('#mobMenu') && !e.target.closest('#mobBtn')) setMob(false); // tocar fuera cierra el menú
-  if (e.target.closest('#mobList [data-go]')) setMob(false);
 });
 mobBtn.addEventListener('click', () => setMob(mob.hidden));
 
@@ -307,15 +293,14 @@ document.addEventListener('click', (e) => {
   const card = e.target.closest('[data-card]');
   const q = e.target.closest('[data-quote]');
   const tab = e.target.closest('[data-tab]');
-  if (q) { e.preventDefault(); setDiv(false); setMob(false); openQuote(q.dataset.quote); return; }
+  if (q) { e.preventDefault(); setMob(false); openQuote(q.dataset.quote); return; }
   if (go || card) { e.preventDefault(); location.hash = (go || card).dataset.go || card.dataset.card; return; }
   if (tab) { location.hash = tab.dataset.tab; return; }
   if (e.target.closest('[data-close-quote]')) { dlg.close(); return; }
   if (e.target.closest('[data-close-mob]')) setMob(false);
-  if (!e.target.closest('#divMenu')) setDiv(false);
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { setDiv(false); setMob(false); }
+  if (e.key === 'Escape') { setMob(false); }
   const t = e.target.closest('[role="tab"]');
   if (t && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     const i = DIVS.findIndex((d) => d.id === t.dataset.tab);
@@ -404,8 +389,8 @@ function route() {
   if (v === 'cotizar') { renderCotizar(sub); sub = ''; } else { cotShown = null; }
   const d = DIVS.find((x) => x.id === v);
   document.title = d ? `Gerad ${d.name}` : TITLES[v];
-  document.querySelectorAll('[data-nav]').forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === v || (a.dataset.nav === 'divisiones' && isDiv && v !== 'catering'))));
-  setDiv(false); setMob(false);
+  document.querySelectorAll('[data-nav]').forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === v || (a.dataset.nav === 'divisiones' && isDiv))));
+  setMob(false);
   document.querySelectorAll('[data-view]:not([hidden]) .reveal').forEach((el) => el.classList.add('is-in'));
   const target = sub && document.getElementById(sub);
   if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: 'auto', block: 'start' }));

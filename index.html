@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231037">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231037">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231049">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231049">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -150,15 +150,7 @@
 
     <div class="ml-auto hidden items-center gap-1 lg:flex">
       <a href="#inicio" data-nav="inicio" class="nav-l">Inicio</a>
-      <div class="relative" id="divMenu">
-        <button type="button" id="divBtn" aria-expanded="false" aria-controls="divPop" data-nav="divisiones" class="nav-l">
-          Divisiones
-          <svg class="h-4 w-4 transition-transform" id="divChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div id="divPop" hidden class="menu-pop nm absolute right-0 top-[calc(100%+12px)] w-[400px] overflow-y-auto p-2" style="z-index:var(--g-z-menu);max-height:min(70vh,520px)">
-          <div id="divPopList" class="grid gap-1"></div>
-        </div>
-      </div>
+      <a href="#divisiones" data-nav="divisiones" class="nav-l">Nuestras cocinas</a>
       <a href="#nosotros" data-nav="nosotros" class="nav-l">Nosotros</a>
       <a href="#contacto" data-nav="contacto" class="nav-l">Contacto</a>
     </div>
@@ -174,9 +166,7 @@
   <div id="mobMenu" hidden class="mob-panel px-5 pb-6 pt-4 lg:hidden">
     <div class="grid gap-2">
       <a href="#inicio" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Inicio</a>
-      <button type="button" id="mobDivBtn" aria-expanded="false" aria-controls="mobList" class="nav-l w-full justify-between px-4 py-3.5 text-left text-[15px]">Divisiones
-        <svg class="mob-chev h-4 w-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div id="mobList" hidden class="mob-divs grid gap-1 pl-2"></div>
+      <a href="#divisiones" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Nuestras cocinas</a>
       <a href="#nosotros" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Nosotros</a>
       <a href="#contacto" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Contacto</a>
     </div>
@@ -197,7 +187,7 @@
         Una marca, cinco experiencias. Desde la parrilla del fin de semana hasta el almuerzo diario de tu empresa, con la misma cocina y el mismo cuidado.
       </p>
       <div class="reveal mt-9 flex flex-wrap gap-3">
-        <a href="#divisiones" class="nm-pri px-7 py-4 text-[15px]">Explorar divisiones</a>
+        <a href="#divisiones" class="nm-pri px-7 py-4 text-[15px]">Ver nuestras cocinas</a>
         <button type="button" data-quote class="nm-btn px-7 py-4 text-[15px]">Cotizar ahora</button>
       </div>
     </div>
@@ -233,7 +223,7 @@
     <div>
       <h2 class="ttl mt-3 max-w-2xl text-[40px] text-bosque sm:text-[52px]">Cinco formas de vivir la cocina Gerad.</h2>
     </div>
-    <p class="max-w-sm text-[15px] leading-relaxed text-tinta-2">Cada división tiene su propio carácter. Todas comparten el mismo estándar. Toca una para ver el detalle.</p>
+    <p class="max-w-sm text-[15px] leading-relaxed text-tinta-2">Cada cocina tiene su propio carácter. Todas comparten el mismo estándar. Toca una para ver el detalle.</p>
   </div>
   <div id="bento" class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-12 lg:gap-7"></div>
 </div></section>
@@ -242,8 +232,8 @@
 <section id="detalle" data-view="division" hidden class="py-14 lg:py-20">
   <div class="mx-auto max-w-7xl px-5 sm:px-8">
     <div class="flex flex-col gap-5 border-b pb-5 lg:flex-row lg:items-end lg:justify-between" data-line>
-      <a href="#divisiones" class="view-muted text-sm font-semibold transition hover:opacity-100">Todas las divisiones</a>
-      <div id="tabs" role="tablist" aria-label="Divisiones" class="no-scrollbar -mx-5 flex gap-8 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0"></div>
+      <a href="#divisiones" class="view-muted text-sm font-semibold transition hover:opacity-100">Todas las cocinas</a>
+      <div id="tabs" role="tablist" aria-label="Nuestras cocinas" class="no-scrollbar -mx-5 flex gap-8 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0"></div>
     </div>
     <div id="panel" role="tabpanel" tabindex="-1" class="mt-10 outline-none"></div>
     <div id="extra"></div>
@@ -320,7 +310,7 @@
       <p class="mt-5 max-w-xs font-serif text-xl text-white/70">Gastronomía que crea experiencias.</p>
     </div>
     <div class="sm:col-span-1 lg:col-span-3">
-      <h3 class="text-[15px] font-semibold text-oro">Divisiones</h3>
+      <h3 class="text-[15px] font-semibold text-oro">Nuestras cocinas</h3>
       <ul id="footList" class="foot-list mt-5 grid gap-3"></ul>
     </div>
     <div class="lg:col-span-3">
@@ -360,7 +350,7 @@
       </button>
     </div>
     <fieldset class="mt-7">
-      <legend class="mb-3 text-sm font-semibold">División</legend>
+      <legend class="mb-3 text-sm font-semibold">Servicio</legend>
       <div id="qDivs" class="grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
     </fieldset>
     <div class="mt-5 grid gap-4 sm:grid-cols-2">
@@ -386,6 +376,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231037"></script>
+<script src="assets/web/sitio.js?v=202612231049"></script>
 </body>
 </html>
