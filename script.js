@@ -159,14 +159,15 @@
     }
     return `${cat}#${date}`;
   };
-  const toDBItems = (pairs) => pairs.map(([k, q]) => ({ fecha: itemDate(k), cat: itemCat(k), cant: q }));
+  const toDBItems = (pairs) => pairs.map(([k, q]) => ({ fecha: itemDate(k), cat: itemCat(k), cant: q, nota: (state.notes || {})[k] || '' }));
   const mapOrder = (p) => {
     const its = (p.pedido_items || []).slice().sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id));
     const items = [];
-    its.forEach((it) => { const k = keyOf(it.cat_id, it.fecha, it.postre); const ex = items.find((x) => x[0] === k); if (ex) ex[1] += it.cantidad; else items.push([k, it.cantidad]); });
+    const notes = {};
+    its.forEach((it) => { const k = keyOf(it.cat_id, it.fecha, it.postre); const ex = items.find((x) => x[0] === k); if (ex) ex[1] += it.cantidad; else items.push([k, it.cantidad]); if (it.nota) notes[k] = notes[k] ? `${notes[k]}; ${it.nota}` : it.nota; });
     const t = hm(p.creado); const [hh, mm] = t.split(':').map(Number);
     const pr = p.perfiles || {};
-    return { id: p.id, no: p.numero, uid: p.usuario_id, who: fullName(pr) || ME?.nombre || '', email: pr.email || '', cid: p.empresa_id, items,
+    return { id: p.id, no: p.numero, uid: p.usuario_id, who: fullName(pr) || ME?.nombre || '', email: pr.email || '', cid: p.empresa_id, items, notes,
       dates: [...new Set(its.map((x) => x.fecha))].sort(), sub: +p.subtotal, discount: +p.descuento, total: +p.total, used: +p.saldo_usado,
       weekly: p.semanal, edited: p.editado, editTime: p.editado_en ? hm(p.editado_en) : '', replaced: p.reemplazado, oldIssue: p.obs_anterior,
       issue: p.observacion, pay: p.pago, time: t, min: Math.max(0, Math.min(240, (hh - 8) * 60 + mm)), live: true, created: p.creado };
@@ -561,6 +562,13 @@
     items.forEach((it) => { (g[it.d.day] ||= []).push(it); });
     return Object.entries(g).sort((a, b) => a[0] - b[0]);
   };
+  /* Detalle especial del plato (ej.: «sin arroz»): la cocina lo ve aparte, en la columna Especial */
+  const NOTE_OPTS = ['Sin arroz', 'Sin ensalada', 'Sin papa', 'Sin cebolla', 'Sin picante'];
+  const noteBox = (k) => { const cur = (state.notes || {})[k] || ''; const on = cur.split(/,\s*/).filter(Boolean);
+    const extra = on.filter((x) => !NOTE_OPTS.includes(x)).join(', ');
+    return `<div class="cnote">${NOTE_OPTS.map((o) => `<button type="button" class="cnote__o" data-act="note-opt" data-id="${k}" data-v="${o}" aria-pressed="${on.includes(o)}">${o}</button>`).join('')}
+      <input class="input cnote__in" data-note="${k}" value="${esc(extra)}" placeholder="Otro detalle para la cocina" maxlength="60"></div>`; };
+  const setNote = (k, opts, extra) => { state.notes = state.notes || {}; const v = [...opts, ...(extra ? [extra.trim()] : [])].filter(Boolean).join(', '); if (v) state.notes[k] = v; else delete state.notes[k]; };
   const vCarrito = () => {
     const items = cartItems();
     if (!items.length) return `${flow(0)}<div class="empty"><span class="empty__ico">${ico('bag')}</span><h1 class="ttl">Tu pedido está vacío</h1><p class="muted">Elige tu plato en el menú.</p></div>
@@ -577,7 +585,7 @@
           <img src="${esc(d.img || '')}" alt="">
           <div class="cline__t"><b>${esc(d.name)}</b><span class="num">${bs(d.price * q)}</span></div>
           <span class="qty qty--light"><button data-act="dec" data-id="${d.id}" aria-label="Quitar uno">${ico(q === 1 ? 'trash' : 'minus')}</button><span>${q}</span><button data-act="inc" data-id="${d.id}" aria-label="Añadir uno">${ico('plus')}</button></span>
-        </div>`).join('')}`).join('')}
+        </div>${d.dessert ? '' : noteBox(d.id)}`).join('')}`).join('')}
     </div>
     <div class="cart__extra">
       ${off ? `<span class="cart__off">Descuento semanal: <b class="num">−${bs(off)}</b></span>` : ''}
@@ -851,15 +859,24 @@
       </header>
       <main class="kds__main kds__main--board">
         ${all.length ? (() => {
-          const rowsN = L.length + 1 + (Sw.length ? Sw.length + 1 : 0) + 1;
-          const tr = (p) => { const s = st(p), k = key(p);
-            return `<tr class="kb kb--${s.st}${bump.has(k) ? ' is-bump' : ''}" style="--kcol:${colOf[k]}" data-act="kds-st" data-k="${k}" data-n="${p.total}" tabindex="0" aria-label="${esc(p.d.name)}: ${p.total}. Tocar para cambiar estado">
-              <th scope="row"><span class="kb__n">${esc(p.d.name)}</span>${s.st !== 'pend' ? `<span class="kb__st">${s.st === 'prep' ? 'Preparando' : 'Listo'}</span>` : ''}</th>
-              ${cos.map((c) => `<td>${p.by[c.id] || 0}</td>`).join('')}<td class="kb__t">${p.total}</td></tr>`; };
-          const sum = (lbl, rows) => `<tr class="kb-sum"><th scope="row">${lbl}</th>${cos.map((c) => `<td>${sumBy(rows, c.id)}</td>`).join('')}<td class="kb__t">${rows.reduce((a, p) => a + p.total, 0)}</td></tr>`;
-          return `<div class="kboard" style="--rows:${rowsN}"><table class="kboard__t">
-            <thead><tr><th scope="col">Plato</th>${cos.map((c) => `<th scope="col">${esc(c.name)}</th>`).join('')}<th scope="col" class="kb__t">Total</th></tr></thead>
-            <tbody>${L.map(tr).join('')}${sum('Almuerzos', L)}${Sw.map(tr).join('')}${Sw.length ? sum('Postres', Sw) : ''}</tbody></table></div>`;
+          /* Pizarra como la de la cocina: una fila por empresa, una columna por plato, Especial aparte y total abajo */
+          const spec = []; // pedidos con detalle especial: van solo en «Especial», no en la columna del plato
+          ordersOn(day).forEach((o) => o.items.forEach(([k, q]) => { const it = item(k); if (!it || it.day !== day || it.dessert || !(o.notes || {})[k]) return; spec.push({ cid: o.cid, who: o.who, name: it.name, q, nota: o.notes[k], k }); }));
+          const sp = (cid, k) => spec.filter((x) => x.cid === cid && (!k || x.k === k || key({ d: item(x.k) }) === k)).reduce((a, x) => a + x.q, 0);
+          const cols = [...L, ...Sw];
+          const cell = (p, c) => Math.max(0, (p.by[c.id] || 0) - (p.d.dessert ? 0 : spec.filter((x) => x.cid === c.id && x.name === p.d.name).reduce((a, x) => a + x.q, 0)));
+          const colTot = (p) => cos.reduce((a, c) => a + cell(p, c), 0);
+          const rowTot = (c) => cols.reduce((a, p) => a + cell(p, c), 0) + sp(c.id);
+          const nSpec = spec.reduce((a, x) => a + x.q, 0);
+          const th = (p) => { const s = st(p), k = key(p);
+            return `<th scope="col" class="kb kb--${s.st}${bump.has(k) ? ' is-bump' : ''}${p.d.dessert ? ' kb--postre' : ''}" style="--kcol:${colOf[k]}" data-act="kds-st" data-k="${k}" data-n="${p.total}" tabindex="0" aria-label="${esc(p.d.name)}: ${p.total}. Tocar para cambiar estado"><span class="kb__h">${p.d.dessert ? '<small>Postre</small>' : ''}${esc(p.d.name)}</span>${s.st !== 'pend' ? `<span class="kb__st">${s.st === 'prep' ? 'Preparando' : 'Listo'}</span>` : ''}</th>`; };
+          const rows = cos.length + 2 + (spec.length ? Math.min(4, Math.ceil(spec.length / 2)) * .9 : 0);
+          return `<div class="kboard${spec.length ? ' has-spec' : ''}" style="--rows:${rows};--cols:${cols.length + 2 + (nSpec ? 1 : 0)}"><table class="kboard__t">
+            <thead><tr><th scope="col" class="kb-co">Empresa</th>${cols.map(th).join('')}${nSpec ? '<th scope="col" class="kb-sp">Especial</th>' : ''}<th scope="col" class="kb-tot">Total</th></tr></thead>
+            <tbody>${cos.map((c) => `<tr><th scope="row" class="kb-co">${esc(c.name)}</th>${cols.map((p) => { const v = cell(p, c); return `<td style="--kcol:${colOf[key(p)]}" class="kb-n${st(p).st === 'listo' ? ' is-listo' : ''}">${v || ''}</td>`; }).join('')}${nSpec ? `<td class="kb-sp">${sp(c.id) || ''}</td>` : ''}<td class="kb-tot">${rowTot(c)}</td></tr>`).join('')}
+            <tr class="kb-sum"><th scope="row" class="kb-co">Total</th>${cols.map((p) => `<td style="--kcol:${colOf[key(p)]}" class="kb-n">${colTot(p)}</td>`).join('')}${nSpec ? `<td class="kb-sp">${nSpec}</td>` : ''}<td class="kb-tot">${cos.reduce((a, c) => a + rowTot(c), 0)}</td></tr></tbody></table>
+            ${spec.length ? `<section class="kspec" aria-label="Pedidos especiales"><h2>Especiales</h2><div class="kspec__g">${cos.filter((c) => spec.some((x) => x.cid === c.id)).map((c) => `<div class="kspec__co"><b>${esc(c.name)}</b>${spec.filter((x) => x.cid === c.id).map((x) => `<p><span class="kspec__q">${x.q}</span><span><strong>${esc(x.name)}</strong> ${esc(x.nota)}</span><em>${esc(x.who)}</em></p>`).join('')}</div>`).join('')}</div></section>` : ''}
+          </div>`;
         })() : '<p class="kds__empty kboard__empty">Todavía no hay pedidos para hoy.</p>'}
       </main>
     </div>`;
@@ -1644,7 +1661,7 @@
       await DB.all(); liveSave();
       const nh = state.history.find((x) => x.no === p.numero);
       state.lastOrder = { no: p.numero, items: nh?.items || pairs, total: +p.total, days: (nh?.dates || []).map((d) => dateLongISO(d)).join(' · ') };
-      state.cart = {}; done();
+      state.cart = {}; state.notes = {}; done();
       go('confirmacion');
     } catch (e) {
       toast(errMsg(e), 'info');
@@ -1659,6 +1676,11 @@
     const a = el.dataset.act;
     const id = el.dataset.id;
     switch (a) {
+      case 'note-opt': {
+        const k = el.dataset.id, cur = ((state.notes || {})[k] || '').split(/,\s*/).filter(Boolean);
+        const opts = cur.filter((x) => NOTE_OPTS.includes(x)), extra = cur.filter((x) => !NOTE_OPTS.includes(x)).join(', ');
+        const i = opts.indexOf(el.dataset.v); if (i >= 0) opts.splice(i, 1); else opts.push(el.dataset.v);
+        setNote(k, opts, extra); render(true); break; }
       case 'inc': {
         if (item(id) && !canChange(item(id).day)) { toast(`Los pedidos de ese día cerraron a las ${CONFIG.deadline}`, 'info'); break; }
         const was = weeklyDone();
@@ -2004,6 +2026,7 @@
 
   document.addEventListener('input', (e) => {
     const t = e.target;
+    if (t.dataset.note) { const k = t.dataset.note; const opts = ((state.notes || {})[k] || '').split(/,\s*/).filter((x) => NOTE_OPTS.includes(x)); setNote(k, opts, t.value); return; }
     if (t.dataset.catq !== undefined) {
       state.catQ = t.value; const kind = state.catKind || 'plato'; const q = t.value.toLowerCase();
       const g = document.getElementById('catGrid'); if (g) g.innerHTML = catCards(CATALOG.filter((c) => c.type === kind && (!q || c.name.toLowerCase().includes(q))));
