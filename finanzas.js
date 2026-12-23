@@ -139,7 +139,7 @@
     const pend = scope.filter((m) => m.estado === 'pendiente').length;
     const nP = D.movs.filter((m) => m.estado === 'pendiente' && (!ui.mes || m.fecha.slice(0, 7) === ui.mes)).length;
     const nC = D.movs.filter((m) => m.estado === 'confirmado' && (!ui.mes || m.fecha.slice(0, 7) === ui.mes)).length;
-    if (!D.movs.length) return `<div class="card empty"><span class="empty__ico">${ico('upload')}</span><h2 class="h3">Todavía no hay movimientos</h2><p class="muted">Carga el extracto de tu banco en PDF, Excel o CSV. Cada pago se clasifica con una sugerencia que tú confirmas.</p><label class="btn">${ico('upload')} Cargar extracto<input type="file" accept=".pdf,.csv,.xlsx,.xls" data-fin-file multiple hidden></label></div>`;
+    if (!D.movs.length) return `<div class="card empty"><span class="empty__ico">${ico('upload')}</span><h2 class="h3">Todavía no hay movimientos</h2><p class="muted">Usa «Cargar extracto» arriba para subir el extracto de tu banco en PDF, Excel o CSV. Cada pago se clasifica con una sugerencia que tú confirmas.</p></div>`;
     return `
       <section class="stats fin-stats">
         <div class="card stat"><span class="stat__k">Ingresos ${ico('download')}</span><span class="stat__v num">${money(ing)}</span><span class="stat__s">Confirmados</span></div>
