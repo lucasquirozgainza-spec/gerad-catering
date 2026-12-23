@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231515">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231515">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231517">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231517">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -160,6 +160,8 @@
     background: linear-gradient(90deg, rgba(36,36,36,.35) 0%, rgba(36,36,36,.55) 45%, rgba(36,36,36,.92) 75%, #242424 100%); }
   #detalle:has(.gp-bg) { overflow-x: clip; }
   .gp-hero::before { display: none; }
+  /* Pie compacto en celular */
+  @media (max-width: 1023px) { footer h3 { font-size: 13px !important; } footer .foot-list { font-size: 13px; } footer .foot-logo { --h: 44px !important; } }
   /* Navegación */
   .nav-l { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--g-bosque); border-radius: var(--g-r-cta);
     padding: 10px 16px; font-size: 14px; font-weight: 600; transition: box-shadow var(--g-t-normal); }
@@ -413,19 +415,19 @@
 
 <!-- ============ FOOTER ============ -->
 <footer class="bg-bosque-900 text-white">
-  <div class="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-12">
-    <div class="lg:col-span-4">
-      <span class="gerad text-white" style="--h:64px" role="img" aria-label="GERAD"></span>
-      <p class="mt-1 text-[11px] font-medium uppercase tracking-[.38em] text-white/80">Catering</p>
-      <p class="mt-5 max-w-xs font-serif text-xl text-white/70">Gastronomía que crea experiencias.</p>
+  <div class="mx-auto grid max-w-7xl grid-cols-3 gap-x-4 gap-y-8 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:py-16">
+    <div class="col-span-3 flex items-end justify-between gap-4 lg:col-span-4 lg:block">
+      <div><span class="gerad foot-logo text-white" style="--h:64px" role="img" aria-label="GERAD"></span>
+      <p class="mt-1 text-[11px] font-medium uppercase tracking-[.38em] text-white/80">Catering</p></div>
+      <p class="max-w-[11rem] text-right font-serif text-[15px] leading-snug text-white/70 lg:mt-5 lg:max-w-xs lg:text-left lg:text-xl">Gastronomía que crea experiencias.</p>
     </div>
-    <div class="sm:col-span-1 lg:col-span-3">
+    <div class="lg:col-span-3">
       <h3 class="text-[15px] font-semibold text-oro">Nuestras cocinas</h3>
-      <ul id="footList" class="foot-list mt-5 grid gap-3"></ul>
+      <ul id="footList" class="foot-list mt-3 grid gap-2 lg:mt-5 lg:gap-3"></ul>
     </div>
     <div class="lg:col-span-3">
       <h3 class="text-[15px] font-semibold text-oro">Contacto</h3>
-      <ul class="mt-5 grid gap-3 text-[15px] text-white/75">
+      <ul class="mt-3 grid gap-2 text-[13px] text-white/75 lg:mt-5 lg:gap-3 lg:text-[15px]">
         <li><a id="footWa" target="_blank" rel="noopener" class="hover:text-white"></a></li>
         <li><a id="footMail" class="hover:text-white"></a></li>
         <li id="footCity"></li>
@@ -433,7 +435,7 @@
     </div>
     <div class="lg:col-span-2">
       <h3 class="text-[15px] font-semibold text-oro">Síguenos</h3>
-      <ul class="mt-5 grid gap-3 text-[15px] text-white/75">
+      <ul class="mt-3 grid gap-2 text-[13px] text-white/75 lg:mt-5 lg:gap-3 lg:text-[15px]">
         <li><a id="footIg" target="_blank" rel="noopener" class="hover:text-white">Instagram</a></li>
         <li><a id="footFb" target="_blank" rel="noopener" class="hover:text-white">Facebook</a></li>
         <li><a id="footTk" target="_blank" rel="noopener" class="hover:text-white">TikTok</a></li>
@@ -441,9 +443,9 @@
     </div>
   </div>
   <div class="border-t border-white/10">
-    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-[13px] text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 text-[12px] text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:py-6 lg:text-[13px]">
       <p>© <span id="year"></span> Gerad Catering. Todos los derechos reservados.</p>
-      <p class="flex flex-wrap gap-x-5 gap-y-1"><span>Catering · Fast Food · Grill · Light · Eventos</span></p>
+      <p class="hidden flex-wrap gap-x-5 gap-y-1 sm:flex"><span>Catering · Fast Food · Grill · Light · Eventos</span></p>
     </div>
   </div>
 </footer>
@@ -490,6 +492,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231515"></script>
+<script src="assets/web/sitio.js?v=202612231517"></script>
 </body>
 </html>

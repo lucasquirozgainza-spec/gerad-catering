@@ -89,7 +89,7 @@ let current = 'catering';
 /* ---------- Render ---------- */
 function renderNav() {
   $('#tape').innerHTML = DIVS.map((d) => `<button type="button" data-go="${d.id}" class="tape-go">Gerad ${d.name}</button>`).join('');
-  $('#footList').innerHTML = DIVS.map((d) => `<li><button type="button" data-go="${d.id}" class="text-[15px] text-white/75 transition hover:text-white">Gerad ${d.name}</button></li>`).join('');
+  $('#footList').innerHTML = DIVS.map((d) => `<li><button type="button" data-go="${d.id}" class="text-left text-[13px] text-white/75 transition hover:text-white lg:text-[15px]"><span class="hidden sm:inline">Gerad </span>${d.name}</button></li>`).join('');
   $('#qDivs').innerHTML = DIVS.map((d) => `<label ${accStyle(d)} class="nm-btn relative cursor-pointer justify-start px-3 py-3 text-sm has-[:checked]:shadow-[var(--g-neu-hundido)]">
       <input type="radio" name="division" value="${d.id}" class="sr-only"><span class="acc-text">${ico(d.icon, 'h-5 w-5')}</span>${d.name}</label>`).join('');
 }
