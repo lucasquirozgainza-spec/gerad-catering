@@ -1692,3 +1692,8 @@ body, .login { background: var(--g-crema); }
 @media (max-width: 760px) { .fin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fin-row { grid-template-columns: 1fr auto; } .fin-row__d { grid-column: 1 / -1; display: flex; gap: 8px; } .fin-row__c { grid-column: 1 / -1; flex-wrap: wrap; } }
 .fin-col { display: grid; gap: 18px; align-content: start; }
 .fin-row { grid-template-columns: 96px minmax(0, 1.4fr) 140px minmax(300px, 1.4fr); }
+body.fin-dragging .a-main { outline: 3px dashed var(--g-oro); outline-offset: -12px; }
+body.fin-dragging .a-main::after { content: 'Suelta el extracto aquí'; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 16px 26px; border-radius: 999px; background: var(--g-bosque); color: #fff; font-weight: 700; box-shadow: var(--g-neu-alto); z-index: 80; pointer-events: none; }
+.fin-busy { display: flex; align-items: center; gap: 12px; padding: 16px 20px; margin-top: 18px; }
+.fin-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--g-linea-fuerte); border-top-color: var(--g-bosque); animation: finSpin .8s linear infinite; }
+@keyframes finSpin { to { transform: rotate(360deg); } }

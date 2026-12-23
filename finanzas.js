@@ -21,7 +21,7 @@
   const STOP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'y', 'en', 'por', 'para', 'con', 'sa', 's.a', 'srl', 'ltda', 'a', 'al', 'pago', 'nro', 'banco']);
   const mask = (acct) => (acct ? `…${String(acct).slice(-4)}` : '');
 
-  const D = { loaded: false, loading: null, cats: [], provs: [], cuentas: [], palabras: [], movs: [], extractos: [] };
+  const D = { loaded: false, loading: null, error: '', cats: [], provs: [], cuentas: [], palabras: [], movs: [], extractos: [] };
   const ui = { tab: 'movimientos', estado: 'pendiente', mes: '', q: '', preview: null, busy: '' };
 
   /* ---------- Datos ---------- */
@@ -37,9 +37,9 @@
       sb().from('fin_extractos').select('*').order('creado', { ascending: false }),
     ]);
     D.cats = must(cats); D.provs = must(provs); D.cuentas = must(cuentas); D.palabras = must(palabras); D.movs = must(movs); D.extractos = must(extractos);
-    D.loaded = true;
+    D.loaded = true; D.error = '';
   }
-  const refresh = () => (D.loading = load().catch((er) => G().toast(er.message || 'No se pudieron leer los datos de finanzas', 'info')).finally(() => { D.loading = null; G().rerender(); }));
+  const refresh = () => (D.loading = load().catch((er) => { console.error(er); D.error = er.message || 'No se pudieron leer los datos de finanzas'; }).finally(() => { D.loading = null; G().rerender(); }));
   const cat = (id) => D.cats.find((c) => c.id === id);
   const catName = (c) => (c ? (c.grupo ? `${c.grupo} · ${c.nombre}` : c.nombre) : '');
   const prov = (id) => D.provs.find((p) => p.id === id);
@@ -117,12 +117,16 @@
   /* ---------- Vistas ---------- */
   const TABS = [['movimientos', 'Movimientos', 'list'], ['extractos', 'Extractos', 'upload'], ['proveedores', 'Proveedores', 'building'], ['ajustes', 'Ajustes', 'sliders']];
   const view = () => {
-    if (!D.loaded) { if (!D.loading) refresh(); return `${G().aTop('Finanzas', 'Movimientos')}<div class="card empty"><p class="muted">Cargando finanzas…</p></div>`; }
+    if (!D.loaded) {
+      if (D.error) return `${G().aTop('Finanzas', 'Movimientos')}<div class="card empty"><p class="fin-warn">${ico('info')} ${e(D.error)}</p><button class="btn btn--ghost" data-fin="retry">Volver a intentar</button></div>`;
+      if (!D.loading) refresh(); return `${G().aTop('Finanzas', 'Movimientos')}<div class="card empty"><p class="muted">Cargando finanzas…</p></div>`;
+    }
     const pend = D.movs.filter((m) => m.estado === 'pendiente').length;
     const title = { movimientos: 'Movimientos', extractos: 'Extractos del banco', proveedores: 'Proveedores y lugares de compra', ajustes: 'Ajustes' }[ui.tab];
     const act = `<label class="btn btn--sm">${ico('upload')} Cargar extracto<input type="file" accept=".pdf,.csv,.xlsx,.xls,application/pdf,text/csv" data-fin-file multiple hidden></label>`;
     return `${G().aTop('Finanzas', title, act)}
       <div class="seg me-tabs" role="tablist">${TABS.map(([k, t, i]) => `<button role="tab" data-fin="tab" data-v="${k}" aria-pressed="${ui.tab === k}">${ico(i)} ${t}${k === 'movimientos' && pend ? ` · ${pend}` : ''}</button>`).join('')}</div>
+      ${ui.busy ? `<div class="card fin-busy"><span class="fin-spin" aria-hidden="true"></span><b>${e(ui.busy)}</b></div>` : ''}
       ${ui.preview ? vPreview() : ''}
       ${{ movimientos: vMovs, extractos: vExtractos, proveedores: vProvs, ajustes: vAjustes }[ui.tab]()}`;
   };
@@ -139,7 +143,7 @@
     const pend = scope.filter((m) => m.estado === 'pendiente').length;
     const nP = D.movs.filter((m) => m.estado === 'pendiente' && (!ui.mes || m.fecha.slice(0, 7) === ui.mes)).length;
     const nC = D.movs.filter((m) => m.estado === 'confirmado' && (!ui.mes || m.fecha.slice(0, 7) === ui.mes)).length;
-    if (!D.movs.length) return `<div class="card empty"><span class="empty__ico">${ico('upload')}</span><h2 class="h3">Todavía no hay movimientos</h2><p class="muted">Usa «Cargar extracto» arriba para subir el extracto de tu banco en PDF, Excel o CSV. Cada pago se clasifica con una sugerencia que tú confirmas.</p></div>`;
+    if (!D.movs.length) return `<div class="card empty"><span class="empty__ico">${ico('upload')}</span><h2 class="h3">Todavía no hay movimientos</h2><p class="muted">Arrastra aquí el extracto de tu banco (PDF, Excel o CSV) o usa «Cargar extracto» arriba. Cada pago se clasifica con una sugerencia que tú confirmas.</p></div>`;
     return `
       <section class="stats fin-stats">
         <div class="card stat"><span class="stat__k">Ingresos ${ico('download')}</span><span class="stat__v num">${money(ing)}</span><span class="stat__s">Confirmados</span></div>
@@ -191,7 +195,7 @@
   }
 
   function vExtractos() {
-    return `<label class="drop fin-drop">${ico('upload')}<b>${ui.busy || 'Cargar extractos del banco'}</b><span>PDF descargado de la banca por internet, Excel o CSV. Puedes elegir varios a la vez.</span><input type="file" accept=".pdf,.csv,.xlsx,.xls" data-fin-file multiple hidden></label>
+    return `<label class="drop fin-drop">${ico('upload')}<b>${ui.busy || 'Cargar extractos del banco'}</b><span>Arrastra aquí los archivos o tócalo para elegirlos. PDF de la banca por internet, Excel o CSV.</span><input type="file" accept=".pdf,.csv,.xlsx,.xls" data-fin-file multiple hidden></label>
       ${D.extractos.length ? `<div class="card tbl-wrap"><table class="tbl"><thead><tr><th>Banco</th><th>Cuenta</th><th>Periodo</th><th class="r">Movimientos</th><th class="r">Saldo final</th><th>Control</th><th>Cargado</th></tr></thead><tbody>
         ${D.extractos.map((x) => `<tr><td>${e(x.banco)}</td><td>${e(mask(x.cuenta))}</td><td>${fmtD(x.desde)} al ${fmtD(x.hasta)}</td><td class="r">${x.nuevos} de ${x.movimientos}</td><td class="r">${x.saldo_final == null ? '-' : money(x.saldo_final)}</td><td>${x.descuadres ? `<span class="fin-warn">${x.descuadres} sin cuadrar</span>` : 'Cuadra'}</td><td>${fmtD(x.creado)}</td></tr>`).join('')}
       </tbody></table></div>` : ''}`;
@@ -304,9 +308,10 @@
   /* ---------- Carga de archivos ---------- */
   let pdfP = null;
   const blobURL = async (src, type) => URL.createObjectURL(new Blob([await (await fetch(src)).arrayBuffer()], { type }));
-  const getPdf = () => (pdfP ||= (async () => { await G().loadScript('assets/vendor/pdf.min.js'); const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = await blobURL('assets/vendor/pdf.worker.min.js', 'text/javascript'); return lib; })().catch((er) => { pdfP = null; throw er; }));
+  const getPdf = () => (pdfP ||= (async () => { await G().loadScript('assets/vendor/pdf.min.js'); const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdf.worker.min.js', location.href).href; return lib; })().catch((er) => { pdfP = null; throw er; }));
+  const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error(msg)), ms))]);
   async function readFile(file) {
-    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return LX().parsePdf(new Uint8Array(await file.arrayBuffer()), await getPdf());
+    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return withTimeout(LX().parsePdf(new Uint8Array(await file.arrayBuffer()), await getPdf()), 90000, 'El PDF tardó demasiado en leerse. Prueba de nuevo o descárgalo otra vez desde la banca.');
     if (/\.csv$/i.test(file.name) || file.type === 'text/csv') return LX().parseCsv(await file.text(), file.name);
     if (/\.xlsx?$/i.test(file.name)) {
       await G().loadScript('assets/vendor/xlsx.full.min.js');
@@ -317,14 +322,15 @@
     throw new Error('Formato no soportado: usa PDF, Excel o CSV.');
   }
   async function handleFiles(files) {
-    ui.busy = 'Leyendo…'; G().rerender();
+    ui.busy = 'Leyendo…'; ui.preview = null; ui.tab = ui.tab === 'movimientos' || ui.tab === 'extractos' ? ui.tab : 'extractos'; G().rerender();
     const items = [];
-    for (const file of files) {
+    for (const [n, file] of files.entries()) {
+      ui.busy = files.length > 1 ? `Leyendo ${n + 1} de ${files.length}: ${file.name}` : `Leyendo ${file.name}…`; G().toast(ui.busy, 'download');
       try {
         const r = await readFile(file);
         const huellas = r.movimientos.map((m) => m.huella);
         const known = new Set();
-        for (let i = 0; i < huellas.length; i += 300) { const got = must(await sb().from('fin_movimientos').select('huella').in('huella', huellas.slice(i, i + 300))); got.forEach((g) => known.add(g.huella)); }
+        for (let i = 0; i < huellas.length; i += 80) { const got = must(await sb().from('fin_movimientos').select('huella').in('huella', huellas.slice(i, i + 80))); got.forEach((g) => known.add(g.huella)); }
         const hx = LX().hash(huellas.join(','));
         const dup = D.extractos.find((x) => x.huella === hx);
         items.push({ file: file.name, r, hx, dup, known, nuevos: r.movimientos.filter((m) => !known.has(m.huella)).length });
@@ -356,6 +362,7 @@
     const el = ev.target.closest('[data-fin]'); if (!el) return;
     const k = el.dataset.fin, id = el.dataset.id, m = D.movs.find((x) => x.id === id);
     if (k === 'tab') { ui.tab = el.dataset.v; G().rerender(); }
+    if (k === 'retry') { D.error = ''; refresh(); G().rerender(); }
     if (k === 'estado') { ui.estado = el.dataset.v; ui.q = ''; G().rerender(); }
     if (k === 'ok' && m) confirmSuggestion(m);
     if (k === 'edit' && m) editMov(m);
@@ -377,6 +384,11 @@
     if (t.matches('[data-fin-mes]')) { ui.mes = t.value; G().rerender(); }
     if (t.id === 'fProv') { const box = document.querySelector('[data-fin-new]'); if (box) box.hidden = t.value !== '__new'; }
   });
+  // Arrastrar y soltar el extracto sobre la pantalla de Finanzas (sin que el navegador abra el PDF)
+  const onFin = () => /admin-finanzas/.test(location.hash);
+  ['dragenter', 'dragover'].forEach((t) => addEventListener(t, (ev) => { if (!onFin() || !ev.dataTransfer || ![...ev.dataTransfer.types].includes('Files')) return; ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; document.body.classList.add('fin-dragging'); }));
+  ['dragleave', 'dragend'].forEach((t) => addEventListener(t, (ev) => { if (t === 'dragleave' && ev.relatedTarget) return; document.body.classList.remove('fin-dragging'); }));
+  addEventListener('drop', (ev) => { if (!onFin()) return; ev.preventDefault(); document.body.classList.remove('fin-dragging'); const fs = [...(ev.dataTransfer?.files || [])]; if (fs.length) handleFiles(fs); });
   let qT = 0;
   document.addEventListener('input', (ev) => {
     if (!ev.target.matches('[data-fin-q]')) return;
