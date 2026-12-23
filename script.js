@@ -359,9 +359,9 @@
   const workerName = () => `${state.worker.first} ${state.worker.last}`.trim();
   const SDAY = () => (TODAY >= 0 && TODAY <= 4 ? TODAY : 0); // día que muestran panel y producción (hoy, o el lunes si la semana aún no empieza)
   /* Ventana de pedidos (hora de Bolivia): cada día se abre el día anterior a la hora de apertura y cierra a la hora límite.
-     El lunes se abre el domingo; el pedido semanal se puede armar desde el domingo. */
+     El lunes se abre el viernes (día hábil anterior); el pedido semanal se puede armar desde el viernes. */
   const tLP = (iso, hm) => new Date(`${iso}T${hm}:00-04:00`).getTime();
-  const prevISO = (iso) => { const d = parseISO(iso); d.setDate(d.getDate() - 1); return isoLocal(d); };
+  const prevISO = (iso) => { const d = parseISO(iso); const wd = d.getDay(); d.setDate(d.getDate() - (wd === 1 ? 3 : wd === 0 ? 2 : 1)); return isoLocal(d); }; // día hábil anterior
   const closeAt = (day) => tLP(WEEK[day].date, CONFIG.deadline || '10:30');
   const openAt = (day) => tLP(prevISO(WEEK[day].date), CONFIG.apertura || '14:00');
   const canChange = (day) => { NOW = nowHM(); return day >= 0 && day <= 4 && !!WEEK[day] && Date.now() < closeAt(day); }; // cambiar lo ya pedido
@@ -1500,13 +1500,13 @@
     <div class="cfg">
       <section class="card pad cfg__card">
         <h2 class="h3">${ico('clock')} Pedidos</h2>
-        <div class="row2"><div class="field"><label for="c-ap">Se abren (día anterior)</label><input id="c-ap" type="time" class="input" data-cfg="apertura" value="${CONFIG.apertura || '14:00'}"></div>
+        <div class="row2"><div class="field"><label for="c-ap">Se abren (día hábil anterior)</label><input id="c-ap" type="time" class="input" data-cfg="apertura" value="${CONFIG.apertura || '14:00'}"></div>
         <div class="field"><label for="c-dl">Se cierran (mismo día)</label><input id="c-dl" type="time" class="input" data-cfg="deadline" value="${CONFIG.deadline}"></div></div>
-        <p class="hint">Cada día se puede pedir desde las ${CONFIG.apertura || '14:00'} del día anterior hasta las ${CONFIG.deadline}. El lunes se abre el domingo, igual que el pedido semanal.</p>
+        <p class="hint">Cada día se puede pedir desde las ${CONFIG.apertura || '14:00'} del día hábil anterior hasta las ${CONFIG.deadline}. El lunes se abre el viernes, igual que el pedido semanal.</p>
       </section>
       <section class="card pad cfg__card">
         <h2 class="h3">${ico('cal')} Arma tu semana</h2>
-        ${sw('weeklyOn', CONFIG.weeklyOn, 'Ofrecer el pedido semanal desde el domingo')}
+        ${sw('weeklyOn', CONFIG.weeklyOn, 'Ofrecer el pedido semanal desde el viernes')}
         <div class="field"><label for="c-promo">Premio por pedir la semana completa</label><select id="c-promo" class="input" data-cfg="weeklyPromo"><option value="descuento"${CONFIG.weeklyPromo !== 'regalo' ? ' selected' : ''}>Descuento</option><option value="regalo"${CONFIG.weeklyPromo === 'regalo' ? ' selected' : ''}>Regalo (por ejemplo, un refresco)</option></select></div>
         <div class="field"><label for="c-gift">Regalo</label><input id="c-gift" class="input" data-cfg="weeklyGift" value="${esc(CONFIG.weeklyGift || 'Refresco')}" placeholder="Refresco"></div>
         <div class="field"><label for="c-off">Porcentaje de descuento</label><div class="suffix"><input id="c-off" type="number" min="0" max="50" step="0.5" class="input" data-cfg="weeklyOff" value="${CONFIG.weeklyOff}"><span>%</span></div></div>
