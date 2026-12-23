@@ -1908,3 +1908,24 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .hedit { justify-content: center; width: 112px; min-height: 38px; padding: 0 14px; border: 0; border-radius: var(--g-r-boton); background: var(--g-crema); background-image: var(--g-neu-relieve); color: var(--g-bosque); box-shadow: var(--g-neu-alto-sm); font-weight: 600; transition: box-shadow var(--g-t-normal); }
 .hedit:hover { background: var(--g-crema); background-image: var(--g-neu-relieve); box-shadow: var(--g-neu-alto); }
 .hedit:active { background-image: none; box-shadow: var(--g-neu-hundido); }
+
+/* Panel en el celular: tres rayas y menú lateral desplegable */
+.a-mbar, .a-scrim { display: none; }
+@media (max-width: 960px) {
+  .a-shell { grid-template-rows: auto minmax(0, 1fr); align-content: start; }
+  .a-mbar { align-self: start; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 40; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--paper); border-bottom: 1px solid var(--stone-200); }
+  .a-mbar .logo-mark img { height: 30px; } .a-mbar .logo-mark b { display: none; }
+  .a-mbar__t { margin-left: auto; font-weight: 700; font-size: 15px; color: var(--g-bosque); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .a-burger { width: 42px; height: 42px; flex: none; }
+  .a-burger svg { width: 22px; height: 22px; }
+  .a-side, .a-side[id] { position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; width: min(300px, 86vw); height: 100dvh; flex-direction: column; align-items: stretch; gap: 18px; padding: 22px 16px; padding-top: max(22px, env(safe-area-inset-top)); border-bottom: 0; border-right: 1px solid var(--stone-200); overflow: hidden; transform: translateX(-105%); transition: transform .25s ease; box-shadow: 8px 0 30px rgba(20, 39, 28, .18); }
+  body.a-menu-open .a-side { transform: none; }
+  .a-side__sub, .a-nav__lbl { display: block; }
+  .a-side__foot { display: flex; }
+  .a-nav, .a-nav[aria-label] { display: grid; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; gap: 2px; margin: 0 -8px; padding: 0 8px 8px; }
+  .a-nav a { padding: 11px 12px; font-size: 15px; }
+  .a-scrim { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(20, 30, 24, .35); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+  body.a-menu-open .a-scrim { opacity: 1; pointer-events: auto; }
+  body.a-menu-open { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .a-side, .a-scrim { transition: none; } }

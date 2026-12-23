@@ -16,6 +16,7 @@
 
   /* ---------- Iconos (trazo simple, 24px) ---------- */
   const P = {
+    bars: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
     wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="17" height="11" rx="2"/><path d="M16 13.5h2"/>',
     box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -933,9 +934,13 @@
       ['admin-comprobantes', 'Comprobantes', 'receipt'], ['admin-empresas', 'Empresas', 'building'], ['admin-menus', 'Menús', 'book'], ['admin-eventos', 'Eventos', 'cal'],
     ];
     const rc = reviewCount();
+    const TIT = { 'admin-dashboard': 'Dashboard', 'admin-produccion': 'Producción', 'admin-pedidos': 'Pedidos', 'admin-comprobantes': 'Comprobantes', 'admin-empresas': 'Empresas', 'admin-trabajadores': 'Empresas', 'admin-menus': 'Menús', 'admin-eventos': 'Eventos', 'admin-finanzas': 'Finanzas', 'admin-inventario': 'Inventario', 'admin-config': 'Configuración' };
+    /* En el celular: barra con las tres rayas y el menú lateral que se despliega */
+    const mbar = (home) => `<header class="a-mbar"><button class="icon-btn a-burger" data-act="a-menu" aria-label="Abrir menú" aria-controls="aSide" aria-expanded="false">${ico('bars')}</button>${logo().replace('href="#inicio"', `href="#${home}"`)}<span class="a-mbar__t">${esc(TIT[route] || '')}</span></header><div class="a-scrim" data-act="a-menu-close" aria-hidden="true"></div>`;
     const finNav = `<a href="#admin-finanzas"${route === 'admin-finanzas' ? ' aria-current="page"' : ''}>${ico('wallet')}Finanzas${window.GeradFin?.badge() ? `<span class="badge">${window.GeradFin.badge()}</span>` : ''}</a>`;
     if (ME?.rol === 'finanzas') return `<div class="a-shell">
-      <aside class="a-side">
+      ${mbar('admin-finanzas')}
+      <aside class="a-side" id="aSide">
         <div class="a-side__brand">${logo().replace('href="#inicio"', 'href="#admin-finanzas"')}<span class="a-side__sub">Finanzas</span></div>
         <nav class="a-nav" aria-label="Panel"><span class="a-nav__lbl">Finanzas</span>${finNav}</nav>
         <div class="a-side__foot"><span class="avatar">${esc(initials(`${ME.nombre || ''} ${ME.apellido || ''}`) || 'FI')}</span><div><b>Finanzas</b><span>Gerad Catering</span></div><button class="icon-btn" data-act="admin-logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('logout')}</button></div>
@@ -943,7 +948,8 @@
       <main class="a-main view">${html}</main>
     </div>`;
     return `<div class="a-shell">
-      <aside class="a-side">
+      ${mbar('admin-dashboard')}
+      <aside class="a-side" id="aSide">
         <div class="a-side__brand">${logo().replace('href="#inicio"', 'href="#admin-dashboard"')}<span class="a-side__sub">Panel de administración</span></div>
         <nav class="a-nav" aria-label="Panel">
           <span class="a-nav__lbl">Operación del día</span>
@@ -1769,6 +1775,8 @@
       }
       case 'weekly-on': state.weekly = true; { const next = weekDays().find((i) => !daysWithLunch().includes(i)); if (next !== undefined) state.day = next; } if (route() !== 'menu') { e.preventDefault(); go('menu'); } else render(true); break;
       case 'qr-again': state.qrSaved = false; state.qrHint = true; render(true); break;
+      case 'a-menu': { const on = document.body.classList.toggle('a-menu-open'); el.setAttribute('aria-expanded', String(on)); if (on) $('#aSide a[aria-current="page"]')?.focus(); break; }
+      case 'a-menu-close': document.body.classList.remove('a-menu-open'); break;
       case 'weekly-off': state.weekly = false; Object.keys(state.cart).forEach((k) => { if (item(k) && !canOrder(item(k).day)) delete state.cart[k]; }); render(true); break;
       case 'dec': state.cart[id] = Math.max(0, (state.cart[id] || 0) - 1); if (!state.cart[id]) delete state.cart[id]; render(true); break;
       case 'day': state.day = +el.dataset.i; render(true); break;
@@ -2307,6 +2315,8 @@
   }
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
   // Herramientas compartidas con el módulo de inventario (inventario.js)
+  window.addEventListener('hashchange', () => document.body.classList.remove('a-menu-open'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('a-menu-open')) { document.body.classList.remove('a-menu-open'); $('.a-burger')?.focus(); } });
   setInterval(() => { if (ME && signedAt && Date.now() - signedAt > 8 * 60000 && ((LIVE.claims || []).length || (LIVE.pays || []).length)) resignPrivate(); }, 60000);
   document.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG' && /\/storage\/v1\/object\/sign\//.test(t.currentSrc || t.src || '') && Date.now() - signedAt > 30000) resignPrivate(); }, true);
   window.__gerad = { busy: () => cartCount() > 0 || !!($('#modalRoot') && $('#modalRoot').innerHTML), openModal, closeModal, rerender: () => render(true), toast, ico, esc, aTop, chip, miles, initials, saveFile, libsPDF, loadScript, live: () => LIVE, liveSave: () => { liveSave(); if (ME?.rol === 'admin') DB.saveDoc('conciliacion', LIVE.recon).catch((e) => toast(errMsg(e), 'info')); }, pays: allPays, db: DB, sb: SB, me: () => ME, signed: (b, p) => DB.signed(b, p) };
