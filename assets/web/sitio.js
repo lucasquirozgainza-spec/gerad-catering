@@ -181,9 +181,10 @@ function renderFastFood(d, animate) {
         </div>
       </div>
       <div class="relative lg:col-span-6">
-        <div class="mx-auto grid w-full max-w-[520px] grid-cols-5 items-end gap-4">
-          <img src="${PH.ffDoble}" alt="Hamburguesa doble con tocino y queso" class="ph col-span-3 aspect-[4/5]">
-          <div class="col-span-2 grid gap-4"><img src="${PH.ffAlitas}" alt="Alitas picantes" class="ph aspect-square"><p class="ff-font text-[26px] uppercase leading-[1.02] text-[#1E1A16]">Hecho <span class="text-[#D42A1E]">al momento</span></p></div>
+        <div class="ff-collage relative mx-auto w-full max-w-[540px] pb-6">
+          <img src="${PH.ffDoble}" alt="Hamburguesa doble con tocino y queso" class="ph ml-auto aspect-[4/5] w-[78%]" style="border-radius:32px;box-shadow:0 30px 60px -20px rgba(60,30,0,.55)">
+          <img src="${PH.ffAlitas}" alt="Alitas picantes" class="ph absolute bottom-[16%] left-0 aspect-square w-[44%]" style="border-radius:50%;border:10px solid #F6B81F;box-shadow:0 22px 44px -14px rgba(60,30,0,.55)">
+          <p class="ff-font mt-5 text-right text-[34px] uppercase leading-none text-[#1E1A16] sm:text-[40px]">Hecho <span class="text-[#D42A1E]">al momento</span></p>
         </div>
       </div>
     </div>
