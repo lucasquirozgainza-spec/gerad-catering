@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612231403">
-<link rel="stylesheet" href="assets/web/web.css?v=202612231403">
+<link rel="stylesheet" href="assets/tokens.css?v=202612231406">
+<link rel="stylesheet" href="assets/web/web.css?v=202612231406">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -93,18 +93,16 @@
     background: var(--g-neu-bg); box-shadow: var(--g-neu-alto-sm); transition: box-shadow .2s; }
   /* Cambio de plan: el que estaba elegido vuelve a salir (pierde el verde y recupera su sombra hacia afuera)
      y, justo después, el nuevo se hunde: su sombra pasa a ser interior y el verde aparece desde adentro */
-  .q-plan { position: relative; isolation: isolate; overflow: hidden; transform-origin: center;
-    transition: box-shadow .3s ease, transform .3s cubic-bezier(.3,.7,.4,1); }
+  .q-plan { position: relative; isolation: isolate; overflow: hidden; transition: box-shadow .3s ease; }
   .q-plan::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--g-bosque);
     opacity: 0; box-shadow: inset 0 0 0 rgba(0,0,0,0); transition: opacity .25s ease, box-shadow .25s ease; }
   .q-plan b, .q-plan small, .q-plan .q-precio { transition: color .25s ease; }
-  .q-plan:active { transform: scale(.97); }
-  .q-plan:has(:checked) { transform: scale(.985); box-shadow: var(--g-neu-hundido); transition-delay: .12s; }
+  .q-plan:has(:checked) { box-shadow: var(--g-neu-hundido); transition-delay: .12s; }
   .q-plan:has(:checked)::before { opacity: 1; box-shadow: inset 5px 5px 12px rgba(0,0,0,.55), inset -4px -4px 10px rgba(255,255,255,.09);
     transition: opacity .35s ease .15s, box-shadow .45s ease .15s; }
   .q-plan:has(:checked) b, .q-plan:has(:checked) .q-precio { color: #F5F1EA; transition-delay: .15s; }
   .q-plan:has(:checked) small { color: rgba(245,241,234,.78); transition-delay: .15s; }
-  @media (prefers-reduced-motion: reduce) { .q-plan, .q-plan::before, .q-plan *, .q-plan:has(:checked)::before { transition: none !important; } .q-plan, .q-plan:active, .q-plan:has(:checked) { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .q-plan, .q-plan::before, .q-plan *, .q-plan:has(:checked)::before { transition: none !important; } }
   .q-plan:has(:focus-visible) { box-shadow: var(--g-neu-hundido), var(--g-foco); }
   .q-plan b { display: block; font-size: 15px; color: var(--g-bosque); }
   .q-plan small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--g-tinta-2, #5b5b55); }
@@ -427,6 +425,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612231403"></script>
+<script src="assets/web/sitio.js?v=202612231406"></script>
 </body>
 </html>
