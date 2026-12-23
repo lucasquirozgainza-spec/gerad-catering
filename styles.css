@@ -1974,3 +1974,4 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .ksp-n { white-space: normal; }
 .ksp-n { white-space: nowrap; }
 .ksp-t { justify-self: start; width: auto; }
+.ksp-t th, .ksp-q { width: auto; }
