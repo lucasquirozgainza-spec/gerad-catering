@@ -8,6 +8,11 @@ const CONTACTO = {
   ciudad: 'Bolivia',
   instagram: '#', facebook: '#', tiktok: '#',
 };
+// Gerad Grill by Gerardo Pedraza: contacto directo con el chef (reemplaza por sus datos reales)
+const GERARDO = {
+  whatsapp: '',            // su número, con código de país, sin + ni espacios (vacío = usa el de Gerad)
+  instagram: '#', tiktok: '#', facebook: '#',
+};
 
 const PH = { // fotos incluidas en el archivo
   hero: 'assets/web/ca6d07bd3d.jpg', quinoa: 'assets/web/51fcddbb02.jpg',
@@ -254,7 +259,7 @@ function renderPanel(animate = true) {
       </div>
       <div class="lg:col-span-6">${V[d.id]}</div>
     </div>
-    ${d.id === 'light' ? renderLightMas(d, ideal) : `<div class="mt-12 border-t pt-10 ${T.line}">
+    ${d.id === 'light' ? renderLightMas(d, ideal) : d.id === 'grill' ? renderGrillMas() : `<div class="mt-12 border-t pt-10 ${T.line}">
       <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">${d.feats.map(([ic, t, s]) => `<div>
           <dt class="text-[16px] font-semibold ${T.h}">${t}</dt><dd class="mt-2 text-[15px] leading-relaxed ${T.b}">${s}</dd></div>`).join('')}</dl>
       ${`      <div class="mt-10 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between ${T.line}">
@@ -268,6 +273,50 @@ function renderPanel(animate = true) {
   </div>`;
 }
 
+
+/* Gerad Grill by Gerardo Pedraza: el espacio de su marca personal */
+function renderGrillMas() {
+  const wa = `https://wa.me/${GERARDO.whatsapp || CONTACTO.whatsapp}?text=${encodeURIComponent('Hola Gerardo, quiero cotizar un asado para mi evento.')}`;
+  const C = 'text-[#F5F1EA]', B = 'text-[#F5F1EA]/75', L = 'border-white/15', A = 'text-[#E9D9BF]';
+  const h4 = (t) => `<h4 class="ttl text-[36px] leading-tight ${C} sm:text-[46px]">${t}</h4>`;
+  const red = (n, u) => `<a href="${u}" target="_blank" rel="noopener" class="nm-btn px-6 py-3.5 text-[15px]">${n}</a>`;
+  return `
+    <section class="mt-20 grid items-center gap-12 border-t pt-16 ${L} lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <img src="assets/web/asador-gp.jpg" alt="Costillar a la cruz de Gerardo Pedraza" data-foto-chef class="ph aspect-[4/5] w-full" style="border-radius:28px;box-shadow:0 30px 60px -26px rgba(0,0,0,.7)">
+      </div>
+      <div class="lg:col-span-7">
+        <p class="font-serif text-[20px] italic ${A}">El chef asador</p>
+        ${h4('Gerardo Pedraza')}
+        <p class="mt-6 text-[17px] leading-[1.8] ${B}">Gerardo vive el fuego como un oficio. Elige cada corte, prende la leña con tiempo y cuida cada pieza hasta que está en su punto. Asado a la cruz, a la parrilla o al disco, siempre con carne de primera y el sabor de las brasas.</p>
+        <p class="mt-5 text-[17px] leading-[1.8] ${B}">Cuando lo llevas a tu evento, no contratas solo comida: contratas a un asador que se encarga de todo y convierte el fuego en el centro de la reunión.</p>
+      </div>
+    </section>
+
+    <section class="mt-24">
+      ${h4('Una experiencia premium')}
+      <div class="mt-10 grid gap-y-10 border-y py-10 ${L} md:grid-cols-3 md:gap-y-0">
+        ${[['Carne de primera', 'Cortes seleccionados uno por uno, con la grasa y la maduración justas para que cada pieza salga jugosa y sabrosa.'],
+           ['Fuego a la vista', 'Costillar a la cruz, parrilla y brasas de leña frente a tus invitados. El asado también es el espectáculo.'],
+           ['Servicio completo', 'Llegamos, armamos el asador, cocinamos, servimos y dejamos todo limpio. Tú solo disfrutas con tu gente.']]
+          .map(([t, x], i) => `<div class="${i ? `md:border-l md:pl-10 ${L}` : ''} md:pr-10"><h5 class="ttl text-[28px] ${C}">${t}</h5><p class="mt-3 text-[16px] leading-relaxed ${B}">${x}</p></div>`).join('')}
+      </div>
+      <p class="mt-8 text-[16px] ${B}"><span class="font-semibold ${A}">Ideal para:</span> eventos privados, cumpleaños, reuniones de empresa, bodas y celebraciones al aire libre.</p>
+    </section>
+
+    <section class="mt-24 overflow-hidden border ${L} p-8 sm:p-12" style="border-radius:32px;background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,0))">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          ${h4('Habla directo con Gerardo')}
+          <p class="mt-4 text-[17px] leading-relaxed ${B}">Cuéntale la fecha, el lugar y cuántos invitados tienes. Él mismo te arma la propuesta.</p>
+        </div>
+        <div class="flex flex-col gap-4 lg:col-span-5 lg:items-end">
+          <a href="${wa}" target="_blank" rel="noopener" class="nm-pri px-8 py-4 text-[16px]" style="background:#E9D9BF;color:#1E1A16">Escribirle por WhatsApp</a>
+          <div class="flex flex-wrap gap-3 lg:justify-end">${red('Instagram', GERARDO.instagram)}${red('TikTok', GERARDO.tiktok)}${red('Facebook', GERARDO.facebook)}</div>
+        </div>
+      </div>
+    </section>`;
+}
 
 /* Gerad Light ampliado: perfiles, entrega nocturna, conservación y planes */
 const LIGHT_PERFILES = [
