@@ -64,11 +64,11 @@ const DIVS = [
     feats: [['star', 'Matrimonios y aniversarios', 'Menús de banquete a tu medida.'], ['users', 'Eventos corporativos', 'Lanzamientos, cenas y fiestas de fin de año.'], ['clock', 'Coffee break y bocaditos', 'Para reuniones, cursos y conferencias.'], ['check', 'Montaje y servicio', 'Vajilla, decoración de mesa y personal de servicio.']],
     ideal: ['Bodas', 'Empresas', 'Celebraciones'], cta: 'Cotizar mi evento', photos: ['canapes', 'bocaditos'] },
   { id: 'light', name: 'Light', label: 'LIGHT', l: '#6B866B', d: '#A9C7A7', icon: 'light',
-    line: 'Comida ligera, fresca y balanceada.',
-    title: 'Ligero, fresco y con todo el sabor.',
-    text: 'Bowls, ensaladas y platos a la plancha pensados para comer bien todos los días, sin renunciar a lo rico.',
-    feats: [['light', 'Bowls y ensaladas', 'Ingredientes frescos y de temporada.'], ['clock', 'Planes semanales', 'Tu semana resuelta, plato a plato.'], ['check', 'Opciones vegetarianas', 'Platos completos, sin carne.'], ['star', 'A la plancha', 'Proteínas magras y guarniciones ligeras.']],
-    ideal: ['Vida activa', 'Oficina', 'Planes semanales'], cta: 'Ver planes Light', photos: ['bowl', 'rollitos'] },
+    line: 'Planes diarios a tu medida: control, clásico o alto en proteína.',
+    title: 'Tu plan diario, a tu medida.',
+    text: 'Lonche diario en tres perfiles, con porciones pensadas para tu objetivo y entrega a tu oficina o la noche anterior.',
+    feats: [['light', 'Control', 'Porciones medidas, proteína magra y más vegetales. Menos frituras y salsas pesadas.'], ['check', 'Clásico', 'El plato de casa de siempre, bien servido y balanceado. Sin disfrazarlo de light.'], ['star', 'Alto en proteína', 'Más proteína y carbohidratos complejos: arroz, papa, camote o pasta. Para entrenamiento o trabajo físico.'], ['clock', 'Entrega nocturna', 'Tu lonche de mañana llega la noche anterior, en cadena de frío, en envase apto para microondas y con instrucciones para recalentar.']],
+    ideal: ['Oficina', 'Quien entrena', 'Quien quiere comer ordenado'], cta: 'Ver planes Light', photos: ['bowl', 'rollitos'] },
 ];
 const accStyle = (d) => `data-acc style="--acc-l:${d.l};--acc-d:${d.d}"`;
 const sub = (d, size = '13px') => `<span class="sub sub--${d.id} acc-text" style="font-size:${size}">${d.label}</span>`;
@@ -163,8 +163,8 @@ const STORY = {
     quote: 'Tú disfrutas. Nosotros nos encargamos del resto.',
     banner: 'canapes', gallery: ['canapes', 'bocaditos'] },
   light: {
-    need: 'Quieres comer sano, pero sin cocinar y sin una ensalada triste.',
-    story: 'Gerad Light son bowls, ensaladas y platos a la plancha pensados para todos los días. Porciones equilibradas, ingredientes frescos y sabor de verdad, también en planes semanales para que tu semana ya esté resuelta.',
+    need: 'Quieres comer ordenado todos los días, sin cocinar y sin una ensalada triste.',
+    story: 'Gerad Light es tu lonche diario en tres perfiles. Control, con porciones medidas y más vegetales. Clásico, el plato de casa bien balanceado. Alto en proteína, para quien entrena o tiene un trabajo de desgaste. Lo recibes en tu oficina o la noche anterior, listo para el día siguiente.',
     quote: 'Ligero no tiene por qué ser aburrido.',
     banner: 'bowl', gallery: ['bowl', 'rollitos', 'quinoa'] },
 };
