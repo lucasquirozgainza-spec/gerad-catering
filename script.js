@@ -60,7 +60,7 @@
   /* Configuración del negocio: se edita en el panel (Configuración) y el portal la usa al instante */
   const CONFIG = {
     deadline: '10:30',
-    weeklyOn: true, weeklyOff: 3,
+    weeklyOn: true, weeklyOff: 3, apertura: '14:00', weeklyPromo: 'descuento', weeklyGift: 'Refresco',
     bank: 'Banco de ejemplo', account: { name: 'Gerad Catering', no: '****8830' },
     qrUrl: 'assets/qr-demo.png',
     ocr: { date: true, account: true, amount: true, hour: true, auto: true }, hourFrom: '06:00',
@@ -350,14 +350,25 @@
   const addWallet = (n) => { LIVE.wallet[wKey()] = r2((LIVE.wallet[wKey()] || 0) + n); };
   const workerName = () => `${state.worker.first} ${state.worker.last}`.trim();
   const SDAY = () => (TODAY >= 0 && TODAY <= 4 ? TODAY : 0); // día que muestran panel y producción (hoy, o el lunes si la semana aún no empieza)
-  const canChange = (day) => { NOW = nowHM(); return day >= 0 && day <= 4 && (day > TODAY || (day === TODAY && NOW < CONFIG.deadline)); };
+  /* Ventana de pedidos (hora de Bolivia): cada día se abre el día anterior a la hora de apertura y cierra a la hora límite.
+     El lunes se abre el domingo; el pedido semanal se puede armar desde el domingo. */
+  const tLP = (iso, hm) => new Date(`${iso}T${hm}:00-04:00`).getTime();
+  const prevISO = (iso) => { const d = parseISO(iso); d.setDate(d.getDate() - 1); return isoLocal(d); };
+  const closeAt = (day) => tLP(WEEK[day].date, CONFIG.deadline || '10:30');
+  const openAt = (day) => tLP(prevISO(WEEK[day].date), CONFIG.apertura || '14:00');
+  const canChange = (day) => { NOW = nowHM(); return day >= 0 && day <= 4 && !!WEEK[day] && Date.now() < closeAt(day); }; // cambiar lo ya pedido
+  const canOrder = (day) => canChange(day) && Date.now() >= openAt(day);
+  const canWeekly = (day) => canChange(day) && CONFIG.weeklyOn && Date.now() >= openAt(0) && weekDays().every((i) => canChange(i));
+  const canAdd = (day) => canOrder(day) || (state.weekly && canWeekly(day));
+  const opensTxt = (day) => { const d = parseISO(prevISO(WEEK[day].date)); return `${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.getDay()]} a las ${CONFIG.apertura || '14:00'}`; };
+  const promoTxt = () => (CONFIG.weeklyPromo === 'regalo' ? `${CONFIG.weeklyGift || 'Refresco'} gratis` : 'descuento especial');
 
   const cartItems = () => Object.entries(state.cart).filter(([id, q]) => q > 0 && item(id)).map(([id, q]) => ({ d: item(id), q }));
   const cartCount = () => cartItems().reduce((a, i) => a + i.q, 0);
   const cartSubtotal = () => cartItems().reduce((a, i) => a + i.q * i.d.price, 0);
   /* Pedido semanal: con almuerzo para todos los días publicados de lunes a viernes hay un descuento especial.
      El porcentaje se ajusta en Configuración y no se muestra como número al cliente: solo ve el monto descontado. */
-  const weeklyRate = () => (CONFIG.weeklyOn ? CONFIG.weeklyOff / 100 : 0);
+  const weeklyRate = () => (CONFIG.weeklyOn && CONFIG.weeklyPromo !== 'regalo' ? CONFIG.weeklyOff / 100 : 0);
   const weekDays = () => [0, 1, 2, 3, 4].filter((i) => PUBLISHED[i]);
   const daysWithLunch = () => weekDays().filter((i) => DISHES.some((d) => d.day === i && state.cart[d.id]));
   const weeklyDone = () => weekDays().length > 0 && daysWithLunch().length === weekDays().length;
@@ -520,27 +531,28 @@
   /* Inicio = menú: título, días y platos. */
   const weeklyBox = () => {
     if (!CONFIG.weeklyOn) return '';
-    if (!state.weekly) return `<button class="weekly-btn" data-act="weekly-on">${ico('cal')}<span><b>Pedido semanal</b> <small>· descuento especial</small></span><em>${ico('right')}</em></button>`;
+    if (!state.weekly) return `<button class="weekly-btn" data-act="weekly-on">${ico('cal')}<span><b>Arma tu semana</b> <small>· obtén ${esc(promoTxt())}</small></span><em>${ico('right')}</em></button>`;
     const done = daysWithLunch().length; const all = weekDays().length;
     const next = weekDays().find((i) => !daysWithLunch().includes(i));
     return `<div class="weekly-box${done === all ? ' is-done' : ''}">
       <div class="weekly-box__top"><b>Pedido semanal · ${done} de ${all} días</b><button class="linkbtn" data-act="weekly-off">Salir</button></div>
       <div class="weekly-box__bar"><i style="width:${(done / all) * 100}%"></i></div>
-      <span>${done === all ? `¡Listo! Tienes tu descuento especial.` : `Elige el plato del ${esc(WEEK[next].n.toLowerCase())} para tu descuento especial.`}</span>
+      <span>${done === all ? `¡Listo! Tienes tu ${esc(promoTxt())}.` : `Elige el plato del ${esc(WEEK[next].n.toLowerCase())} para obtener tu ${esc(promoTxt())}.`}</span>
     </div>`;
   };
   const vMenu = () => {
     const day = state.day;
     const list = DISHES.filter((d) => d.day === day);
     const inCart = (i) => DISHES.some((d) => d.day === i && state.cart[d.id]);
-    const closed = PUBLISHED[day] && !canChange(day);
+    const closed = PUBLISHED[day] && !canAdd(day);
+    const notYet = closed && canChange(day);
     const body = !PUBLISHED[day] || !list.length
       ? `<p class="muted" style="text-align:center;padding:40px 0">${CONFIG.aviso ? esc(CONFIG.aviso) : 'Menú aún no publicado.'}</p>`
-      : `${closed ? `<p class="note" style="margin-bottom:10px">${ico('clock')}<span>Los pedidos de este día cerraron a las ${esc(CONFIG.deadline)}.</span></p>` : ''}<div class="menu-list fill${closed ? ' is-closed' : ''}">${list.map((d) => menuRow(d.id, d)).join('')}</div>`;
+      : `${closed ? `<p class="note" style="margin-bottom:10px">${ico('clock')}<span>${notYet ? `Los pedidos de este día se abren el ${esc(opensTxt(day))}.${canWeekly(day) ? ' Para pedirlo desde ya, toca «Arma tu semana».' : ''}` : `Los pedidos de este día cerraron a las ${esc(CONFIG.deadline)}.`}</span></p>` : ''}<div class="menu-list fill${closed ? ' is-closed' : ''}">${list.map((d) => menuRow(d.id, d)).join('')}</div>`;
     return `
     <header class="mhead"><h1>Menú</h1></header>
     ${CONFIG.aviso && weekDays().length ? `<div class="note" style="margin-bottom:10px">${ico('info')}<span>${esc(CONFIG.aviso)}</span></div>` : ''}
-    ${weekDays().length > 1 && weekDays().every((i) => canChange(i)) ? weeklyBox() : ''}
+    ${weekDays().length > 1 && weekDays().every((i) => canWeekly(i)) ? weeklyBox() : ''}
     <div class="days" role="tablist" aria-label="Días de la semana">${WEEK.map((w, i) => `<button class="day" role="tab" data-act="day" data-i="${i}" aria-selected="${i === day}">${inCart(i) ? '<span class="dot" aria-label="Con platos en tu pedido"></span>' : ''}<small>${i === TODAY ? 'Hoy' : w.s}</small><b>${w.d}</b></button>`).join('')}</div>
     ${body}`;
   };
@@ -1393,6 +1405,9 @@
         body.push([bold('Total almuerzos'), { content: nL, styles: { fontStyle: 'bold', halign: 'right' } }]);
         postres.forEach((p) => body.push([`Postre: ${p.d.name}`, { content: p.by[c.id], styles: { halign: 'right' } }]));
         if (nS) body.push([bold('Total postres'), { content: nS, styles: { fontStyle: 'bold', halign: 'right' } }]);
+        // Regalo del pedido semanal (por ejemplo, un refresco por almuerzo de la semana)
+        const nG = CONFIG.weeklyPromo === 'regalo' ? ordersOn(day).filter((o) => o.cid === c.id && o.weekly).reduce((a, o) => a + o.items.filter(([k2]) => item(k2)?.day === day && !item(k2)?.dessert).reduce((b, [, q]) => b + q, 0), 0) : 0;
+        if (nG) body.push([bold(`${CONFIG.weeklyGift || 'Refresco'} de regalo (pedido semanal)`), { content: nG, styles: { fontStyle: 'bold', halign: 'right' } }]);
         doc.autoTable({ ...tableStyle(), startY: y + 20, head: [['Plato', { content: 'Cantidad', styles: { halign: 'right' } }]], body, styles: { ...tableStyle().styles, fontSize: 14, cellPadding: 4 }, columnStyles: { 1: { cellWidth: 32 } } });
         y = doc.lastAutoTable.finalY + 10;
         // Recepción firmada
@@ -1410,7 +1425,7 @@
       cos.forEach((c) => {
         const rows = ordersOn(day).filter((o) => o.cid === c.id).map((o) => {
           const its = o.items.filter(([k2]) => item(k2)?.day === day);
-          return [o.who, its.filter(([k2]) => !item(k2)?.dessert).map(([k2, q]) => `${q > 1 ? q + ' x ' : ''}${item(k2)?.name}`).join(', '), its.filter(([k2]) => item(k2)?.dessert).map(([k2]) => item(k2)?.name).join(', ') || '-'];
+          return [o.who, its.filter(([k2]) => !item(k2)?.dessert).map(([k2, q]) => `${q > 1 ? q + ' x ' : ''}${item(k2)?.name}`).join(', '), [...its.filter(([k2]) => item(k2)?.dessert).map(([k2]) => item(k2)?.name), ...(CONFIG.weeklyPromo === 'regalo' && o.weekly && its.some(([k2]) => !item(k2)?.dessert) ? [`${CONFIG.weeklyGift || 'Refresco'} (regalo)`] : [])].join(', ') || '-'];
         }).sort((x, z) => x[0].localeCompare(z[0], 'es'));
         if (rows.length) {
           doc.addPage();
@@ -1471,12 +1486,15 @@
     <div class="cfg">
       <section class="card pad cfg__card">
         <h2 class="h3">${ico('clock')} Pedidos</h2>
-        <div class="field"><label for="c-dl">Hora límite para pedir y editar</label><input id="c-dl" type="time" class="input" data-cfg="deadline" value="${CONFIG.deadline}"></div>
-        <p class="hint">El portal muestra «Pide hasta las ${CONFIG.deadline}» y cierra los pedidos a esa hora.</p>
+        <div class="row2"><div class="field"><label for="c-ap">Se abren (día anterior)</label><input id="c-ap" type="time" class="input" data-cfg="apertura" value="${CONFIG.apertura || '14:00'}"></div>
+        <div class="field"><label for="c-dl">Se cierran (mismo día)</label><input id="c-dl" type="time" class="input" data-cfg="deadline" value="${CONFIG.deadline}"></div></div>
+        <p class="hint">Cada día se puede pedir desde las ${CONFIG.apertura || '14:00'} del día anterior hasta las ${CONFIG.deadline}. El lunes se abre el domingo, igual que el pedido semanal.</p>
       </section>
       <section class="card pad cfg__card">
-        <h2 class="h3">${ico('cal')} Descuento semanal</h2>
-        ${sw('weeklyOn', CONFIG.weeklyOn, 'Ofrecer pedido semanal con descuento')}
+        <h2 class="h3">${ico('cal')} Arma tu semana</h2>
+        ${sw('weeklyOn', CONFIG.weeklyOn, 'Ofrecer el pedido semanal desde el domingo')}
+        <div class="field"><label for="c-promo">Premio por pedir la semana completa</label><select id="c-promo" class="input" data-cfg="weeklyPromo"><option value="descuento"${CONFIG.weeklyPromo !== 'regalo' ? ' selected' : ''}>Descuento</option><option value="regalo"${CONFIG.weeklyPromo === 'regalo' ? ' selected' : ''}>Regalo (por ejemplo, un refresco)</option></select></div>
+        <div class="field"><label for="c-gift">Regalo</label><input id="c-gift" class="input" data-cfg="weeklyGift" value="${esc(CONFIG.weeklyGift || 'Refresco')}" placeholder="Refresco"></div>
         <div class="field"><label for="c-off">Porcentaje de descuento</label><div class="suffix"><input id="c-off" type="number" min="0" max="50" step="0.5" class="input" data-cfg="weeklyOff" value="${CONFIG.weeklyOff}"><span>%</span></div></div>
         <p class="hint" id="cfgPrev">Ejemplo: en un pedido de ${bs(ex)} el descuento es ${bs(off)} El trabajador solo ve «descuento especial» y el monto, nunca el porcentaje.</p>
       </section>
@@ -1726,7 +1744,7 @@
         const i = opts.indexOf(el.dataset.v); if (i >= 0) opts.splice(i, 1); else opts.push(el.dataset.v);
         setNote(k, opts, extra); render(true); break; }
       case 'inc': {
-        if (item(id) && !canChange(item(id).day)) { toast(`Los pedidos de ese día cerraron a las ${CONFIG.deadline}`, 'info'); break; }
+        if (item(id) && !canAdd(item(id).day)) { toast(canChange(item(id).day) ? `Ese día se abre el ${opensTxt(item(id).day)}` : `Los pedidos de ese día cerraron a las ${CONFIG.deadline}`, 'info'); break; }
         const was = weeklyDone();
         state.cart[id] = (state.cart[id] || 0) + 1;
         // En modo semanal, al elegir el plato de un día pasa solo al siguiente día pendiente
@@ -1737,7 +1755,7 @@
       }
       case 'weekly-on': state.weekly = true; { const next = weekDays().find((i) => !daysWithLunch().includes(i)); if (next !== undefined) state.day = next; } if (route() !== 'menu') { e.preventDefault(); go('menu'); } else render(true); break;
       case 'qr-again': state.qrSaved = false; state.qrHint = true; render(true); break;
-      case 'weekly-off': state.weekly = false; render(true); break;
+      case 'weekly-off': state.weekly = false; Object.keys(state.cart).forEach((k) => { if (item(k) && !canOrder(item(k).day)) delete state.cart[k]; }); render(true); break;
       case 'dec': state.cart[id] = Math.max(0, (state.cart[id] || 0) - 1); if (!state.cart[id]) delete state.cart[id]; render(true); break;
       case 'day': state.day = +el.dataset.i; render(true); break;
       case 'logout': e.preventDefault(); logout().then(() => { toast('Sesión cerrada', 'info'); go('acceso'); }); break;
@@ -2026,7 +2044,7 @@
         setTimeout(() => $('.zoom__x')?.focus(), 30);
         break;
       }
-      case 'zoom-add': closeModal(); if (item(id) && !canChange(item(id).day)) { toast(`Los pedidos de ese día cerraron a las ${CONFIG.deadline}`, 'info'); break; } state.cart[id] = (state.cart[id] || 0) + 1; render(true); break;
+      case 'zoom-add': closeModal(); if (item(id) && !canAdd(item(id).day)) { toast(canChange(item(id).day) ? `Ese día se abre el ${opensTxt(item(id).day)}` : `Los pedidos de ese día cerraron a las ${CONFIG.deadline}`, 'info'); break; } state.cart[id] = (state.cart[id] || 0) + 1; render(true); break;
       case 'modal-close': closeModal(); break;
       case 'modal-bg': if (e.target === el) closeModal(); break;
       default: break;
@@ -2197,7 +2215,7 @@
   /* ---------- Sesión ----------
      Al entrar se busca el perfil; si la cuenta es nueva se completa con los datos del registro.
      Cada perfil abre su interfaz: trabajador (portal), administración (panel) o cocina (pantalla de cocina). */
-  const firstOpenDay = () => { const d = weekDays().find((i) => canChange(i)); return d === undefined ? Math.max(0, Math.min(4, TODAY)) : d; };
+  const firstOpenDay = () => { const d = weekDays().find((i) => canAdd(i)) ?? weekDays().find((i) => canChange(i)); return d === undefined ? Math.max(0, Math.min(4, TODAY)) : d; };
   async function enter(user) {
     let prof = must(await SB.from('perfiles').select('*').eq('id', user.id).maybeSingle());
     if (!prof) {
