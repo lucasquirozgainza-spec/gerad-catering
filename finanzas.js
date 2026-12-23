@@ -195,7 +195,7 @@
   }
 
   function vExtractos() {
-    return `<label class="drop fin-drop">${ico('upload')}<b>${ui.busy || 'Cargar extractos del banco'}</b><span>Arrastra aquí los archivos o tócalo para elegirlos. PDF de la banca por internet, Excel o CSV.</span><input type="file" accept=".pdf,.csv,.xlsx,.xls" data-fin-file multiple hidden></label>
+    return `<label class="drop fin-drop">${ico('upload')}<b>${e(ui.busy || 'Cargar extractos del banco')}</b><span>Arrastra aquí los archivos o tócalo para elegirlos. PDF de la banca por internet, Excel o CSV.</span><input type="file" accept=".pdf,.csv,.xlsx,.xls" data-fin-file multiple hidden></label>
       ${D.extractos.length ? `<div class="card tbl-wrap"><table class="tbl"><thead><tr><th>Banco</th><th>Cuenta</th><th>Periodo</th><th class="r">Movimientos</th><th class="r">Saldo final</th><th>Control</th><th>Cargado</th></tr></thead><tbody>
         ${D.extractos.map((x) => `<tr><td>${e(x.banco)}</td><td>${e(mask(x.cuenta))}</td><td>${fmtD(x.desde)} al ${fmtD(x.hasta)}</td><td class="r">${x.nuevos} de ${x.movimientos}</td><td class="r">${x.saldo_final == null ? '-' : money(x.saldo_final)}</td><td>${x.descuadres ? `<span class="fin-warn">${x.descuadres} sin cuadrar</span>` : 'Cuadra'}</td><td>${fmtD(x.creado)}</td></tr>`).join('')}
       </tbody></table></div>` : ''}`;

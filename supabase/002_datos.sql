@@ -1,8 +1,8 @@
 -- Datos iniciales. El catálogo y las empresas son los de la demostración: edítalos desde el panel.
 insert into public.config (id, datos) values (1, '{"deadline": "10:30", "weeklyOn": true, "weeklyOff": 3, "bank": "Banco de ejemplo", "account": {"name": "Gerad Catering", "no": "****8830"}, "qrUrl": "assets/qr-demo.png", "ocr": {"date": true, "account": true, "amount": true, "hour": true, "auto": true}, "hourFrom": "06:00", "aviso": ""}'::jsonb) on conflict (id) do nothing;
 insert into public.empresas (id, nombre, codigo, color, entrega, contacto) values
-  ('tigo','Tigo','TIGO-2026','#141414','Recepción, piso 4 · 12:30','Recursos Humanos'),
-  ('fama','Corp Fama','FAMA-2026','#8c7f6e','Comedor planta baja · 12:45','Administración')
+  ('tigo','Tigo','CAMBIAR-CODIGO-1','#141414','Recepción, piso 4 · 12:30','Recursos Humanos'),
+  ('fama','Corp Fama','CAMBIAR-CODIGO-2','#8c7f6e','Comedor planta baja · 12:45','Administración')
 on conflict (id) do nothing;
 insert into public.accesos_especiales (email, rol) values ('lucasquirozgainza@gmail.com','admin') on conflict (email) do nothing;
 insert into public.catalogo (id, tipo, nombre, descripcion, precio, etiqueta, imagen) values

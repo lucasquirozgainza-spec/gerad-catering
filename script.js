@@ -150,6 +150,21 @@
   const liveOrder = () => liveSave();
   const errMsg = (e) => { const m = (e && (e.message || e.error_description || e.msg)) || String(e || ''); return /fetch|network|Failed to/i.test(m) ? 'Sin conexión. Revisa tu internet e inténtalo de nuevo.' : m.replace(/^.*?ERROR:\s*/, ''); };
   const must = ({ data, error }) => { if (error) throw error; return data; };
+  /* Fotos de reportes y comprobantes: enlaces privados que caducan a los 10 minutos.
+     Se renuevan solos cada 8 minutos y también si una imagen ya caducada falla al cargar. */
+  const SIGN_TTL = 600;
+  let signedAt = 0, signBusy = null;
+  const signPrivate = async () => {
+    const sign = async (bucket, list, key, dest) => {
+      const paths = (list || []).map((x) => x[key]).filter(Boolean); if (!paths.length) return;
+      const { data } = await SB.storage.from(bucket).createSignedUrls(paths, SIGN_TTL);
+      const m = Object.fromEntries((data || []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+      list.forEach((x) => { if (x[key] && m[x[key]]) x[dest] = m[x[key]]; });
+    };
+    await Promise.all([sign('reportes', LIVE.claims, 'photoPath', 'photo'), ME && ME.rol === 'admin' ? sign('comprobantes', LIVE.pays, 'file', 'img') : null]);
+    signedAt = Date.now();
+  };
+  const resignPrivate = () => (signBusy ||= signPrivate().then(() => { if (typeof render === 'function') render(true); }).catch(() => {}).finally(() => { signBusy = null; }));
   const hm = (ts) => { const d = new Date(ts); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const fullName = (p) => `${p?.nombre || ''} ${p?.apellido || ''}`.trim();
 
@@ -229,14 +244,7 @@
         LIVE.recon = docs.find((d) => d.clave === 'conciliacion')?.datos || null;
         window.__geradInvDoc = docs.find((d) => d.clave === 'inventario')?.datos || null;
       }
-      // Fotos de reportes y comprobantes: enlaces privados temporales (1 hora)
-      const sign = async (bucket, list, key, dest) => {
-        const paths = list.map((x) => x[key]).filter(Boolean); if (!paths.length) return;
-        const { data } = await SB.storage.from(bucket).createSignedUrls(paths, 3600);
-        const m = Object.fromEntries((data || []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
-        list.forEach((x) => { if (x[key] && m[x[key]]) x[dest] = m[x[key]]; });
-      };
-      await Promise.all([sign('reportes', LIVE.claims, 'photoPath', 'photo'), ME.rol === 'admin' ? sign('comprobantes', LIVE.pays, 'file', 'img') : null]);
+      await signPrivate();
       LIVE.feed = [...ORDERS.map((o) => ({ id: o.id, at: new Date(o.created).getTime(), t: o.edited ? 'agregado' : 'nuevo', who: o.who, cid: o.cid, items: o.items })),
         ...LIVE.claims.map((c) => ({ id: c.id, at: c.at, t: 'reporte', who: c.who, cid: c.cid, reason: c.reason }))].sort((a, b) => b.at - a.at).slice(0, 80);
     },
@@ -263,11 +271,11 @@
       if (state.session === 'worker') await DB.worker(); else if (ME?.rol !== 'finanzas') await DB.staff();
     },
     async upload(bucket, file, name) {
-      const path = `${ME.id}/${Date.now().toString(36)}-${name || 'archivo'}`;
+      const path = `${ME.id}/${Date.now().toString(36)}-${String(name || 'archivo').normalize('NFD').replace(/[^\w.-]+/g, '_').slice(-60)}`;
       must(await SB.storage.from(bucket).upload(path, file, { contentType: file.type || 'image/jpeg', upsert: false }));
       return path;
     },
-    async signed(bucket, path) { if (!path) return ''; const { data } = await SB.storage.from(bucket).createSignedUrl(path, 3600); return data?.signedUrl || ''; },
+    async signed(bucket, path) { if (!path) return ''; const { data } = await SB.storage.from(bucket).createSignedUrl(path, SIGN_TTL); return data?.signedUrl || ''; },
     async saveDoc(clave, datos) { must(await SB.from('documentos').upsert({ clave, datos, actualizado: new Date().toISOString(), actualizado_por: ME.id })); },
   };
   window.GeradDB = DB;
@@ -2289,6 +2297,8 @@
   }
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
   // Herramientas compartidas con el módulo de inventario (inventario.js)
-  window.__gerad = { openModal, closeModal, rerender: () => render(true), toast, ico, esc, aTop, chip, miles, initials, saveFile, libsPDF, loadScript, live: () => LIVE, liveSave: () => { liveSave(); if (ME?.rol === 'admin') DB.saveDoc('conciliacion', LIVE.recon).catch((e) => toast(errMsg(e), 'info')); }, pays: allPays, db: DB, sb: SB, me: () => ME, signed: (b, p) => DB.signed(b, p) };
+  setInterval(() => { if (ME && signedAt && Date.now() - signedAt > 8 * 60000 && ((LIVE.claims || []).length || (LIVE.pays || []).length)) resignPrivate(); }, 60000);
+  document.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG' && /\/storage\/v1\/object\/sign\//.test(t.currentSrc || t.src || '') && Date.now() - signedAt > 30000) resignPrivate(); }, true);
+  window.__gerad = { busy: () => cartCount() > 0 || !!($('#modalRoot') && $('#modalRoot').innerHTML), openModal, closeModal, rerender: () => render(true), toast, ico, esc, aTop, chip, miles, initials, saveFile, libsPDF, loadScript, live: () => LIVE, liveSave: () => { liveSave(); if (ME?.rol === 'admin') DB.saveDoc('conciliacion', LIVE.recon).catch((e) => toast(errMsg(e), 'info')); }, pays: allPays, db: DB, sb: SB, me: () => ME, signed: (b, p) => DB.signed(b, p) };
   render();
 }

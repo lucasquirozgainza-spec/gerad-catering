@@ -247,7 +247,7 @@
 
   /* ---------- PDF ---------- */
   async function parsePdf(data, pdfjsLib) {
-    const doc = await pdfjsLib.getDocument({ data, verbosity: 0 }).promise;
+    const doc = await pdfjsLib.getDocument({ data, verbosity: 0, isEvalSupported: false }).promise;
     const pages = []; let text = '';
     for (let p = 1; p <= doc.numPages; p++) {
       const pg = await doc.getPage(p); const vp = pg.getViewport({ scale: 1 }); const tc = await pg.getTextContent();

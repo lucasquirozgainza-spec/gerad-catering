@@ -42,7 +42,7 @@
     im.onerror = () => ko(new Error('No se pudo abrir la imagen del comprobante.')); im.src = u;
   });
   const thumb = (c, max = 900) => { const k = Math.min(1, max / Math.max(c.width, c.height)); const t = document.createElement('canvas'); t.width = Math.round(c.width * k); t.height = Math.round(c.height * k); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.62); };
-  const pdfDoc = async (file) => (await getPdf()).getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pdfDoc = async (file) => (await getPdf()).getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
   const renderPage = async (doc, n = 1, scale = 2) => { const p = await doc.getPage(n); const v = p.getViewport({ scale }); const c = document.createElement('canvas'); c.width = v.width; c.height = v.height; await p.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; return c; };
   const pdfItems = async (doc) => {
     const out = [];
