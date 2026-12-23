@@ -334,7 +334,7 @@ function renderLightMas(d, ideal) {
 
     <section class="mt-24 border-t pt-16 border-linea">
       ${tit('Planes mensuales', 'Toca el plan que va con tu objetivo y déjanos tus datos. El precio es por mes.')}
-      <div class="mt-10 grid gap-5 md:grid-cols-3">${PLANES_LIGHT.map((p) => `<button type="button" data-plan="${p.id}" class="l-plan nm flex flex-col p-8 text-left">
+      <div class="mt-10 grid gap-5 md:grid-cols-3">${PLANES_LIGHT.map((p) => `<button type="button" data-plan="${p.id}" class="l-plan nm flex flex-col p-8 text-left" style="--g-neu-bg:${p.c};background:${p.c}">
           <span class="ttl block text-[28px] text-bosque">${p.n}</span>
           <span class="mt-2 block text-[15px] leading-relaxed text-tinta-2">${p.s}</span>
           <span class="mt-auto block pt-6"><span class="ttl text-[44px] leading-none text-bosque">${bs(p.bs)}</span> <span class="text-[15px] text-tinta-2">al mes</span></span>
@@ -360,9 +360,9 @@ mobBtn.addEventListener('click', () => setMob(mob.hidden));
 const dlg = $('#quote');
 // Planes de Gerad Light: aparecen al elegir Light en la ventana
 const PLANES_LIGHT = [
-  { id: 'normal', n: 'Plan Normal', s: 'Porciones normales o recomendadas.', bs: 1250 },
-  { id: 'light', n: 'Plan Light o dieta', s: 'Porciones de adelgazamiento.', bs: 900 },
-  { id: 'proteina', n: 'Plan Alto en proteína', s: 'Proteínas y carbohidratos para aumentar masa muscular.', bs: 1350 },
+  { id: 'normal', n: 'Plan Normal', s: 'Porciones normales o recomendadas.', bs: 1250, c: '#F1E6D0' },
+  { id: 'light', n: 'Plan Light o dieta', s: 'Porciones de adelgazamiento.', bs: 900, c: '#DFE8DA' },
+  { id: 'proteina', n: 'Plan Alto en proteína', s: 'Proteínas y carbohidratos para aumentar masa muscular.', bs: 1350, c: '#F1DDD3' },
 ];
 const bs = (n) => 'Bs ' + n.toLocaleString('es-BO');
 $('#qPlanList').innerHTML = PLANES_LIGHT.map((p, i) => `<label class="q-plan"><input type="radio" name="plan" value="${p.id}" class="sr-only"${i === 0 ? ' checked' : ''}>
