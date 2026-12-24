@@ -2052,22 +2052,38 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
   .evt-it > .icon-btn { grid-column: 3; grid-row: 1; }
 }
 
-/* Hoja del evento (qué preparar y emplatar) */
-.hoja { width: min(640px, 100%); }
-.hoja__cuando { margin: -6px 0 0; color: var(--stone-700, #5E5446); font-size: 15px; }
+/* Hoja del evento: pantalla completa, legible en una TV */
+body.hoja-on { overflow: hidden; }
+.hoja { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; background: var(--g-crema, #F4EEE2); padding: clamp(16px, 2.4vw, 48px) clamp(16px, 3vw, 64px); overflow: auto; font-size: clamp(15px, 1.25vw, 30px); animation: rise .25s var(--ease); }
+.hoja__head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1em 1.6em; align-items: center; padding-bottom: .9em; border-bottom: 2px solid #E3D6BE; }
+.hoja__tit h2 { margin: 0; font-size: 2.2em; line-height: 1.05; color: var(--g-900, #1B3A2A); }
+.hoja__cuando { margin: .35em 0 0; color: var(--stone-700, #5E5446); font-size: 1.05em; }
 .hoja__cuando::first-letter { text-transform: uppercase; }
-.hoja__cuando em { display: block; font-style: normal; font-weight: 700; color: #8A6D3A; font-size: 13px; margin-top: 2px; }
-.hoja__per { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; border-radius: 18px; background: #FBF6EC; box-shadow: inset 2px 2px 6px rgba(112, 92, 58, .12), inset -2px -2px 6px rgba(255, 255, 255, .9); }
-.hoja__per b { font-size: 44px; line-height: 1; font-weight: 800; color: var(--g-900, #1B3A2A); font-variant-numeric: tabular-nums; }
-.hoja__per span { font-size: 17px; font-weight: 600; color: var(--stone-700, #5E5446); }
-.hoja__g h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; font-size: 16px; margin: 4px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--stone-200, #E8E0D2); }
-.hoja__g h3 span { font-size: 13px; font-weight: 600; color: #4E7A52; }
+.hoja__cuando em { font-style: normal; font-weight: 700; color: #8A6D3A; margin-left: .7em; }
+.hoja__per { display: flex; align-items: baseline; gap: .4em; padding: .45em 1em; border-radius: 1em; background: #FBF6EC; box-shadow: inset 2px 2px 6px rgba(112, 92, 58, .12), inset -2px -2px 6px rgba(255, 255, 255, .9); }
+.hoja__per b { font-size: 3em; line-height: 1; font-weight: 800; color: var(--g-900, #1B3A2A); font-variant-numeric: tabular-nums; }
+.hoja__per span { font-size: 1.1em; font-weight: 600; color: var(--stone-700, #5E5446); }
+.hoja__act { display: flex; gap: 10px; align-items: center; }
+.hoja__grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19em), 1fr)); gap: 1.2em 2.4em; align-content: start; padding-top: 1.2em; }
+.hoja__g h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2em .8em; font-size: 1.2em; margin: 0 0 .3em; padding-bottom: .3em; border-bottom: 1px solid #E3D6BE; color: #8A6D3A; }
+.hoja__g h3 span { font-size: .72em; font-weight: 700; color: #4E7A52; }
 .hoja__g h3 span.is-falta { color: #B4452F; }
-.hoja__g p { display: grid; grid-template-columns: 56px 82px 1fr; align-items: baseline; gap: 8px; margin: 0; padding: 5px 0; font-size: 15px; }
-.hoja__g p b { font-size: 18px; text-align: right; font-variant-numeric: tabular-nums; }
-.hoja__g p small { color: var(--stone-700, #5E5446); font-size: 13px; }
+.hoja__g p { display: grid; grid-template-columns: 2.6em 5em 1fr; align-items: baseline; gap: .5em; margin: 0; padding: .3em 0; font-size: 1.05em; }
+.hoja__g p b { font-size: 1.35em; text-align: right; font-variant-numeric: tabular-nums; color: var(--g-900, #1B3A2A); }
+.hoja__g p small { color: var(--stone-700, #5E5446); font-size: .8em; }
 .hoja__g .hoja__nota { display: block; white-space: pre-line; }
+@media (max-width: 640px) {
+  .hoja__head { grid-template-columns: 1fr auto; }
+  .hoja__per { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
+  .hoja__act { grid-row: 1; grid-column: 2; }
+  .hoja__tit h2 { font-size: 1.7em; } .hoja__per b { font-size: 2.4em; }
+}
 .evt-fin { display: flex; justify-content: flex-end; margin-top: 12px; }
 .evt-res svg { transition: none; }
 .kevt[data-act] { cursor: pointer; }
 @media (max-width: 560px) { .hoja__per b { font-size: 36px; } .hoja__g p { grid-template-columns: 44px 72px 1fr; } }
+/* Total especiales: cada plato en su propia línea («2 Lomo saltado sin cebolla») */
+.ktot small span { display: block; line-height: 1.25; }
+.ktot small i { font-style: normal; font-weight: 800; color: #B03C28; display: inline-block; min-width: 1.1em; }
+.ktot small { font-size: .74em; }
+.ktot small span { padding: .08em 0; }

@@ -403,7 +403,7 @@
     </form></div>`;
     setTimeout(() => $('#modalRoot input, #modalRoot select')?.focus(), 50);
   };
-  const closeModal = () => { $('#modalRoot').innerHTML = ''; modalSubmit = null; };
+  const closeModal = () => { $('#modalRoot').innerHTML = ''; modalSubmit = null; if (document.body.classList.contains('hoja-on')) { document.body.classList.remove('hoja-on'); if (state.hojaFs && document.fullscreenElement && route() !== 'cocina') document.exitFullscreen().catch(() => {}); state.hojaFs = false; } };
 
   /* ==========================================================================
      PORTAL DEL TRABAJADOR
@@ -921,7 +921,7 @@
                 grp.forEach((g) => { (total > 4 && n >= total / 2 ? halves[1] : halves[0]).push(g); n += g.rows.length; });
                 const tb = (list) => `<table class="ksp-t"><tbody>${list.map((g) => g.rows.map((r, i) => `<tr${i ? '' : ' class="ksp-first"'}><th scope="row">${i ? '' : esc(g.c.name)}</th><td class="ksp-q">${r.q}</td><td class="ksp-d">${esc(r.name)}</td><td class="ksp-n">${esc(r.nota)}</td></tr>`).join('')).join('')}</tbody></table>`;
                 return `<section class="kspec" aria-label="Pedidos especiales"><h2>Especiales por empresa</h2><div class="ksp-cols">${halves.filter((h) => h.length).map(tb).join('')}</div></section>`; })() : '<div class="kspec kspec--vacio"></div>'}${spec.length ? (() => { const g = {}; spec.forEach((x) => x.nota.split(/[,;]+/).map((t) => t.trim().toLowerCase()).filter(Boolean).forEach((n) => { const e = (g[n] ||= { n, q: 0, d: {} }); e.q += x.q; e.d[x.name] = (e.d[x.name] || 0) + x.q; }));
-              return `<section class="ktot" aria-label="Total de especiales"><h2>Total especiales</h2>${Object.values(g).sort((a, b) => b.q - a.q).map((e) => `<p><b>${e.q}</b><span><strong>${esc(e.n)}</strong><small>${Object.entries(e.d).map(([d, q]) => `${q} ${esc(d)}`).join(' · ')}</small></span></p>`).join('')}</section>`; })() : ''}${evtBox}</div>` : ''}
+              return `<section class="ktot" aria-label="Total de especiales"><h2>Total especiales</h2>${Object.values(g).sort((a, b) => b.q - a.q).map((e) => `<p><b>${e.q}</b><span><strong>${esc(e.n)}</strong><small>${Object.entries(e.d).sort((a, b) => b[1] - a[1]).map(([d, q]) => `<span><i>${q}</i> ${esc(d)} ${esc(e.n)}</span>`).join('')}</small></span></p>`).join('')}</section>`; })() : ''}${evtBox}</div>` : ''}
           </div>`;
         })() : `<p class="kds__empty kboard__empty">Todavía no hay pedidos para hoy.</p>${evtBox ? `<div class="kfoot kfoot--solo">${evtBox}</div>` : ''}`}
       </main>
@@ -1543,16 +1543,20 @@
         ${g.map((x) => `<p><b>${evtCant(x.cant)}</b><small>${esc(x.uni || 'porciones')}</small><span>${esc(x.que)}</span></p>`).join('')}</section>`;
     }).join('');
     const admin = route() === 'admin-eventos';
-    $('#modalRoot').innerHTML = `<div class="modal" data-act="modal-bg"><div class="modal__box hoja" role="dialog" aria-modal="true" aria-labelledby="mt">
-      <div class="modal__head"><h2 class="h3" id="mt">${esc(e.nombre || 'Evento sin nombre')}</h2><button type="button" class="icon-btn" data-act="modal-close" aria-label="Cerrar">${ico('x')}</button></div>
-      <div class="modal__body">
-        <p class="hoja__cuando">${[fecha, e.hora, e.lugar].filter(Boolean).map(esc).join(' · ')}${falta ? `<em>${falta}</em>` : ''}</p>
-        <div class="hoja__per"><b>${per ? evtCant(per) : '¿?'}</b><span>${per ? 'personas' : 'Falta anotar para cuántas personas es'}</span></div>
+    $('#modalRoot').innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-labelledby="mt">
+      <header class="hoja__head">
+        <div class="hoja__tit"><h2 class="display" id="mt">${esc(e.nombre || 'Evento sin nombre')}</h2>
+          <p class="hoja__cuando">${[fecha, e.hora, e.lugar].filter(Boolean).map(esc).join(' · ')}${falta ? `<em>${falta}</em>` : ''}</p></div>
+        <div class="hoja__per"><b>${per ? evtCant(per) : '¿?'}</b><span>${per ? 'personas' : 'Falta anotar las personas'}</span></div>
+        <div class="hoja__act">${admin ? `<button type="button" class="btn btn--ghost" data-act="evt-editar" data-i="${i}">${ico('edit')} Editar</button>` : ''}<button type="button" class="icon-btn" data-act="modal-close" aria-label="Cerrar">${ico('x')}</button></div>
+      </header>
+      <div class="hoja__grid">
         ${grupos || '<p class="muted">Todavía no se anotó qué lleva este evento.</p>'}
         ${(e.notas || '').trim() ? `<section class="hoja__g"><h3>Notas</h3><p class="hoja__nota">${esc(e.notas)}</p></section>` : ''}
       </div>
-      ${admin ? `<div class="modal__foot"><button type="button" class="btn btn--ghost" data-act="evt-editar" data-i="${i}">${ico('edit')} Editar</button></div>` : ''}
-    </div></div>`;
+    </div>`;
+    document.body.classList.add('hoja-on');
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => { state.hojaFs = true; }).catch(() => {});
     setTimeout(() => $('#modalRoot [data-act="modal-close"]')?.focus(), 50);
   };
   const vEventos = () => {
