@@ -1981,3 +1981,24 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 
 /* Sugerencias sin foto: la tarjeta usa todo el ancho para el texto */
 .claim:not(:has(.claim__photo)) { grid-template-columns: 1fr; }
+
+/* Caja de sugerencias: una nota de papel cálida, con renglones suaves */
+.sug { display: grid; gap: 14px; padding-bottom: 14px; }
+.sug .ttl { margin-bottom: 0; }
+.sug__lead { margin: -4px 0 4px; color: var(--stone-600); font-size: 16px; line-height: 1.55; max-width: 46ch; }
+.sug__pedido { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 999px; background: var(--g-neu-bg, #F4EFE6);
+  box-shadow: var(--g-neu-alto-sm); justify-self: start; max-width: 100%; }
+.sug__pedido img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.sug__pedido span { display: grid; min-width: 0; } .sug__pedido b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug__pedido small { font-size: 12.5px; color: var(--stone-500); }
+.sug__nota, .sug-vuela { position: relative; display: grid; gap: 6px; padding: 20px 20px 14px 28px; border-radius: 22px;
+  background: #FFFDF6 linear-gradient(90deg, transparent 15px, rgba(176, 138, 74, .35) 15px 16px, transparent 16px);
+  box-shadow: 8px 10px 24px rgba(120, 96, 60, .16), -6px -6px 16px rgba(255, 255, 255, .9); }
+.sug__nota-t { font-family: var(--f-display); font-size: 21px; color: var(--g-900); }
+.sug__txt { width: 100%; min-height: 190px; border: 0; outline: 0; resize: none; background: repeating-linear-gradient(to bottom, transparent 0 29px, rgba(176, 138, 74, .18) 29px 30px);
+  font-size: 16px; line-height: 30px; color: var(--stone-800, #2c2a26); padding: 0; }
+.sug__txt::placeholder { color: var(--stone-400); }
+.sug__nota:focus-within { box-shadow: 8px 10px 24px rgba(120, 96, 60, .2), -6px -6px 16px rgba(255, 255, 255, .9), 0 0 0 3px rgba(20, 49, 33, .12); }
+.sug__cont { justify-self: end; font-size: 12.5px; color: var(--stone-500); }
+.sug-vuela { position: fixed; z-index: 9999; margin: 0; overflow: hidden; pointer-events: none; transform-origin: center;
+  font-size: 16px; line-height: 30px; color: var(--stone-700); white-space: pre-wrap; word-break: break-word; }

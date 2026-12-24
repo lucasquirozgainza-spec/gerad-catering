@@ -764,16 +764,38 @@
     if (!h) return vHistorial();
     const r = state.rep && state.rep.no === h.no ? state.rep : (state.rep = { no: h.no, reason: '', photo: null, note: '' });
     const names = h.items.map(([id, q]) => `${q > 1 ? q + ' × ' : ''}${item(id)?.name || 'Plato'}`).join(' + ');
+    const pic = item(h.items[0]?.[0])?.img || '';
     return `
-    <h1 class="ttl">¿Qué podemos mejorar?</h1>
-    <p class="muted" style="margin:-6px 0 16px">${esc(h.no)} · ${esc(h.when)} · ${esc(names)}</p>
-    <div class="rep">
-      <p class="muted" style="margin:0 0 14px">Tu opinión nos ayuda a cocinar mejor cada día.</p>
-      <label class="label" for="repNote">Tu sugerencia</label>
-      <textarea id="repNote" class="input" rows="6" maxlength="600" data-rep="note" placeholder="Escribe lo que quieras: qué te gustó, qué cambiarías o qué te gustaría que preparemos">${esc(r.note)}</textarea>
-    </div>
+    <section class="sug">
+      <h1 class="ttl">¿Qué podemos mejorar?</h1>
+      <p class="sug__lead">Tu opinión nos ayuda a cocinar mejor cada día. Escríbenos con total confianza.</p>
+      <div class="sug__pedido">${pic ? `<img src="${esc(pic)}" alt="">` : ''}<span><b>${esc(names)}</b><small>${esc(h.when)} · ${esc(h.no)}</small></span></div>
+      <label class="sug__nota" for="repNote">
+        <span class="sug__nota-t">Tu sugerencia para Gerad</span>
+        <textarea id="repNote" class="sug__txt" rows="7" maxlength="600" data-rep="note" placeholder="Qué te gustó, qué cambiarías o qué te gustaría que preparemos…">${esc(r.note)}</textarea>
+        <span class="sug__cont"><span id="repCount">${(r.note || '').length}</span>/600</span>
+      </label>
+    </section>
     ${actionbar({ back: 'historial', btn: `<button class="btn" data-act="rep-send">Enviar sugerencia ${ico('check')}</button>` })}`;
   };
+  /* Al enviar, la nota se dobla, vuela hasta el logo de Gerad y el logo da un saltito */
+  const flyNote = () => new Promise((done) => {
+    const src = $('.sug__nota'), dst = $('.w-head .logo-mark img') || $('.logo-mark img');
+    if (!src || !dst || !src.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+    const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
+    const n = document.createElement('div'); n.className = 'sug-vuela'; n.setAttribute('aria-hidden', 'true');
+    n.textContent = ($('#repNote')?.value || '').slice(0, 160);
+    Object.assign(n.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+    document.body.appendChild(n); src.style.visibility = 'hidden';
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    n.animate([{ transform: 'none' }, { transform: 'scale(.4) rotate(-7deg)' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' }).finished
+      .then(() => n.animate([
+        { transform: 'scale(.4) rotate(-7deg)', opacity: 1 },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 70}px) scale(.24) rotate(6deg)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.04) rotate(16deg)`, opacity: 0.15 }], { duration: 780, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }).finished)
+      .then(() => { n.remove(); dst.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2) rotate(-4deg)' }, { transform: 'scale(1)' }], { duration: 460, easing: 'cubic-bezier(.3,.7,.4,1)' }); setTimeout(done, 420); })
+      .catch(() => { n.remove(); done(); });
+  });
   const shrinkPhoto = (file) => new Promise((ok, ko) => {
     const u = URL.createObjectURL(file); const im = new Image();
     im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.62)); };
@@ -1868,10 +1890,12 @@
         if (!(r.note || '').trim()) { toast('Escribe tu sugerencia antes de enviar', 'info'); $('#repNote')?.focus(); break; }
         state.paying = true; el.disabled = true;
         (async () => {
-          // Solo texto: sin fotos, para no cargar el almacenamiento
+          // Solo texto: sin fotos, para no cargar el almacenamiento. La animación corre mientras se guarda
+          const vuelo = flyNote();
           must(await SB.from('reportes').insert({ pedido_id: h.id, usuario_id: ME.id, motivo: 'idea', nota: (r.note || '').trim().slice(0, 600), foto: null }));
-          state.rep = null; liveSave(); await DB.all(); toast('Gracias, recibimos tu sugerencia'); go('historial');
-        })().catch((e) => { toast(errMsg(e), 'info'); el.disabled = false; }).finally(() => { state.paying = false; });
+          await vuelo;
+          state.rep = null; liveSave(); await DB.all(); toast('¡Gracias! Tu sugerencia llegó a Gerad'); go('historial');
+        })().catch((e) => { const nt = $('.sug__nota'); if (nt) nt.style.visibility = ''; toast(errMsg(e), 'info'); el.disabled = false; }).finally(() => { state.paying = false; });
         break;
       }
       case 'soon': toast(el.dataset.msg || 'Disponible pronto.', 'info'); break;
@@ -2152,6 +2176,7 @@
       $('#ordCount').textContent = `${filteredOrders().length} de ${ORDERS.length} pedidos`;
     }
     if (t.dataset.rep && state.rep) state.rep[t.dataset.rep] = t.value;
+    if (t.id === 'repNote') { const c = $('#repCount'); if (c) c.textContent = t.value.length; }
     if (t.dataset.wfilter) {
       state.w[t.dataset.wfilter] = t.value;
       $('#wBody').innerHTML = workerRows();
