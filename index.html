@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612232309">
-<link rel="stylesheet" href="assets/web/web.css?v=202612232309">
+<link rel="stylesheet" href="assets/tokens.css?v=202612232311">
+<link rel="stylesheet" href="assets/web/web.css?v=202612232311">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -209,6 +209,8 @@
   .f-lbl { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
   .f-in { width: 100%; border: 0; border-radius: var(--g-r-web-control); background: var(--g-neu-bg); box-shadow: var(--g-neu-campo); padding: 13px 14px;
     font: 400 15px/1.4 var(--g-f-texto); color: inherit; outline: none; transition: box-shadow var(--g-t-normal); }
+  /* iPhone agranda la pantalla al tocar un campo con letra menor a 16 px: en celular los campos usan 16 px */
+  @media (max-width: 1023px) { .f-in { font-size: 16px; } }
   .f-in option { color: var(--g-tinta); background: #fff; }
   .f-in::placeholder { color: color-mix(in srgb, currentColor 45%, transparent); }
   .view-muted { opacity: .6; }
@@ -492,6 +494,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612232309"></script>
+<script src="assets/web/sitio.js?v=202612232311"></script>
 </body>
 </html>
