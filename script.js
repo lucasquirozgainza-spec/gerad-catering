@@ -832,7 +832,9 @@
     </div>
     <div class="cart__day">Cambiar plato · hasta las ${CONFIG.deadline} del día de entrega</div>
     <div class="swaps">${h.items.filter(([k]) => !item(k)?.dessert).map(([k]) => { const d = item(k); const ok = canChange(d.day); return `<div class="swap"><img src="${esc(d.img || '')}" alt=""><div><b>${esc(d.name)}</b><span>${esc(dayShort(d.day))} · ${bs(d.price)}</span></div>${ok ? `<button class="hedit" data-act="swap-open" data-k="${k}">${ico('edit')} Cambiar</button>` : '<span class="small muted">Ya cerró</span>'}</div>`; }).join('')}</div>
-    <p class="swap-nota">${ico('info')}<span>Si eliges un plato más barato, la diferencia se carga a tu saldo. Si es más caro, ${wallet() ? `primero se usa tu saldo (${bs(wallet())}) y ` : ''}pagas solo la diferencia con un QR nuevo.</span></p>
+    ${(() => { const ds = h.items.filter(([k]) => item(k)?.dessert); return ds.length ? `<div class="cart__day">Postre · puedes quitarlo hasta las ${CONFIG.deadline}</div>
+    <div class="swaps">${ds.map(([k, q]) => { const d = item(k); const ok = canChange(d.day); return `<div class="swap"><img src="${esc(d.img || '')}" alt=""><div><b>${q > 1 ? q + ' × ' : ''}${esc(d.name)}</b><span>${esc(dayShort(d.day))} · ${bs(d.price)}</span></div>${ok ? `<button class="hedit" data-act="dessert-rm" data-k="${k}">${ico('trash')} Quitar</button>` : '<span class="small muted">Ya cerró</span>'}</div>`; }).join('')}</div>` : ''; })()}
+    <p class="swap-nota">${ico('info')}<span>Si eliges un plato más barato o quitas el postre, la diferencia se carga a tu saldo. Si el plato nuevo es más caro, ${wallet() ? `primero se usa tu saldo (${bs(wallet())}) y ` : ''}pagas solo la diferencia con un QR nuevo.</span></p>
     ${actionbar({ back: 'historial' })}`;
   };
 
@@ -1865,6 +1867,15 @@
         state.cartBackup = state.cart; state.cart = {}; state.editing = el.dataset.no; state.replacing = false; state.receipt = null; state.qrSaved = false; state.qrHint = false;
         go('editar'); break;
       case 'receipt-replace': state.replacing = true; state.receipt = null; go('comprobante'); break;
+      case 'dessert-rm': { // quitar el postre: su precio vuelve al saldo
+        const h = editOrder(); const k = el.dataset.k; const d = item(k); if (!h || !d) break;
+        openModal({ title: 'Quitar postre', submit: 'Quitar postre', demo: false,
+          body: `<p class="muted">Quitamos <b>${esc(d.name)}</b> de tu pedido ${esc(h.no)} y <b>${bs(d.price)}</b> vuelven a tu saldo para tu próximo pedido.</p>`,
+          onSubmit: () => { SB.rpc('quitar_postre', { p_numero: h.no, p_fecha: itemDate(k), p_cat: itemCat(k) })
+            .then(({ data, error }) => { if (error) throw error; toast(`Quitamos el postre: ${bs(+data.devuelto)} a tu saldo`); liveSave(); return reload(); })
+            .catch((e) => toast(errMsg(e), 'info')); } });
+        break;
+      }
       case 'swap-open': {
         const h = editOrder(); const from = el.dataset.k; const a = item(from); if (!h || !a) break;
         const opts = DISHES.filter((d) => d.day === a.day && d.id !== from);
