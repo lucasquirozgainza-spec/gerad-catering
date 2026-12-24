@@ -755,7 +755,7 @@
   /* Caja de sugerencias: después de recibir su pedido, el cliente cuenta qué podemos mejorar. Llega al panel (Pedidos → Sugerencias) */
   const REASONS = [['sabor', 'Sabor', 'pot'], ['porcion', 'Porción', 'leaf'], ['temperatura', 'Temperatura', 'info'], ['puntualidad', 'Puntualidad', 'clock'], ['presentacion', 'Presentación', 'image'], ['idea', 'Una idea', 'edit']];
   const OLD_REASONS = { tarde: 'Llegó tarde', nollego: 'No llegó', mal: 'Llegó en mal estado', distinto: 'No era lo que pidió', otro: 'Otro' };
-  const reasonText = (k) => (REASONS.find((r) => r[0] === k) || [])[1] || OLD_REASONS[k] || 'Sugerencia';
+  const reasonText = (k) => (k === 'idea' ? 'Sugerencia' : (REASONS.find((r) => r[0] === k) || [])[1] || OLD_REASONS[k] || 'Sugerencia');
   const needsPhoto = () => false;
   const claimOf = (no) => LIVE.claims.find((c) => c.no === no && c.email === wKey());
   const claimChip = (no) => { const c = claimOf(no); if (!c) return ''; return c.status === 'abierto' ? chip(['Sugerencia enviada', 'ok']) : chip([c.credit ? `${bs(c.credit)} a tu saldo` : 'Sugerencia leída', 'ok']); };
@@ -764,21 +764,15 @@
     if (!h) return vHistorial();
     const r = state.rep && state.rep.no === h.no ? state.rep : (state.rep = { no: h.no, reason: '', photo: null, note: '' });
     const names = h.items.map(([id, q]) => `${q > 1 ? q + ' × ' : ''}${item(id)?.name || 'Plato'}`).join(' + ');
-    const ok = r.reason && (!needsPhoto(r.reason) || r.photo);
     return `
     <h1 class="ttl">¿Qué podemos mejorar?</h1>
     <p class="muted" style="margin:-6px 0 16px">${esc(h.no)} · ${esc(h.when)} · ${esc(names)}</p>
     <div class="rep">
       <p class="muted" style="margin:0 0 14px">Tu opinión nos ayuda a cocinar mejor cada día.</p>
-      <span class="label">¿Sobre qué es tu sugerencia?</span>
-      <div class="reasons">${REASONS.map(([k, t, i]) => `<button type="button" class="reason" data-act="rep-reason" data-v="${k}" aria-pressed="${r.reason === k}">${ico(i)}<span>${t}</span></button>`).join('')}</div>
-      <span class="label">Foto del pedido${needsPhoto(r.reason) ? '' : ' (opcional)'}</span>
-      ${r.photo ? `<div class="rep__photo"><img src="${r.photo}" alt="Foto del pedido"><button class="linkbtn" data-act="rep-photo-clear">${ico('x')} Quitar foto</button></div>`
-        : `<label class="drop">${ico('image')}<b>Tomar o subir foto</b><span>Si quieres, muéstranos tu plato</span><input type="file" accept="image/*" capture="environment" data-file="claim"></label>`}
       <label class="label" for="repNote">Tu sugerencia</label>
-      <textarea id="repNote" class="input" rows="4" data-rep="note" placeholder="Cuéntanos qué te gustó y qué podemos mejorar">${esc(r.note)}</textarea>
+      <textarea id="repNote" class="input" rows="6" maxlength="600" data-rep="note" placeholder="Escribe lo que quieras: qué te gustó, qué cambiarías o qué te gustaría que preparemos">${esc(r.note)}</textarea>
     </div>
-    ${actionbar({ back: 'historial', btn: `<button class="btn" data-act="rep-send" ${ok ? '' : 'disabled'}>Enviar sugerencia ${ico('check')}</button>` })}`;
+    ${actionbar({ back: 'historial', btn: `<button class="btn" data-act="rep-send">Enviar sugerencia ${ico('check')}</button>` })}`;
   };
   const shrinkPhoto = (file) => new Promise((ok, ko) => {
     const u = URL.createObjectURL(file); const im = new Image();
@@ -1107,7 +1101,7 @@
     ${aTop('Pedidos', 'Sugerencias de los clientes', `<div class="seg" role="group" aria-label="Estado"><button data-act="rep-tab" data-v="abierto" aria-pressed="${tab === 'abierto'}">Por leer · ${nOpen}</button><button data-act="rep-tab" data-v="resuelto" aria-pressed="${tab !== 'abierto'}">Resueltos · ${LIVE.claims.length - nOpen}</button></div>`)}
     ${ptabs}
     ${list.length ? `<div class="claims">${list.map((c) => `<article class="card claim">
-      ${c.photo ? `<button class="claim__photo" data-act="claim-photo" data-id="${c.id}" aria-label="Ver foto"><img src="${c.photo}" alt="Foto del pedido"></button>` : `<div class="claim__photo claim__photo--none">${ico('image')}<span>Sin foto</span></div>`}
+      ${c.photo ? `<button class="claim__photo" data-act="claim-photo" data-id="${c.id}" aria-label="Ver foto"><img src="${c.photo}" alt="Foto del pedido"></button>` : ''}
       <div class="claim__body">
         <div class="claim__h"><span class="who"><span class="avatar avatar--sm avatar--sage">${esc(initials(c.who))}</span><span><b>${esc(c.who)}</b><span class="small muted">${coDot(c.cid)} · ${esc(c.no)} · ${esc(c.when)}</span></span></span>${chip([reasonText(c.reason), c.status === 'abierto' ? 'warn' : 'ok'])}</div>
         <p class="claim__items">${c.items.map(([k, q]) => `${q > 1 ? q + ' × ' : ''}${esc(item(k)?.name || '')}`).join(' + ')} · <b>${bs(c.total)}</b></p>
@@ -1870,12 +1864,12 @@
       case 'rep-reason': state.rep.reason = el.dataset.v; render(true); break;
       case 'rep-photo-clear': state.rep.photo = null; render(true); break;
       case 'rep-send': {
-        const r = state.rep; const h = state.history.find((x) => x.no === r.no); if (!h || !r.reason || state.paying) break;
+        const r = state.rep; const h = state.history.find((x) => x.no === r?.no); if (!h || state.paying) break;
+        if (!(r.note || '').trim()) { toast('Escribe tu sugerencia antes de enviar', 'info'); $('#repNote')?.focus(); break; }
         state.paying = true; el.disabled = true;
         (async () => {
-          let foto = null;
-          if (r.photo) { const blob = await (await fetch(r.photo)).blob(); foto = await DB.upload('reportes', new File([blob], 'foto.jpg', { type: blob.type || 'image/jpeg' }), `${h.no}.jpg`); }
-          must(await SB.from('reportes').insert({ pedido_id: h.id, usuario_id: ME.id, motivo: r.reason, nota: (r.note || '').trim().slice(0, 600), foto }));
+          // Solo texto: sin fotos, para no cargar el almacenamiento
+          must(await SB.from('reportes').insert({ pedido_id: h.id, usuario_id: ME.id, motivo: 'idea', nota: (r.note || '').trim().slice(0, 600), foto: null }));
           state.rep = null; liveSave(); await DB.all(); toast('Gracias, recibimos tu sugerencia'); go('historial');
         })().catch((e) => { toast(errMsg(e), 'info'); el.disabled = false; }).finally(() => { state.paying = false; });
         break;
