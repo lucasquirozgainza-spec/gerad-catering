@@ -2014,3 +2014,12 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 /* Título y plato al centro, sobre la nota */
 .sug .ttl { text-align: center; }
 .sug__pedido { justify-self: center; }
+
+/* Botón de volver: redondo y en relieve neumórfico; al tocarlo se hunde */
+.actionbar__back { width: 52px; height: 52px; border: 0 !important; border-radius: 50% !important; background: var(--g-neu-bg, #F4EFE6);
+  box-shadow: var(--g-neu-alto-sm); transition: box-shadow .18s ease-out; }
+.actionbar__back:hover { box-shadow: var(--g-neu-alto, var(--g-neu-alto-sm)); }
+.actionbar__back:active { box-shadow: var(--g-neu-hundido); transition-duration: .06s; }
+.actionbar__back:focus-visible { outline: 0; box-shadow: var(--g-neu-alto-sm), 0 0 0 3px rgba(20, 49, 33, .25); }
+/* La barra inferior del celular usa el mismo crema que el botón, para que el relieve se vea parejo */
+@media (max-width: 760px) { .actionbar { background: color-mix(in srgb, var(--g-neu-bg, #F4EFE6) 97%, transparent) !important; } }
