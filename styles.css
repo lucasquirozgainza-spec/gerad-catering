@@ -2036,7 +2036,6 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .evt-res { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 6px 2px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--stone-700, #5E5446); text-align: left; cursor: pointer; }
 .evt-res span { min-width: 0; }
 .evt-res svg { width: 18px; height: 18px; flex: none; transition: transform .2s; }
-.evt.is-open .evt-res svg { transform: rotate(180deg); }
 .evt-body { padding: 8px 0 4px; }
 .evt-datos { display: grid; grid-template-columns: 120px 150px 1fr; gap: 8px; }
 .evt-card:has(.evt) { max-width: 940px; }
@@ -2052,3 +2051,23 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
   .evt-it > input[data-evt$=".que"] { grid-column: 1 / -1; grid-row: 2; }
   .evt-it > .icon-btn { grid-column: 3; grid-row: 1; }
 }
+
+/* Hoja del evento (qué preparar y emplatar) */
+.hoja { width: min(640px, 100%); }
+.hoja__cuando { margin: -6px 0 0; color: var(--stone-700, #5E5446); font-size: 15px; }
+.hoja__cuando::first-letter { text-transform: uppercase; }
+.hoja__cuando em { display: block; font-style: normal; font-weight: 700; color: #8A6D3A; font-size: 13px; margin-top: 2px; }
+.hoja__per { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; border-radius: 18px; background: #FBF6EC; box-shadow: inset 2px 2px 6px rgba(112, 92, 58, .12), inset -2px -2px 6px rgba(255, 255, 255, .9); }
+.hoja__per b { font-size: 44px; line-height: 1; font-weight: 800; color: var(--g-900, #1B3A2A); font-variant-numeric: tabular-nums; }
+.hoja__per span { font-size: 17px; font-weight: 600; color: var(--stone-700, #5E5446); }
+.hoja__g h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; font-size: 16px; margin: 4px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--stone-200, #E8E0D2); }
+.hoja__g h3 span { font-size: 13px; font-weight: 600; color: #4E7A52; }
+.hoja__g h3 span.is-falta { color: #B4452F; }
+.hoja__g p { display: grid; grid-template-columns: 56px 82px 1fr; align-items: baseline; gap: 8px; margin: 0; padding: 5px 0; font-size: 15px; }
+.hoja__g p b { font-size: 18px; text-align: right; font-variant-numeric: tabular-nums; }
+.hoja__g p small { color: var(--stone-700, #5E5446); font-size: 13px; }
+.hoja__g .hoja__nota { display: block; white-space: pre-line; }
+.evt-fin { display: flex; justify-content: flex-end; margin-top: 12px; }
+.evt-res svg { transition: none; }
+.kevt[data-act] { cursor: pointer; }
+@media (max-width: 560px) { .hoja__per b { font-size: 36px; } .hoja__g p { grid-template-columns: 44px 72px 1fr; } }

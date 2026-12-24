@@ -890,7 +890,7 @@
       </article>`;
     };
     const evtBox = (() => { const ev = nextEvents(); if (!ev.length) return ''; const e = ev[0], d = evtDays(e.fecha), more = ev.length - 1;
-      return `<aside class="kevt" aria-label="Próximo evento"><b>${d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `${d} días`}</b><span>${d > 1 ? 'faltan para ' : ''}<strong>${esc(e.nombre)}</strong></span>${more ? `<small>y ${more} ${more === 1 ? 'evento' : 'eventos'} más</small>` : ''}</aside>`; })();
+      return `<aside class="kevt" data-act="evt-hoja" data-i="${(CONFIG.eventos || []).indexOf(e)}" role="button" tabindex="0" aria-label="Próximo evento: ${esc(e.nombre)}. Tocar para ver qué hay que preparar"><b>${d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `${d} días`}</b><span>${d > 1 ? 'faltan para ' : ''}<strong>${esc(e.nombre)}</strong></span>${more ? `<small>y ${more} ${more === 1 ? 'evento' : 'eventos'} más</small>` : ''}</aside>`; })();
     return `<div class="kds">
       <header class="kds__head">
         <div class="kds__brand"><img src="assets/logo-gerad.png" alt="Gerad" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}${day !== TODAY ? ' · mañana' : ''}</span></div></div>
@@ -1527,6 +1527,34 @@
       return `${l}: ${Object.entries(porU).map(([u, n]) => `${evtCant(n)} ${u}`).join(' + ')}`;
     }).filter(Boolean).join(' · ');
   };
+  /* Hoja del evento: todo lo que hay que preparar y emplatar, para cuántas personas */
+  const evtHoja = (i) => {
+    const e = (CONFIG.eventos || [])[i]; if (!e) return;
+    const per = +e.personas || 0, its = (e.items || []).filter((x) => x && (x.que || '').trim());
+    const fecha = /^\d{4}-\d\d-\d\d$/.test(e.fecha || '') ? new Date(e.fecha + 'T12:00').toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    const d = fecha ? evtDays(e.fecha) : null, falta = d === null ? '' : d < 0 ? 'Ya pasó' : d === 0 ? 'Es hoy' : d === 1 ? 'Es mañana' : `Faltan ${d} días`;
+    const grupos = EVT_CATS.map(([k, l]) => {
+      const g = its.filter((x) => (x.cat || 'otro') === k); if (!g.length) return '';
+      const tot = g.reduce((a, x) => a + (+x.cant || 0), 0), mismaU = g.every((x) => (x.uni || 'porciones') === (g[0].uni || 'porciones'));
+      let nota = '';
+      if (per && mismaU && (k === 'plato' || k === 'postre')) nota = tot >= per ? `${evtCant(tot)} para ${evtCant(per)} personas` : `Faltan ${evtCant(per - tot)} para cubrir a las ${evtCant(per)} personas`;
+      else if (per && mismaU && k === 'bocadillo') nota = `${evtCant(tot)} en total, unos ${evtCant(Math.round(tot / per * 10) / 10)} por persona`;
+      return `<section class="hoja__g"><h3>${l}${nota ? `<span class="${nota.startsWith('Faltan') ? 'is-falta' : ''}">${nota}</span>` : ''}</h3>
+        ${g.map((x) => `<p><b>${evtCant(x.cant)}</b><small>${esc(x.uni || 'porciones')}</small><span>${esc(x.que)}</span></p>`).join('')}</section>`;
+    }).join('');
+    const admin = route() === 'admin-eventos';
+    $('#modalRoot').innerHTML = `<div class="modal" data-act="modal-bg"><div class="modal__box hoja" role="dialog" aria-modal="true" aria-labelledby="mt">
+      <div class="modal__head"><h2 class="h3" id="mt">${esc(e.nombre || 'Evento sin nombre')}</h2><button type="button" class="icon-btn" data-act="modal-close" aria-label="Cerrar">${ico('x')}</button></div>
+      <div class="modal__body">
+        <p class="hoja__cuando">${[fecha, e.hora, e.lugar].filter(Boolean).map(esc).join(' · ')}${falta ? `<em>${falta}</em>` : ''}</p>
+        <div class="hoja__per"><b>${per ? evtCant(per) : '¿?'}</b><span>${per ? 'personas' : 'Falta anotar para cuántas personas es'}</span></div>
+        ${grupos || '<p class="muted">Todavía no se anotó qué lleva este evento.</p>'}
+        ${(e.notas || '').trim() ? `<section class="hoja__g"><h3>Notas</h3><p class="hoja__nota">${esc(e.notas)}</p></section>` : ''}
+      </div>
+      ${admin ? `<div class="modal__foot"><button type="button" class="btn btn--ghost" data-act="evt-editar" data-i="${i}">${ico('edit')} Editar</button></div>` : ''}
+    </div></div>`;
+    setTimeout(() => $('#modalRoot [data-act="modal-close"]')?.focus(), 50);
+  };
   const vEventos = () => {
     const ev = CONFIG.eventos || [];
     const cuando = (f) => { if (!/^\d{4}-\d\d-\d\d$/.test(f || '')) return ''; const d = evtDays(f); return d < 0 ? 'Ya pasó' : d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `Faltan ${d} días`; };
@@ -1549,16 +1577,17 @@
         ${grupos || '<p class="muted">Todavía no tiene nada. Añade los platos, carnes, guarniciones, postres o bocadillos.</p>'}
         <div class="evt-add"><select class="input" aria-label="Qué quieres añadir" id="evtCat${i}">${EVT_CATS.map(([k, l]) => `<option value="${k}"${(state.evtCat || 'plato') === k ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="btn btn--ghost btn--sm" data-act="evt-it-add" data-i="${i}">${ico('plus')} Añadir</button></div>
         <div class="field evt-notas"><label>Notas</label><textarea class="input" rows="2" placeholder="Ej.: 10 platos vegetarianos, montaje a las 18:00" data-evt="${i}.notas">${esc(e.notas || '')}</textarea></div>
+        <div class="evt-fin"><button class="btn btn--sm" data-act="evt-tog" data-i="${i}">${ico('check')} Listo</button></div>
       </div>`;
     };
     return `
     ${aTop('Eventos', 'Eventos próximos', `<button class="btn btn--sm" data-act="cfg-save">${ico('check')} Guardar cambios</button>`)}
     <section class="card pad evt-card">
-      <p class="hint" style="margin-top:0">Toca un evento para ver y anotar qué lleva. El más cercano se muestra en la pantalla de cocina. Los que ya pasaron dejan de mostrarse solos.</p>
+      <p class="hint" style="margin-top:0">Toca la línea de resumen de un evento para ver todo lo que hay que preparar y emplatar. El más cercano se muestra en la pantalla de cocina. Los que ya pasaron dejan de mostrarse solos.</p>
       ${ev.length ? '' : '<p class="muted">Todavía no hay eventos. Añade el primero.</p>'}
       ${ev.map((e, i) => `<div class="evt${state.evtOpen[i] ? ' is-open' : ''}">
         <div class="cfg-evt"><input class="input" aria-label="Nombre del evento" placeholder="Ej.: Cena de fin de año Tigo" data-evt="${i}.nombre" value="${esc(e.nombre || '')}"><input class="input" type="date" aria-label="Fecha del evento" data-evt="${i}.fecha" value="${esc(e.fecha || '')}"><span class="cfg-evt__d">${cuando(e.fecha)}</span><button class="icon-btn" data-act="evt-rm" data-i="${i}" aria-label="Quitar evento" title="Quitar evento">${ico('x')}</button></div>
-        <button type="button" class="evt-res" data-act="evt-tog" data-i="${i}" aria-expanded="${state.evtOpen[i] ? 'true' : 'false'}"><span>${[e.personas ? `${evtCant(e.personas)} personas` : '', evtResumen(e)].filter(Boolean).map(esc).join(' · ') || 'Sin detalle todavía'}</span>${ico('chev')}</button>
+        <button type="button" class="evt-res" data-act="evt-hoja" data-i="${i}"><span>${[e.personas ? `${evtCant(e.personas)} personas` : '', evtResumen(e)].filter(Boolean).map(esc).join(' · ') || 'Sin detalle todavía'}</span>${ico('right')}</button>
         ${state.evtOpen[i] ? cuerpo(e, i) : ''}
       </div>`).join('')}
       <button class="btn btn--ghost btn--sm" data-act="evt-add">${ico('plus')} Añadir evento</button>
@@ -1942,6 +1971,8 @@
       case 'soon': toast(el.dataset.msg || 'Disponible pronto.', 'info'); break;
       case 'evt-add': (CONFIG.eventos ||= []).push({ nombre: '', fecha: '', items: [] }); (state.evtOpen ||= {})[CONFIG.eventos.length - 1] = true; state.cfgDirty = true; render(true); break;
       case 'evt-rm': (CONFIG.eventos || []).splice(+el.dataset.i, 1); state.evtOpen = {}; state.cfgDirty = true; render(true); break;
+      case 'evt-hoja': evtHoja(+el.dataset.i); break;
+      case 'evt-editar': { closeModal(); (state.evtOpen ||= {})[+el.dataset.i] = true; render(true); break; }
       case 'evt-tog': { const k = +el.dataset.i; (state.evtOpen ||= {})[k] = !state.evtOpen[k]; render(true); break; }
       case 'evt-it-add': { const e = (CONFIG.eventos || [])[+el.dataset.i]; if (e) { const its = (e.items ||= []); const cat = document.getElementById(`evtCat${el.dataset.i}`)?.value || 'plato'; state.evtCat = cat; its.push({ cat, que: '', cant: '', uni: { carne: 'piezas', postre: 'unidades', bocadillo: 'unidades', bebida: 'litros' }[cat] || 'porciones' }); state.evtFocus = `${el.dataset.i}.items.${its.length - 1}.que`; (state.evtOpen ||= {})[+el.dataset.i] = true; state.cfgDirty = true; render(true); } setTimeout(() => document.querySelector(`[data-evt="${state.evtFocus}"]`)?.focus(), 30); break; }
       case 'evt-it-rm': { const e = (CONFIG.eventos || [])[+el.dataset.i]; if (e && e.items) { e.items.splice(+el.dataset.j, 1); state.cfgDirty = true; render(true); } break; }
