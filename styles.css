@@ -2011,3 +2011,6 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .sug .ttl { font-size: clamp(30px, 8vw, 40px); }
 .sug__txt { min-height: 190px; }
 @media (min-width: 900px) { .sug { min-height: calc(100vh - 260px); max-width: 680px; margin-inline: auto; width: 100%; } }
+/* Título y plato al centro, sobre la nota */
+.sug .ttl { text-align: center; }
+.sug__pedido { justify-self: center; }
