@@ -2028,3 +2028,27 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .swap-nota { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 14px; padding: 14px 16px; border-radius: 18px;
   background: var(--g-neu-bg, #F4EFE6); box-shadow: var(--g-neu-hundido); font-size: 14px; line-height: 1.5; color: var(--stone-600); }
 .swap-nota svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; color: var(--g-700, #2f4a3a); }
+
+/* Eventos: detalle de cada evento */
+.evt { padding: 10px 0 12px; border-bottom: 1px solid var(--stone-200, #E8E0D2); }
+.evt:last-of-type { margin-bottom: 14px; }
+.evt .cfg-evt { margin-bottom: 4px; }
+.evt-res { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 6px 2px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--stone-700, #5E5446); text-align: left; cursor: pointer; }
+.evt-res span { min-width: 0; }
+.evt-res svg { width: 18px; height: 18px; flex: none; transition: transform .2s; }
+.evt.is-open .evt-res svg { transform: rotate(180deg); }
+.evt-body { padding: 8px 0 4px; }
+.evt-datos { display: grid; grid-template-columns: 120px 150px 1fr; gap: 8px; }
+.evt-card:has(.evt) { max-width: 940px; }
+.evt-add { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.evt-add select { width: 190px; }
+.evt-h { font-size: 16px; margin: 16px 0 4px; }
+.evt-g { font-size: 14px; font-weight: 700; color: #8A6D3A; margin: 12px 0 6px; }
+.evt-it { display: grid; grid-template-columns: 90px 150px 1fr auto; gap: 8px; align-items: center; margin-bottom: 6px; }
+.evt-notas { margin-top: 14px; }
+@media (max-width: 680px) {
+  .evt-datos { grid-template-columns: 1fr 1fr; } .evt-datos .field:last-child { grid-column: 1 / -1; }
+  .evt-it { grid-template-columns: 80px 1fr auto; padding-bottom: 8px; border-bottom: 1px dashed var(--stone-200, #E8E0D2); }
+  .evt-it > input[data-evt$=".que"] { grid-column: 1 / -1; grid-row: 2; }
+  .evt-it > .icon-btn { grid-column: 3; grid-row: 1; }
+}

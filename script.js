@@ -28,6 +28,7 @@
     plus: '<path d="M12 5v14M5 12h14"/>',
     minus: '<path d="M5 12h14"/>',
     right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>',
     left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     upload: '<path d="M12 15.5V4M7 8.5l5-4.5 5 4.5M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/>',
     building: '<path d="M4 21V5.5L12 3v18M12 9h7.5a.5.5 0 0 1 .5.5V21M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1M2.5 21h19"/>',
@@ -1514,15 +1515,52 @@
   const vInventario = () => (window.GeradInv ? window.GeradInv.view() : '<p class="muted">Cargando inventario…</p>');
 
   /* Admin 8 · Configuración del negocio */
+  /* Eventos: qué lleva cada uno (se guarda en la configuración, junto con el nombre y la fecha) */
+  const EVT_CATS = [['plato', 'Platos'], ['carne', 'Carnes'], ['guarnicion', 'Guarniciones'], ['postre', 'Postres'], ['bocadillo', 'Bocadillos'], ['bebida', 'Bebidas'], ['otro', 'Otros']];
+  const EVT_UNI = ['porciones', 'unidades', 'piezas', 'kg', 'litros', 'bandejas'];
+  const evtCant = (n) => { const v = +n || 0; return Number.isInteger(v) ? String(v) : v.toLocaleString('es-BO', { maximumFractionDigits: 2 }); };
+  const evtResumen = (e) => {
+    const its = (e.items || []).filter((x) => x && (x.que || '').trim());
+    return EVT_CATS.map(([k, l]) => {
+      const g = its.filter((x) => (x.cat || 'otro') === k); if (!g.length) return '';
+      const porU = {}; g.forEach((x) => { const u = x.uni || 'porciones'; porU[u] = (porU[u] || 0) + (+x.cant || 0); });
+      return `${l}: ${Object.entries(porU).map(([u, n]) => `${evtCant(n)} ${u}`).join(' + ')}`;
+    }).filter(Boolean).join(' · ');
+  };
   const vEventos = () => {
     const ev = CONFIG.eventos || [];
     const cuando = (f) => { if (!/^\d{4}-\d\d-\d\d$/.test(f || '')) return ''; const d = evtDays(f); return d < 0 ? 'Ya pasó' : d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `Faltan ${d} días`; };
+    state.evtOpen ||= {};
+    const linea = (i, x, j) => `<div class="evt-it">
+        <input class="input" type="number" min="0" step="any" inputmode="decimal" aria-label="Cantidad" placeholder="0" data-evt="${i}.items.${j}.cant" value="${esc(x.cant ?? '')}">
+        <select class="input" aria-label="Unidad" data-evt="${i}.items.${j}.uni">${EVT_UNI.map((u) => `<option${(x.uni || 'porciones') === u ? ' selected' : ''}>${u}</option>`).join('')}</select>
+        <input class="input" aria-label="Qué es" placeholder="Ej.: Pernil de cerdo al horno" data-evt="${i}.items.${j}.que" value="${esc(x.que || '')}">
+        <button class="icon-btn" data-act="evt-it-rm" data-i="${i}" data-j="${j}" aria-label="Quitar" title="Quitar">${ico('x')}</button></div>`;
+    const cuerpo = (e, i) => {
+      const its = (e.items || []).map((x, j) => ({ x, j }));
+      const grupos = EVT_CATS.map(([k, l]) => { const g = its.filter(({ x }) => (x.cat || 'otro') === k); return g.length ? `<h4 class="evt-g">${l}</h4>${g.map(({ x, j }) => linea(i, x, j)).join('')}` : ''; }).join('');
+      return `<div class="evt-body">
+        <div class="evt-datos">
+          <div class="field"><label>Personas</label><input class="input" type="number" min="0" inputmode="numeric" placeholder="0" data-evt="${i}.personas" value="${esc(e.personas ?? '')}"></div>
+          <div class="field"><label>Hora</label><input class="input" type="time" data-evt="${i}.hora" value="${esc(e.hora || '')}"></div>
+          <div class="field"><label>Lugar</label><input class="input" placeholder="Ej.: Salón Los Tajibos" data-evt="${i}.lugar" value="${esc(e.lugar || '')}"></div>
+        </div>
+        <h3 class="evt-h">Qué lleva</h3>
+        ${grupos || '<p class="muted">Todavía no tiene nada. Añade los platos, carnes, guarniciones, postres o bocadillos.</p>'}
+        <div class="evt-add"><select class="input" aria-label="Qué quieres añadir" id="evtCat${i}">${EVT_CATS.map(([k, l]) => `<option value="${k}"${(state.evtCat || 'plato') === k ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="btn btn--ghost btn--sm" data-act="evt-it-add" data-i="${i}">${ico('plus')} Añadir</button></div>
+        <div class="field evt-notas"><label>Notas</label><textarea class="input" rows="2" placeholder="Ej.: 10 platos vegetarianos, montaje a las 18:00" data-evt="${i}.notas">${esc(e.notas || '')}</textarea></div>
+      </div>`;
+    };
     return `
     ${aTop('Eventos', 'Eventos próximos', `<button class="btn btn--sm" data-act="cfg-save">${ico('check')} Guardar cambios</button>`)}
     <section class="card pad evt-card">
-      <p class="hint" style="margin-top:0">El más cercano se muestra en la pantalla de cocina, por ejemplo «9 días · faltan para Cena de fin de año Tigo». Los que ya pasaron dejan de mostrarse solos.</p>
+      <p class="hint" style="margin-top:0">Toca un evento para ver y anotar qué lleva. El más cercano se muestra en la pantalla de cocina. Los que ya pasaron dejan de mostrarse solos.</p>
       ${ev.length ? '' : '<p class="muted">Todavía no hay eventos. Añade el primero.</p>'}
-      ${ev.map((e, i) => `<div class="cfg-evt"><input class="input" aria-label="Nombre del evento" placeholder="Ej.: Cena de fin de año Tigo" data-evt="${i}.nombre" value="${esc(e.nombre || '')}"><input class="input" type="date" aria-label="Fecha del evento" data-evt="${i}.fecha" value="${esc(e.fecha || '')}"><span class="cfg-evt__d">${cuando(e.fecha)}</span><button class="icon-btn" data-act="evt-rm" data-i="${i}" aria-label="Quitar evento" title="Quitar evento">${ico('x')}</button></div>`).join('')}
+      ${ev.map((e, i) => `<div class="evt${state.evtOpen[i] ? ' is-open' : ''}">
+        <div class="cfg-evt"><input class="input" aria-label="Nombre del evento" placeholder="Ej.: Cena de fin de año Tigo" data-evt="${i}.nombre" value="${esc(e.nombre || '')}"><input class="input" type="date" aria-label="Fecha del evento" data-evt="${i}.fecha" value="${esc(e.fecha || '')}"><span class="cfg-evt__d">${cuando(e.fecha)}</span><button class="icon-btn" data-act="evt-rm" data-i="${i}" aria-label="Quitar evento" title="Quitar evento">${ico('x')}</button></div>
+        <button type="button" class="evt-res" data-act="evt-tog" data-i="${i}" aria-expanded="${state.evtOpen[i] ? 'true' : 'false'}"><span>${[e.personas ? `${evtCant(e.personas)} personas` : '', evtResumen(e)].filter(Boolean).map(esc).join(' · ') || 'Sin detalle todavía'}</span>${ico('chev')}</button>
+        ${state.evtOpen[i] ? cuerpo(e, i) : ''}
+      </div>`).join('')}
       <button class="btn btn--ghost btn--sm" data-act="evt-add">${ico('plus')} Añadir evento</button>
     </section>`;
   };
@@ -1902,8 +1940,11 @@
         break;
       }
       case 'soon': toast(el.dataset.msg || 'Disponible pronto.', 'info'); break;
-      case 'evt-add': (CONFIG.eventos ||= []).push({ nombre: '', fecha: '' }); state.cfgDirty = true; render(true); break;
-      case 'evt-rm': (CONFIG.eventos || []).splice(+t.dataset.i, 1); state.cfgDirty = true; render(true); break;
+      case 'evt-add': (CONFIG.eventos ||= []).push({ nombre: '', fecha: '', items: [] }); (state.evtOpen ||= {})[CONFIG.eventos.length - 1] = true; state.cfgDirty = true; render(true); break;
+      case 'evt-rm': (CONFIG.eventos || []).splice(+el.dataset.i, 1); state.evtOpen = {}; state.cfgDirty = true; render(true); break;
+      case 'evt-tog': { const k = +el.dataset.i; (state.evtOpen ||= {})[k] = !state.evtOpen[k]; render(true); break; }
+      case 'evt-it-add': { const e = (CONFIG.eventos || [])[+el.dataset.i]; if (e) { const its = (e.items ||= []); const cat = document.getElementById(`evtCat${el.dataset.i}`)?.value || 'plato'; state.evtCat = cat; its.push({ cat, que: '', cant: '', uni: { carne: 'piezas', postre: 'unidades', bocadillo: 'unidades', bebida: 'litros' }[cat] || 'porciones' }); state.evtFocus = `${el.dataset.i}.items.${its.length - 1}.que`; (state.evtOpen ||= {})[+el.dataset.i] = true; state.cfgDirty = true; render(true); } setTimeout(() => document.querySelector(`[data-evt="${state.evtFocus}"]`)?.focus(), 30); break; }
+      case 'evt-it-rm': { const e = (CONFIG.eventos || [])[+el.dataset.i]; if (e && e.items) { e.items.splice(+el.dataset.j, 1); state.cfgDirty = true; render(true); } break; }
       case 'cfg-save': saveConfig().then(() => { toast('Configuración guardada'); reload(); }).catch((er) => toast(errMsg(er), 'info')); break;
       case 'copy': try { navigator.clipboard.writeText(el.dataset.v).then(() => toast('Código copiado'), () => toast(`Código: ${el.dataset.v}`, 'info')); } catch { toast(`Código: ${el.dataset.v}`, 'info'); } break;
       case 'rv-tab': state.rvTab = el.dataset.v; state.rvSel = null; render(true); break;
@@ -2118,6 +2159,7 @@
 
   document.addEventListener('change', (e) => {
     const t = e.target;
+    if (t.dataset.evt && /\.(uni)$/.test(t.dataset.evt)) { render(true); return; }
     if (t.dataset.menuDessert !== undefined) {
       const day = +t.dataset.menuDessert; const date = WEEK[day].date; const old = DESSERTS.filter((x) => x.day === day).map((x) => x.cat);
       const c = catItem(t.value);
@@ -2166,7 +2208,7 @@
       state.catQ = t.value; const kind = state.catKind || 'plato'; const q = t.value.toLowerCase();
       const g = document.getElementById('catGrid'); if (g) g.innerHTML = catCards(CATALOG.filter((c) => c.type === kind && (!q || c.name.toLowerCase().includes(q))));
     }
-    if (t.dataset.evt) { const [i, f] = t.dataset.evt.split('.'); const e = (CONFIG.eventos || [])[+i]; if (e) { e[f] = t.value; state.cfgDirty = true; if (f === 'fecha') { const sp = t.parentElement.querySelector('.cfg-evt__d'); if (sp) { const d = /^\d{4}-\d\d-\d\d$/.test(t.value) ? evtDays(t.value) : null; sp.textContent = d === null ? '' : d < 0 ? 'Ya pasó' : d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `Faltan ${d} días`; } } } }
+    if (t.dataset.evt) { const ps = t.dataset.evt.split('.'), i = ps.shift(), f = ps[ps.length - 1]; let e = (CONFIG.eventos || [])[+i]; let o = e; ps.slice(0, -1).forEach((k) => { o = o ? o[k] : null; }); if (o) { o[f] = t.value; state.cfgDirty = true; { const sp = document.querySelector(`.evt-res[data-i="${i}"] span`); if (sp) sp.textContent = [e.personas ? `${evtCant(e.personas)} personas` : '', evtResumen(e)].filter(Boolean).join(' · ') || 'Sin detalle todavía'; } if (f === 'fecha') { const sp = t.parentElement.querySelector('.cfg-evt__d'); if (sp) { const d = /^\d{4}-\d\d-\d\d$/.test(t.value) ? evtDays(t.value) : null; sp.textContent = d === null ? '' : d < 0 ? 'Ya pasó' : d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `Faltan ${d} días`; } } } }
     if (t.dataset.cfg) {
       const path = t.dataset.cfg.split('.'); let o = CONFIG; while (path.length > 1) o = o[path.shift()];
       o[path[0]] = t.type === 'number' ? Math.max(0, Math.min(50, +t.value || 0)) : t.value; state.cfgDirty = true;
