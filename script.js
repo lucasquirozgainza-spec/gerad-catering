@@ -573,7 +573,7 @@
   const barHtml = ({ back, sum, btn }) => `<div class="actionbar">
     ${back ? `<a class="actionbar__back" href="#${back}" aria-label="Atrás">${ico('left')}</a>` : ''}
     ${sum ? `<div class="actionbar__sum"><span>Total</span><b class="num">${sum}</b></div>` : ''}
-    ${btn}
+    ${btn || ''}
   </div>`;
 
   /* Pantalla 6 · Carrito */
@@ -819,27 +819,21 @@
     swapRPC(h, from, to).then(() => reload()).catch((e) => toast(errMsg(e), 'info'));
   };
 
-  /* Editar pedido: agregar postre o platos del mismo día y pagar solo la diferencia, o cambiar el comprobante */
+  /* Editar pedido: solo cambiar plato. Más barato → saldo; más caro → QR nuevo por la diferencia */
   const editOrder = () => state.history.find((x) => x.no === state.editing);
   const vEditar = () => {
     const h = editOrder();
     if (!h) return vHistorial();
-    const days = h.dayIdx || [0];
-    const adds = days.flatMap((d) => [...DESSERTS.filter((p) => p.day === d).map((p) => [`${p.id}@${d}`, p]), ...DISHES.filter((x) => x.day === d).map((x) => [x.id, x])]);
-    const n = cartCount();
     return `
     <h1 class="ttl">Editar pedido</h1>
     <div class="paid">
       <div class="paid__h"><span>${esc(h.no)} · ${esc(h.when)}</span><b class="num">${bs(h.total)}</b></div>
       ${h.items.map(([id, q]) => `<div class="paid__i">${ico('check')} ${q > 1 ? q + ' × ' : ''}${esc(item(id)?.name || '')}</div>`).join('')}
-      <button class="linkbtn" data-act="receipt-replace">${ico('receipt')} Cambiar comprobante</button>
     </div>
     <div class="cart__day">Cambiar plato · hasta las ${CONFIG.deadline} del día de entrega</div>
     <div class="swaps">${h.items.filter(([k]) => !item(k)?.dessert).map(([k]) => { const d = item(k); const ok = canChange(d.day); return `<div class="swap"><img src="${esc(d.img || '')}" alt=""><div><b>${esc(d.name)}</b><span>${esc(dayShort(d.day))} · ${bs(d.price)}</span></div>${ok ? `<button class="hedit" data-act="swap-open" data-k="${k}">${ico('edit')} Cambiar</button>` : '<span class="small muted">Ya cerró</span>'}</div>`; }).join('')}</div>
-    ${wallet() ? `<p class="small muted" style="margin:-4px 0 12px">Saldo a favor: <b>${bs(wallet())}</b>. Si eliges un plato más caro, se usa primero.</p>` : ''}
-    <div class="cart__day">Agregar · hasta las ${CONFIG.deadline} del día de entrega</div>
-    <div class="menu-list fill">${adds.map(([k, p]) => menuRow(k, p)).join('')}</div>
-    ${actionbar({ back: 'historial', sum: n ? bs(cartTotal()) : null, btn: n ? `<a class="btn" href="#pago">Pagar diferencia ${ico('right')}</a>` : `<button class="btn" disabled>Elige qué agregar</button>` })}`;
+    <p class="swap-nota">${ico('info')}<span>Si eliges un plato más barato, la diferencia se carga a tu saldo. Si es más caro, ${wallet() ? `primero se usa tu saldo (${bs(wallet())}) y ` : ''}pagas solo la diferencia con un QR nuevo.</span></p>
+    ${actionbar({ back: 'historial' })}`;
   };
 
   /* ==========================================================================

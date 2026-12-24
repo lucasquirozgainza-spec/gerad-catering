@@ -2023,3 +2023,8 @@ body.kds-tv .kds__head { padding-top: max(6px, env(safe-area-inset-top)); paddin
 .actionbar__back:focus-visible { outline: 0; box-shadow: var(--g-neu-alto-sm), 0 0 0 3px rgba(20, 49, 33, .25); }
 /* La barra inferior del celular usa el mismo crema que el botón, para que el relieve se vea parejo */
 @media (max-width: 760px) { .actionbar { background: color-mix(in srgb, var(--g-neu-bg, #F4EFE6) 97%, transparent) !important; } }
+
+/* Editar pedido: aviso corto de cómo se cobra o devuelve la diferencia al cambiar de plato */
+.swap-nota { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 14px; padding: 14px 16px; border-radius: 18px;
+  background: var(--g-neu-bg, #F4EFE6); box-shadow: var(--g-neu-hundido); font-size: 14px; line-height: 1.5; color: var(--stone-600); }
+.swap-nota svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; color: var(--g-700, #2f4a3a); }
