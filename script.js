@@ -2329,11 +2329,11 @@
   // Sin zoom: bloquea el gesto de pellizcar en iOS (el doble toque lo evita touch-action en CSS)
   /* Pantalla de carga: se va cuando todo está listo (fotos, logo, QR y fuentes) y la escritura terminó */
   {
-    const srcs = ['assets/logo-gerad.png', QR_FILE].filter(Boolean);
+    const srcs = ['assets/logo-gerad.png']; // el QR se carga después, cuando se necesita: no frena la entrada
     const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; });
-    const minShow = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 2300));
+    const minShow = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1900));
     const ready = Promise.all([...srcs.map(load), document.fonts ? document.fonts.ready.catch(() => {}) : null, minShow, booted.catch(() => {})]);
-    const limit = new Promise((ok) => setTimeout(ok, 8000)); // nunca más de 8 s, aunque la red esté lenta
+    const limit = new Promise((ok) => setTimeout(ok, 4500)); // nunca más de 4,5 s, aunque la red esté lenta
     Promise.race([ready, limit]).then(() => {
       const l = $('#loader');
       if (!l) return;
