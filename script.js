@@ -768,11 +768,9 @@
     return `
     <section class="sug">
       <h1 class="ttl">¿Qué podemos mejorar?</h1>
-      <p class="sug__lead">Tu opinión nos ayuda a cocinar mejor cada día. Escríbenos con total confianza.</p>
       <div class="sug__pedido">${pic ? `<img src="${esc(pic)}" alt="">` : ''}<span><b>${esc(names)}</b><small>${esc(h.when)} · ${esc(h.no)}</small></span></div>
       <label class="sug__nota" for="repNote">
-        <span class="sug__nota-t">Tu sugerencia para Gerad</span>
-        <textarea id="repNote" class="sug__txt" rows="7" maxlength="600" data-rep="note" placeholder="Qué te gustó, qué cambiarías o qué te gustaría que preparemos…">${esc(r.note)}</textarea>
+        <textarea id="repNote" class="sug__txt" rows="7" maxlength="600" data-rep="note" placeholder="Toca aquí para escribir…">${esc(r.note)}</textarea>
         <span class="sug__cont"><span id="repCount">${(r.note || '').length}</span>/600</span>
       </label>
     </section>
