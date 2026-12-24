@@ -573,24 +573,26 @@
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(70);
     doc.text(doc.splitTextToSize(`Instrucciones: ${t.help} Si se equivoca, tache y use la fila siguiente. No escriba sobre el código QR.`, CW), M, fy + 14);
     // Tabla
-    const ty = fy + 22, rh = 9, fixed = t.cols.reduce((a, c) => a + c[1], 0), flex = CW - fixed;
+    const ty = fy + 22, fixed = t.cols.reduce((a, c) => a + c[1], 0), flex = CW - fixed;
     const widths = t.cols.map((c) => c[1] || flex);
     doc.setFillColor(232); doc.rect(M, ty, CW, 8, 'F'); doc.setDrawColor(0); doc.setLineWidth(0.3);
     let x = M; doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(0);
     t.cols.forEach(([l], i) => { doc.text(l, x + 1.5, ty + 5.3); x += widths[i]; });
     const prods = f.tpl === 'INV' ? productsFor(f.wid) : [];
     const rows = f.tpl === 'INV' ? Math.min(prods.length, 22) || 1 : f.rows;
+    // Alto de fila: 9 mm, o menos si hace falta para que la tabla, las observaciones y las firmas entren en la hoja sin encimarse
+    const PIE = 46, rh = Math.min(9, (PH - 10 - PIE - (ty + 8) - 8) / rows);
     for (let r = 0; r <= rows; r++) doc.line(M, ty + 8 + r * rh, M + CW, ty + 8 + r * rh);
     doc.line(M, ty, M + CW, ty);
     x = M; [0, ...widths].forEach((w) => { x += w; doc.line(x - (w === 0 ? 0 : 0), ty, x, ty + 8 + rows * rh); });
     doc.line(M, ty, M, ty + 8 + rows * rh);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
     for (let r = 0; r < rows; r++) {
-      const y = ty + 8 + r * rh + 6; doc.setTextColor(110); doc.text(String(r + 1), M + 2, y); doc.setTextColor(0);
+      const y = ty + 8 + r * rh + rh * 0.66; doc.setTextColor(110); doc.text(String(r + 1), M + 2, y); doc.setTextColor(0);
       if (prods[r]) { doc.text(prods[r].name, M + widths[0] + 1.5, y, { maxWidth: widths[1] - 3 }); doc.text(prods[r].unit, M + widths[0] + widths[1] + 1.5, y); }
     }
     // Pie
-    let py = ty + 8 + rows * rh + 8; if (py > PH - 42) py = PH - 42;
+    const py = ty + 8 + rows * rh + 8;
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(90); doc.text('OBSERVACIONES', M, py - 1.5); doc.rect(M, py, CW, 12);
     const by = py + 22, bw = (CW - 6) / 2;
     doc.text('FIRMA DEL RESPONSABLE', M, by - 1.5); doc.rect(M, by, bw, 12);
