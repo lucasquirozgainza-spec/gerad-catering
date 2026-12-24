@@ -739,7 +739,7 @@
         <img src="${esc(d?.img || '')}" alt="">
         <div class="hrow__t"><b>${esc(names)}</b><span>${esc(h.when)} · ${esc(h.no)}</span>
           ${h.edit || h.pay !== 'ok' ? chip(h.pay === 'ok' ? ['Pago verificado', 'ok'] : h.pay === 'flag' ? ['Pago en revisión', 'warn'] : PAY[h.pay] || ['Recibido', 'ok']) : chip([h.st, 'ok'])}</div>
-        <div class="hrow__r"><b class="num">${bs(h.total)}</b>${h.edit ? `<button class="hedit" data-act="edit" data-no="${h.no}">${ico('edit')} Editar</button>` : ''}${claimChip(h.no) || `<button class="hedit" data-act="rep-open" data-no="${h.no}">${ico('info')} Reportar</button>`}</div>
+        <div class="hrow__r"><b class="num">${bs(h.total)}</b>${h.edit ? `<button class="hedit" data-act="edit" data-no="${h.no}">${ico('edit')} Editar</button>` : ''}${h.edit ? '' : claimChip(h.no) || `<button class="hedit" data-act="rep-open" data-no="${h.no}">${ico('edit')} Sugerencia</button>`}</div>
       </div>`;
     };
     const now = state.history.filter((h) => h.edit);
@@ -752,12 +752,13 @@
     ${!now.length && !past.length ? `<div class="empty"><span class="empty__ico">${ico('receipt')}</span><p class="muted">Todavía no tienes pedidos.</p><a class="btn" href="#menu">Ir al menú</a></div>` : ''}`;
   };
 
-  /* Reportar un problema con un pedido: motivo + foto + comentario. Llega al panel (Pedidos → Reportes) */
-  const REASONS = [['tarde', 'Llegó tarde', 'clock'], ['nollego', 'No llegó', 'x'], ['mal', 'Llegó en mal estado', 'info'], ['distinto', 'No era lo que pedí', 'pot'], ['otro', 'Otro problema', 'edit']];
-  const reasonText = (k) => (REASONS.find((r) => r[0] === k) || ['', 'Problema'])[1];
-  const needsPhoto = (k) => k === 'mal' || k === 'distinto';
+  /* Caja de sugerencias: después de recibir su pedido, el cliente cuenta qué podemos mejorar. Llega al panel (Pedidos → Sugerencias) */
+  const REASONS = [['sabor', 'Sabor', 'pot'], ['porcion', 'Porción', 'leaf'], ['temperatura', 'Temperatura', 'info'], ['puntualidad', 'Puntualidad', 'clock'], ['presentacion', 'Presentación', 'image'], ['idea', 'Una idea', 'edit']];
+  const OLD_REASONS = { tarde: 'Llegó tarde', nollego: 'No llegó', mal: 'Llegó en mal estado', distinto: 'No era lo que pidió', otro: 'Otro' };
+  const reasonText = (k) => (REASONS.find((r) => r[0] === k) || [])[1] || OLD_REASONS[k] || 'Sugerencia';
+  const needsPhoto = () => false;
   const claimOf = (no) => LIVE.claims.find((c) => c.no === no && c.email === wKey());
-  const claimChip = (no) => { const c = claimOf(no); if (!c) return ''; return c.status === 'abierto' ? chip(['Reporte enviado', 'warn']) : chip([c.credit ? `Resuelto · ${bs(c.credit)} a tu saldo` : 'Reporte resuelto', 'ok']); };
+  const claimChip = (no) => { const c = claimOf(no); if (!c) return ''; return c.status === 'abierto' ? chip(['Sugerencia enviada', 'ok']) : chip([c.credit ? `${bs(c.credit)} a tu saldo` : 'Sugerencia leída', 'ok']); };
   const vReporte = () => {
     const h = state.history.find((x) => x.no === state.reportNo);
     if (!h) return vHistorial();
@@ -765,18 +766,19 @@
     const names = h.items.map(([id, q]) => `${q > 1 ? q + ' × ' : ''}${item(id)?.name || 'Plato'}`).join(' + ');
     const ok = r.reason && (!needsPhoto(r.reason) || r.photo);
     return `
-    <h1 class="ttl">Reportar un problema</h1>
+    <h1 class="ttl">¿Qué podemos mejorar?</h1>
     <p class="muted" style="margin:-6px 0 16px">${esc(h.no)} · ${esc(h.when)} · ${esc(names)}</p>
     <div class="rep">
-      <span class="label">¿Qué pasó?</span>
+      <p class="muted" style="margin:0 0 14px">Tu opinión nos ayuda a cocinar mejor cada día.</p>
+      <span class="label">¿Sobre qué es tu sugerencia?</span>
       <div class="reasons">${REASONS.map(([k, t, i]) => `<button type="button" class="reason" data-act="rep-reason" data-v="${k}" aria-pressed="${r.reason === k}">${ico(i)}<span>${t}</span></button>`).join('')}</div>
       <span class="label">Foto del pedido${needsPhoto(r.reason) ? '' : ' (opcional)'}</span>
       ${r.photo ? `<div class="rep__photo"><img src="${r.photo}" alt="Foto del pedido"><button class="linkbtn" data-act="rep-photo-clear">${ico('x')} Quitar foto</button></div>`
-        : `<label class="drop">${ico('image')}<b>Tomar o subir foto</b><span>${needsPhoto(r.reason) ? 'Obligatoria para este motivo' : 'Ayuda a resolver más rápido'}</span><input type="file" accept="image/*" capture="environment" data-file="claim"></label>`}
-      <label class="label" for="repNote">Comentario (opcional)</label>
-      <textarea id="repNote" class="input" rows="3" data-rep="note" placeholder="Cuéntanos qué pasó">${esc(r.note)}</textarea>
+        : `<label class="drop">${ico('image')}<b>Tomar o subir foto</b><span>Si quieres, muéstranos tu plato</span><input type="file" accept="image/*" capture="environment" data-file="claim"></label>`}
+      <label class="label" for="repNote">Tu sugerencia</label>
+      <textarea id="repNote" class="input" rows="4" data-rep="note" placeholder="Cuéntanos qué te gustó y qué podemos mejorar">${esc(r.note)}</textarea>
     </div>
-    ${actionbar({ back: 'historial', btn: `<button class="btn" data-act="rep-send" ${ok ? '' : 'disabled'}>Enviar reporte ${ico('check')}</button>` })}`;
+    ${actionbar({ back: 'historial', btn: `<button class="btn" data-act="rep-send" ${ok ? '' : 'disabled'}>Enviar sugerencia ${ico('check')}</button>` })}`;
   };
   const shrinkPhoto = (file) => new Promise((ok, ko) => {
     const u = URL.createObjectURL(file); const im = new Image();
@@ -841,7 +843,7 @@
     if (f.t === 'nuevo') return [`${f.who} · ${c}`, `Nuevo pedido: ${f.items.map(([k, q]) => `${q > 1 ? q + ' × ' : ''}${n(k)}`).join(', ')}`, 'plus'];
     if (f.t === 'agregado') return [`${f.who} · ${c}`, `Agregó ${f.items.map(([k, q]) => `${q > 1 ? q + ' × ' : ''}${n(k)}`).join(', ')}`, 'plus'];
     if (f.t === 'cambio') return [`${f.who} · ${c}`, `Cambió ${n(f.from)} por ${n(f.to)}`, 'history'];
-    if (f.t === 'reporte') return [`${f.who} · ${c}`, `Reportó: ${reasonText(f.reason)}`, 'info'];
+    if (f.t === 'reporte') return [`${f.who} · ${c}`, `Sugerencia: ${reasonText(f.reason)}`, 'info'];
     return [f.who || '', '', 'info'];
   };
   const vCocina = () => {
@@ -1096,13 +1098,13 @@
     `;
   };
 
-  /* Reportes de los trabajadores (foto + motivo) y su solución */
+  /* Caja de sugerencias de los clientes (tema + comentario + foto opcional) */
   const vReportes = (ptabs) => {
     const tab = state.repTab || 'abierto';
     const list = LIVE.claims.filter((c) => (tab === 'abierto' ? c.status === 'abierto' : c.status !== 'abierto'));
     const nOpen = LIVE.claims.filter((c) => c.status === 'abierto').length;
     return `
-    ${aTop('Pedidos', 'Reportes de los trabajadores', `<div class="seg" role="group" aria-label="Estado"><button data-act="rep-tab" data-v="abierto" aria-pressed="${tab === 'abierto'}">Por resolver · ${nOpen}</button><button data-act="rep-tab" data-v="resuelto" aria-pressed="${tab !== 'abierto'}">Resueltos · ${LIVE.claims.length - nOpen}</button></div>`)}
+    ${aTop('Pedidos', 'Sugerencias de los clientes', `<div class="seg" role="group" aria-label="Estado"><button data-act="rep-tab" data-v="abierto" aria-pressed="${tab === 'abierto'}">Por leer · ${nOpen}</button><button data-act="rep-tab" data-v="resuelto" aria-pressed="${tab !== 'abierto'}">Resueltos · ${LIVE.claims.length - nOpen}</button></div>`)}
     ${ptabs}
     ${list.length ? `<div class="claims">${list.map((c) => `<article class="card claim">
       ${c.photo ? `<button class="claim__photo" data-act="claim-photo" data-id="${c.id}" aria-label="Ver foto"><img src="${c.photo}" alt="Foto del pedido"></button>` : `<div class="claim__photo claim__photo--none">${ico('image')}<span>Sin foto</span></div>`}
@@ -1111,11 +1113,11 @@
         <p class="claim__items">${c.items.map(([k, q]) => `${q > 1 ? q + ' × ' : ''}${esc(item(k)?.name || '')}`).join(' + ')} · <b>${bs(c.total)}</b></p>
         ${c.note ? `<p class="claim__note">«${esc(c.note)}»</p>` : ''}
         <p class="small muted">Recibido ${new Date(c.at).toLocaleString('es-BO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</p>
-        ${c.status === 'abierto' ? `<div class="claim__act"><button class="btn btn--sm" data-act="claim-credit" data-id="${c.id}">${ico('wallet')} Devolver a su saldo</button><button class="btn btn--ghost btn--sm" data-act="claim-close" data-id="${c.id}">${ico('check')} Resolver sin devolución</button></div>`
+        ${c.status === 'abierto' ? `<div class="claim__act"><button class="btn btn--sm" data-act="claim-credit" data-id="${c.id}">${ico('wallet')} Devolver a su saldo</button><button class="btn btn--ghost btn--sm" data-act="claim-close" data-id="${c.id}">${ico('check')} Marcar como leída</button></div>`
           : `<p class="claim__res">${ico('check')} ${esc(c.resolution || 'Resuelto')}</p>`}
       </div>
-    </article>`).join('')}</div>` : `<div class="card empty"><span class="empty__ico">${ico('info')}</span><h2 class="h3">${tab === 'abierto' ? 'No hay reportes por resolver' : 'Aún no hay reportes resueltos'}</h2><p class="muted">Los trabajadores reportan desde «Mis pedidos» con una foto y el motivo.</p></div>`}
-    <p class="demo-label">Los reportes llegan desde el portal de los trabajadores</p>`;
+    </article>`).join('')}</div>` : `<div class="card empty"><span class="empty__ico">${ico('info')}</span><h2 class="h3">${tab === 'abierto' ? 'No hay sugerencias nuevas' : 'Aún no hay sugerencias leídas'}</h2><p class="muted">Los clientes dejan sus sugerencias desde «Mis pedidos», después de recibir su almuerzo.</p></div>`}
+    <p class="demo-label">Las sugerencias llegan desde «Mis pedidos» en el portal</p>`;
   };
 
   /* Admin 3 · Pedidos */
@@ -1143,7 +1145,7 @@
     const f = state.f;
     const sel = (k, opts) => opts.map(([v, t]) => `<option value="${v}"${f[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
     const openClaims = LIVE.claims.filter((c) => c.status === 'abierto').length;
-    const ptabs = `<div class="seg me-tabs" role="tablist"><button data-act="ped-tab" data-v="pedidos" aria-pressed="${state.pedTab !== 'reportes'}">${ico('list')} Pedidos · ${ORDERS.length}</button><button data-act="ped-tab" data-v="reportes" aria-pressed="${state.pedTab === 'reportes'}">${ico('info')} Reportes${openClaims ? ` · ${openClaims}` : ''}</button></div>`;
+    const ptabs = `<div class="seg me-tabs" role="tablist"><button data-act="ped-tab" data-v="pedidos" aria-pressed="${state.pedTab !== 'reportes'}">${ico('list')} Pedidos · ${ORDERS.length}</button><button data-act="ped-tab" data-v="reportes" aria-pressed="${state.pedTab === 'reportes'}">${ico('edit')} Sugerencias${openClaims ? ` · ${openClaims}` : ''}</button></div>`;
     if (state.pedTab === 'reportes') return vReportes(ptabs);
     return `
     ${aTop('Pedidos', 'Pedidos recibidos', `<button class="btn btn--ghost btn--sm" data-act="pdf-pedidos">${ico('download')} Exportar PDF</button>`)}
@@ -1874,7 +1876,7 @@
           let foto = null;
           if (r.photo) { const blob = await (await fetch(r.photo)).blob(); foto = await DB.upload('reportes', new File([blob], 'foto.jpg', { type: blob.type || 'image/jpeg' }), `${h.no}.jpg`); }
           must(await SB.from('reportes').insert({ pedido_id: h.id, usuario_id: ME.id, motivo: r.reason, nota: (r.note || '').trim().slice(0, 600), foto }));
-          state.rep = null; liveSave(); await DB.all(); toast('Reporte enviado: te avisaremos la solución'); go('historial');
+          state.rep = null; liveSave(); await DB.all(); toast('Gracias, recibimos tu sugerencia'); go('historial');
         })().catch((e) => { toast(errMsg(e), 'info'); el.disabled = false; }).finally(() => { state.paying = false; });
         break;
       }
@@ -1892,16 +1894,16 @@
         const c = LIVE.claims.find((x) => x.id === el.dataset.id); if (!c) break;
         openModal({ title: `Devolver a ${c.who}`, submit: 'Devolver a su saldo', demo: false, body: `<div class="field"><label for="crAmt">Monto (Bs)</label><input id="crAmt" name="amt" class="input" inputmode="decimal" value="${c.total}"></div><div class="note">${ico('info')}<span>El monto se suma a su saldo a favor y se descuenta solo en su próximo pago.</span></div>`,
           onSubmit: (fd) => { const amt = r2(Number(String(fd.get('amt')).replace(',', '.')) || 0); if (!(amt > 0)) { toast('Escribe un monto mayor a cero', 'info'); return; }
-            SB.rpc('devolver_saldo', { p_usuario: c.uid, p_monto: amt, p_motivo: `Reporte del pedido ${c.no}: ${reasonText(c.reason)}`, p_reporte: c.id })
+            SB.rpc('devolver_saldo', { p_usuario: c.uid, p_monto: amt, p_motivo: `Sugerencia del pedido ${c.no}: ${reasonText(c.reason)}`, p_reporte: c.id })
               .then(({ error }) => { if (error) throw error; toast(`${bs(amt)} devueltos al saldo de ${c.who}`); liveSave(); return reload(); }).catch((e) => toast(errMsg(e), 'info')); } });
         break;
       }
       case 'claim-close': {
         const c = LIVE.claims.find((x) => x.id === el.dataset.id); if (!c) break;
-        openModal({ title: 'Resolver reporte', submit: 'Marcar resuelto', demo: false, body: `<div class="field"><label for="rsN">¿Cómo se resolvió? (queda registrado)</label><input id="rsN" name="note" class="input" value="Se habló con el trabajador"></div>`,
-          onSubmit: (fd) => { const n = String(fd.get('note') || '').trim() || 'Resuelto sin devolución';
+        openModal({ title: 'Marcar como leída', submit: 'Marcar como leída', demo: false, body: `<div class="field"><label for="rsN">¿Qué haremos con esta sugerencia? (queda registrado)</label><input id="rsN" name="note" class="input" value="Gracias, lo tendremos en cuenta"></div>`,
+          onSubmit: (fd) => { const n = String(fd.get('note') || '').trim() || 'Leída';
             SB.from('reportes').update({ estado: 'resuelto', resolucion: n, resuelto_en: new Date().toISOString() }).eq('id', c.id)
-              .then(({ error }) => { if (error) throw error; toast('Reporte resuelto'); liveSave(); return reload(); }).catch((e) => toast(errMsg(e), 'info')); } });
+              .then(({ error }) => { if (error) throw error; toast('Sugerencia marcada como leída'); liveSave(); return reload(); }).catch((e) => toast(errMsg(e), 'info')); } });
         break;
       }
       case 'open-kds': {
