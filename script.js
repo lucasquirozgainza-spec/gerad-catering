@@ -72,7 +72,7 @@
   // Eventos próximos (se cargan en Configuración): días que faltan, en hora de Bolivia
   const evtDays = (f) => { const n = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/La_Paz' })); n.setHours(0, 0, 0, 0); const [y, m, d] = String(f).split('-').map(Number); return Math.round((new Date(y, m - 1, d) - n) / 864e5); };
   const nextEvents = () => (CONFIG.eventos || []).filter((e) => e && e.nombre && /^\d{4}-\d\d-\d\d$/.test(e.fecha || '') && evtDays(e.fecha) >= 0).sort((a, b) => a.fecha.localeCompare(b.fecha));
-  const WORKER_ROUTES = ['inicio', 'menu', 'carrito', 'postre', 'pago', 'comprobante', 'confirmacion', 'historial', 'editar', 'reporte'];
+  const WORKER_ROUTES = ['inicio', 'menu', 'carrito', 'postre', 'pago', 'comprobante', 'confirmacion', 'historial', 'editar', 'reporte', 'recargar'];
 
   /* ---------- Semana de servicio (fechas reales, hora de Bolivia) ----------
      Se muestra la semana de lunes a viernes que contiene el próximo día con pedidos abiertos.
@@ -242,6 +242,11 @@
         const sal = must(await SB.rpc('saldos')); const em = Object.fromEntries(per.map((x) => [x.id, x.email]));
         LIVE.wallet = {}; sal.forEach((x) => { if (em[x.usuario_id]) LIVE.wallet[em[x.usuario_id]] = +x.saldo; });
         LIVE.access = must(await SB.from('accesos_especiales').select('*').order('email'));
+        const rec = must(await SB.from('recargas').select('*').or(`estado.eq.pendiente,creado.gte.${since}`).order('creado', { ascending: false }).limit(200));
+        const pf = Object.fromEntries(per.map((x) => [x.id, x]));
+        const urls = {}; const paths = rec.map((r) => r.archivo).filter(Boolean);
+        if (paths.length) { const { data } = await SB.storage.from('comprobantes').createSignedUrls(paths, SIGN_TTL); (data || []).forEach((d) => { if (d.signedUrl) urls[d.path] = d.signedUrl; }); }
+        LIVE.recAdmin = rec.map((r) => ({ ...r, who: pf[r.usuario_id] ? fullName(pf[r.usuario_id]) : 'Cliente', cid: pf[r.usuario_id]?.empresa_id, img: urls[r.archivo] || '', saldo: LIVE.wallet[pf[r.usuario_id]?.email] || 0 }));
         const docs = must(await SB.from('documentos').select('clave, datos'));
         LIVE.recon = docs.find((d) => d.clave === 'conciliacion')?.datos || null;
         window.__geradInvDoc = docs.find((d) => d.clave === 'inventario')?.datos || null;
@@ -265,6 +270,7 @@
       LIVE.claims = must(await SB.from('reportes').select('*').eq('usuario_id', ME.id)).map((r) => mapClaim(r, byId[r.pedido_id]));
       LIVE.pays = must(await SB.from('comprobantes').select('*').eq('usuario_id', ME.id).order('creado')).map((c) => mapPay(c, byId[c.pedido_id]));
       LIVE.wallet = { [ME.email]: +(must(await SB.rpc('mi_saldo')) || 0) };
+      LIVE.recargas = must(await SB.from('recargas').select('id, monto, acreditado, estado, motivo, creado').eq('usuario_id', ME.id).order('creado', { ascending: false }).limit(20));
     },
     async all() {
       await DB.config(); buildWeek(CONFIG.deadline);
@@ -710,6 +716,52 @@
     ${actionbar({ back: rep ? 'editar' : 'pago', btn: `<button class="btn" data-act="pay" ${r && r.check && r.check.ok && !state.paying ? '' : 'disabled'}>${state.paying ? 'Guardando…' : `${rep ? 'Enviar comprobante' : 'Confirmar pedido'} ${ico('check')}`}</button>` })}`;
   };
 
+  /* Recargar saldo: el cliente paga con el QR o por transferencia, sube la captura y administración la aprueba.
+     Al aprobarse, el monto entra a su saldo y se descuenta solo en cada pedido. */
+  const REC_EST = { pendiente: ['En revisión', 'warn'], aprobada: ['Aprobada', 'ok'], rechazada: ['Rechazada', 'bad'] };
+  const vRecarga = () => {
+    const rc = state.rc ||= { monto: '', file: null, url: '', check: null, sending: false };
+    const m = +rc.monto || 0, okMonto = m >= 10 && m <= 5000;
+    const mias = LIVE.recargas || [];
+    const pend = mias.filter((x) => x.estado === 'pendiente').reduce((a, x) => a + +x.monto, 0);
+    const lista = mias.slice(0, 8).map((x) => `<div class="rc-row"><span><b class="num">${bs(+(x.acreditado ?? x.monto))}</b><small>${esc(new Date(x.creado).toLocaleDateString('es-BO', { day: 'numeric', month: 'short' }))}${x.estado === 'rechazada' && x.motivo ? ` · ${esc(x.motivo)}` : ''}</small></span>${chip(REC_EST[x.estado] || ['', 'ok'])}</div>`).join('');
+    const subida = rc.file ? `<div class="file-ok${rc.check && !rc.check.ok ? ' is-bad' : ''}">${rc.url ? `<img class="file-ok__thumb" src="${rc.url}" alt="">` : `<span class="file-ok__thumb">${ico('receipt')}</span>`}<div><b>${esc(rc.file.name)}</b><span>${!rc.check ? 'Leyendo la captura…' : rc.check.ok ? 'Lista para enviar' : 'Revisa la captura'}</span></div><button class="icon-btn" data-act="rc-quitar" aria-label="Quitar captura">${ico('x')}</button></div>
+        ${rc.check && rc.check.checks ? `<div class="vchecks">${rc.check.checks.map(([k, v, st]) => `<div class="is-${st}">${ico(st === 'ok' ? 'check' : st === 'bad' ? 'x' : 'info')}<span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}`
+      : `<label class="drop" data-drop>${ico('upload')}<b>Subir captura del pago</b><span>Foto o captura del comprobante · toca para elegir</span><input type="file" accept="image/*,.pdf" data-file="recarga"></label>`;
+    actionbar({ back: 'historial', btn: `<button class="btn" data-act="rc-enviar"${okMonto && rc.file && rc.check && rc.check.ok && !rc.sending ? '' : ' disabled'}>${rc.sending ? 'Enviando…' : `Enviar recarga ${ico('check')}`}</button>` });
+    return `
+    <h1 class="ttl ttl--c">Recargar saldo</h1>
+    <p class="muted" style="text-align:center;margin:-4px 0 18px">Carga lo que vas a gastar en el mes. Se descuenta solo en cada pedido.</p>
+    <div class="rc">
+      <section class="card pad rc-paso"><h2 class="h3">1. ¿Cuánto quieres cargar?</h2>
+        <div class="rc-montos">${[200, 400, 600, 800].map((v) => `<button type="button" class="btn btn--ghost" data-act="rc-monto" data-v="${v}" aria-pressed="${m === v}">${bs(v)}</button>`).join('')}</div>
+        <div class="field"><label for="rcMonto">Otro monto (Bs)</label><input id="rcMonto" class="input" type="number" min="10" max="5000" step="1" inputmode="numeric" placeholder="Ej.: 500" data-rc="monto" value="${esc(rc.monto)}"></div>
+      </section>
+      <section class="card pad rc-paso"><h2 class="h3">2. Paga con el QR o por transferencia</h2>
+        <div class="rc-qr"><img src="${QR_FILE}" alt="Código QR de pago de Gerad Catering"><div>
+          <p class="small">Paga <b class="num">${okMonto ? bs(m) : 'el monto que elegiste'}</b> desde la app de tu banco escaneando el QR, o por transferencia a:</p>
+          <p class="rc-cta"><b>${esc(CONFIG.account?.name || '')}</b><br>${esc(CONFIG.bank || '')} · ${esc(CONFIG.account?.no || '')}</p>
+          <button type="button" class="btn btn--ghost btn--sm" data-act="rc-qr">${ico('download')} Guardar QR</button></div></div>
+      </section>
+      <section class="card pad rc-paso"><h2 class="h3">3. Sube la captura</h2>${okMonto ? '' : '<p class="small muted">Primero elige el monto.</p>'}${subida}</section>
+      ${pend ? `<p class="rc-pend">${ico('info')}<span>Tienes ${bs(pend)} en revisión. Se suman a tu saldo cuando administración los apruebe.</span></p>` : ''}
+      ${lista ? `<section class="rc-lista"><h2 class="h3">Mis recargas</h2>${lista}</section>` : ''}
+    </div>`;
+  };
+  const setRecarga = (file) => {
+    const rc = state.rc; if (!file || !rc) return;
+    if (!(+rc.monto >= 10 && +rc.monto <= 5000)) { toast('Primero elige cuánto vas a cargar (de 10 a 5000 Bs)', 'info'); return; }
+    Object.assign(rc, { file, url: file.type && file.type.startsWith('image/') ? URL.createObjectURL(file) : '', check: null });
+    render(true);
+    const expected = +rc.monto || 0;
+    const done = (check) => { if (state.rc === rc && rc.file === file) { rc.check = check; render(true); } };
+    if (!window.GeradPagos) return done({ ok: true, status: 'revisar', checks: [['Lectura', 'Lo revisa administración', 'warn']], fields: {} });
+    window.GeradPagos.read(file, () => {}).then((res) => {
+      const ev = window.GeradPagos.evaluate(res.fields, { expected, who: workerName(), dates: [new Date().toLocaleDateString('en-CA')], account: CONFIG.account, otherTxns: new Map() });
+      done({ ok: ev.status !== 'no-valido', status: ev.status, checks: ev.checks, fields: res.fields });
+    }).catch(() => done({ ok: true, status: 'revisar', checks: [['Lectura', 'No se pudo leer: lo revisa administración', 'warn']], fields: {} }));
+  };
+
   /* Pantalla 8 · Confirmación */
   const vConfirmacion = () => {
     const o = state.lastOrder;
@@ -747,7 +799,7 @@
     const past = state.history.filter((h) => !h.edit);
     return `
     <h1 class="ttl">Mis pedidos</h1>
-    ${wallet() ? `<div class="saldo">${ico('wallet')}<span><b>Saldo a favor: ${bs(wallet())}</b>Se descuenta solo en tu próximo pago</span></div>` : ''}
+    <div class="saldo">${ico('wallet')}<span><b>Saldo: ${bs(wallet())}</b>${(LIVE.recargas || []).some((x) => x.estado === 'pendiente') ? 'Tienes una recarga en revisión' : 'Se descuenta solo en cada pedido'}</span><a class="btn btn--sm" href="#recargar" data-act="rc-abrir">Recargar</a></div>
     ${now.length ? `<div class="cart__day">Por entregar</div><div class="hlist">${now.map(row).join('')}</div>` : ''}
     ${past.length ? `<div class="cart__day">Pedidos anteriores</div><div class="hlist">${past.map(row).join('')}</div>` : ''}
     ${!now.length && !past.length ? `<div class="empty"><span class="empty__ico">${ico('receipt')}</span><p class="muted">Todavía no tienes pedidos.</p><a class="btn" href="#menu">Ir al menú</a></div>` : ''}`;
@@ -956,7 +1008,7 @@
   /* ==========================================================================
      PANEL ADMINISTRATIVO
      ========================================================================== */
-  const reviewCount = () => ORDERS.filter((o) => o.pay === 'flag' || o.pay === 'invalid').length;
+  const reviewCount = () => ORDERS.filter((o) => o.pay === 'flag' || o.pay === 'invalid').length + (LIVE.recAdmin || []).filter((r) => r.estado === 'pendiente').length;
   const aShell = (route, html) => {
     const nav = [
       ['admin-dashboard', 'Dashboard', 'chart'], ['admin-produccion', 'Producción', 'pot'], ['admin-pedidos', 'Pedidos', 'list'],
@@ -1220,8 +1272,10 @@
         </div>
       </div>`
       : `<div class="card empty"><span class="empty__ico">${ico('check')}</span><h2 class="h3">Nada en esta lista</h2><p class="muted">Todo al día.</p></div>`;
-    const cbTabs = `<div class="seg me-tabs" role="tablist"><button data-act="cb-tab" data-v="rev" aria-pressed="${state.cbTab !== 'conc'}">${ico('receipt')} Revisión</button><button data-act="cb-tab" data-v="conc" aria-pressed="${state.cbTab === 'conc'}">${ico('wallet')} Conciliación bancaria</button></div>`;
+    const nRec = (LIVE.recAdmin || []).filter((r) => r.estado === 'pendiente').length;
+    const cbTabs = `<div class="seg me-tabs" role="tablist"><button data-act="cb-tab" data-v="rev" aria-pressed="${!state.cbTab || state.cbTab === 'rev'}">${ico('receipt')} Revisión</button><button data-act="cb-tab" data-v="rec" aria-pressed="${state.cbTab === 'rec'}">${ico('wallet')} Recargas${nRec ? ` · ${nRec}` : ''}</button><button data-act="cb-tab" data-v="conc" aria-pressed="${state.cbTab === 'conc'}">${ico('chart')} Conciliación bancaria</button></div>`;
     if (state.cbTab === 'conc' && window.GeradPagos) return window.GeradPagos.view(cbTabs);
+    if (state.cbTab === 'rec') return vRecargasAdmin(cbTabs);
     return `
     ${aTop('Comprobantes', 'Revisión de comprobantes', `<div class="seg" role="group" aria-label="Filtro">${RV_TABS.map(([k, t, fn]) => `<button data-act="rv-tab" data-v="${k}" aria-pressed="${k === tab[0]}">${t} · ${ORDERS.filter(fn).length}</button>`).join('')}</div>`)}
     ${cbTabs}
@@ -1230,6 +1284,38 @@
       ${detail}
     </div>
     `;
+  };
+
+  /* Admin · Recargas de saldo: ver la captura, aprobar (el monto entra a su saldo) o rechazar */
+  const REC_TABS = [['pendiente', 'Por revisar'], ['aprobada', 'Aprobadas'], ['rechazada', 'Rechazadas']];
+  const vRecargasAdmin = (cbTabs) => {
+    const all = LIVE.recAdmin || [], f = state.recTab || 'pendiente';
+    const pool = all.filter((r) => r.estado === f);
+    if (!pool.find((r) => r.id === state.recSel)) state.recSel = pool[0]?.id || null;
+    const r = all.find((x) => x.id === state.recSel);
+    const icon = { ok: 'check', bad: 'x', warn: 'info' };
+    const cuando = (t) => new Date(t).toLocaleString('es-BO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const detail = r ? `<div class="card rv__detail">
+        <div class="rv__img">${r.img ? (/\.pdf$/i.test(r.archivo) ? `<a class="btn btn--ghost" href="${esc(r.img)}" target="_blank" rel="noopener">${ico('receipt')} Abrir captura (PDF)</a>` : `<img class="receipt-img" src="${esc(r.img)}" alt="Captura de la recarga de ${esc(r.who)}">`) : `<div class="empty"><p class="muted">No se pudo cargar la captura.</p></div>`}</div>
+        <div class="rv__info">
+          <div class="who"><span class="avatar">${esc(initials(r.who))}</span><span><b style="font-size:17px">${esc(r.who)}</b><small>${esc(co(r.cid)?.name || '')} · Recarga de saldo</small></span><span style="margin-left:auto">${chip(REC_EST[r.estado])}</span></div>
+          <div class="kv" style="padding:0">
+            <div><span>Dice que cargó</span><b class="num">${bs(+r.monto)}</b></div><div><span>Subida</span><b>${cuando(r.creado)}</b></div>
+            <div><span>Saldo actual</span><b class="num">${bs(r.saldo)}</b></div>${r.estado === 'aprobada' ? `<div><span>Acreditado</span><b class="num">${bs(+r.acreditado)}</b></div>` : r.estado === 'rechazada' ? `<div><span>Motivo</span><b>${esc(r.motivo || '')}</b></div>` : ''}
+          </div>
+          ${(r.revisiones || []).length ? `<div class="ocr"><span class="label">Lectura automática (OCR)</span>${r.revisiones.map(([k, v, st]) => `<div class="ocr__row is-${st}">${ico(icon[st] || 'info')}<span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+          ${r.estado === 'pendiente' ? `<div class="field"><label for="recM">Monto a cargar (Bs)</label><input id="recM" class="input" type="number" min="1" max="5000" step="0.5" value="${+r.monto}"><small class="muted">Corrígelo si la captura dice otra cifra.</small></div>
+            <div class="rv__actions"><button class="btn" data-act="rec-ok" data-id="${r.id}">${ico('check')} Aprobar y cargar al saldo</button><button class="btn btn--danger" data-act="rec-no" data-id="${r.id}">${ico('x')} Rechazar</button></div>` : ''}
+        </div>
+      </div>`
+      : `<div class="card empty"><span class="empty__ico">${ico('check')}</span><h2 class="h3">Nada en esta lista</h2><p class="muted">Todo al día.</p></div>`;
+    return `
+    ${aTop('Comprobantes', 'Recargas de saldo', `<div class="seg" role="group" aria-label="Filtro">${REC_TABS.map(([k, t]) => `<button data-act="rec-tab" data-v="${k}" aria-pressed="${k === f}">${t} · ${all.filter((x) => x.estado === k).length}</button>`).join('')}</div>`)}
+    ${cbTabs}
+    <div class="rv">
+      <div class="rv__list" role="listbox" aria-label="Recargas">${pool.length ? pool.map((x) => `<button class="rv__item" role="option" data-act="rec-sel" data-id="${x.id}" aria-selected="${x.id === state.recSel}"><b>${esc(x.who)}</b><span class="num">${bs(+(x.acreditado ?? x.monto))}</span><span>${esc(co(x.cid)?.name || '')} · ${cuando(x.creado)}</span></button>`).join('') : '<p class="muted" style="padding:12px">Sin recargas.</p>'}</div>
+      ${detail}
+    </div>`;
   };
 
   /* Admin 5 · Empresas: cada empresa tiene adentro a sus trabajadores */
@@ -1667,7 +1753,7 @@
   const ROUTES = {
     acceso: () => vLogin('worker'), elegir: () => vElegir(), admin: () => vLogin('admin'), registro: () => vRegistro(), clave: () => vClave(),
     inicio: () => wShell('menu', vMenu()), menu: () => wShell('menu', vMenu()), carrito: () => wShell('carrito', vCarrito()), postre: () => wShell('postre', vPostre()),
-    pago: () => wShell('pago', vPago()), comprobante: () => wShell('comprobante', vComprobante()), confirmacion: () => wShell('confirmacion', vConfirmacion()), historial: () => wShell('historial', vHistorial()), editar: () => wShell('editar', vEditar()), reporte: () => wShell('historial', vReporte()),
+    pago: () => wShell('pago', vPago()), comprobante: () => wShell('comprobante', vComprobante()), confirmacion: () => wShell('confirmacion', vConfirmacion()), historial: () => wShell('historial', vHistorial()), recargar: () => wShell('historial', vRecarga()), editar: () => wShell('editar', vEditar()), reporte: () => wShell('historial', vReporte()),
     cocina: () => vCocina(),
     'admin-dashboard': () => aShell('admin-dashboard', vDash()), 'admin-produccion': () => aShell('admin-produccion', vProd()),
     'admin-pedidos': () => aShell('admin-pedidos', vPedidos()), 'admin-comprobantes': () => aShell('admin-comprobantes', vComprobantes()),
@@ -1918,6 +2004,27 @@
           SB.auth.updateUser({ password: a }).then(({ error }) => { if (error) throw error; toast('Contraseña actualizada'); }).catch((er) => toast(/different|same/i.test(er.message || '') ? 'La contraseña nueva debe ser distinta a la anterior' : errMsg(er), 'info')); } }); break;
       case 'pw-eye': { const inp = el.parentElement.querySelector('input'); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña'); el.classList.toggle('is-on', show); inp.focus(); break; }
       case 'login-mode': state.mode = el.dataset.v; state.loginErr = ''; state.loginMsg = ''; render(true); break;
+      case 'rc-abrir': state.rc = null; break;
+      case 'rc-monto': { const rc = state.rc ||= {}; rc.monto = el.dataset.v; if (rc.file) setRecarga(rc.file); else render(true); break; }
+      case 'rc-quitar': if (state.rc) { Object.assign(state.rc, { file: null, url: '', check: null }); render(true); } break;
+      case 'rc-qr': {
+        const name = `QR-Gerad-recarga-${+(state.rc?.monto) || ''}Bs.png`;
+        if (qrBlob) getDownloads().then((dl) => { if (dl) return saveFile(name, qrBlob).then((r) => r && toast('QR guardado')); const how = downloadQR(() => toast('QR guardado')); if (how === 'preview') toast('Mantén presionado el QR y elige «Guardar en Fotos»', 'info'); });
+        else toast('Mantén presionado el QR y elige «Guardar en Fotos»', 'info');
+        break;
+      }
+      case 'rc-enviar': {
+        const rc = state.rc; if (!rc || !rc.file || !rc.check || rc.sending) break;
+        rc.sending = true; render(true);
+        (async () => {
+          const ext = (rc.file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+          const path = await DB.upload('comprobantes', rc.file, `recarga.${ext}`);
+          must(await SB.rpc('solicitar_recarga', { p_monto: +rc.monto, p_archivo: path, p_campos: rc.check.fields || {}, p_revisiones: rc.check.checks || [] }));
+          toast(`Recarga de ${bs(+rc.monto)} enviada. Se suma a tu saldo cuando se apruebe`);
+          state.rc = null; await reload(); go('historial');
+        })().catch((er) => { rc.sending = false; toast(errMsg(er), 'info'); render(true); });
+        break;
+      }
       case 'qr-download': {
         const ok = () => { state.qrSaved = true; state.qrHint = false; render(true); };
         if (qrBlob) { getDownloads().then((dl) => { // dentro de Claude: descarga confirmada por el visor
@@ -1985,6 +2092,22 @@
       case 'rv-tab': state.rvTab = el.dataset.v; state.rvSel = null; render(true); break;
       case 'ped-tab': state.pedTab = el.dataset.v; render(true); break;
       case 'cb-tab': state.cbTab = el.dataset.v; render(true); break;
+      case 'rec-tab': state.recTab = el.dataset.v; state.recSel = null; render(true); break;
+      case 'rec-sel': state.recSel = el.dataset.id; render(true); break;
+      case 'rec-ok': {
+        const r = (LIVE.recAdmin || []).find((x) => x.id === el.dataset.id); const m = +($('#recM')?.value || 0); if (!r) break;
+        if (!(m > 0 && m <= 5000)) { toast('Revisa el monto', 'info'); break; }
+        el.disabled = true;
+        SB.rpc('aprobar_recarga', { p_id: r.id, p_monto: m }).then(({ error }) => { if (error) throw error; toast(`${bs(m)} cargados al saldo de ${r.who}`); return reload(); })
+          .catch((er) => { el.disabled = false; toast(errMsg(er), 'info'); });
+        break;
+      }
+      case 'rec-no': {
+        const r = (LIVE.recAdmin || []).find((x) => x.id === el.dataset.id); if (!r) break;
+        openModal({ title: `Rechazar recarga de ${r.who}`, submit: 'Rechazar', demo: false, body: `<div class="field"><label for="recMot">Motivo (lo verá el cliente)</label><input id="recMot" name="mot" class="input" maxlength="200" value="No encontramos el pago en el banco"></div>`,
+          onSubmit: (fd) => SB.rpc('rechazar_recarga', { p_id: r.id, p_motivo: fd.get('mot') || '' }).then(({ error }) => { if (error) throw error; toast('Recarga rechazada'); return reload(); }).catch((er) => toast(errMsg(er), 'info')) });
+        break;
+      }
       case 'rep-tab': state.repTab = el.dataset.v; render(true); break;
       case 'claim-photo': { const c = LIVE.claims.find((x) => x.id === el.dataset.id); if (c?.photo) { $('#modalRoot').innerHTML = `<div class="modal" data-act="modal-bg"><div class="modal__box" style="max-width:760px"><div class="modal__head"><h2 class="h3">${esc(c.who)} · ${esc(reasonText(c.reason))}</h2><button type="button" class="icon-btn" data-act="modal-close" aria-label="Cerrar">${ico('x')}</button></div><div class="modal__body"><img src="${c.photo}" alt="Foto del pedido" style="width:100%;border-radius:8px"></div></div></div>`; } break; }
       case 'claim-credit': {
@@ -2218,6 +2341,8 @@
         .catch((er) => { toast(errMsg(er), 'info'); reload(); });
     }
     if (t.matches('[data-file="receipt"]')) setReceipt(t.files[0]);
+    if (t.matches('[data-file="recarga"]')) setRecarga(t.files[0]);
+    if (t.dataset.rc === 'monto' && state.rc?.file) setRecarga(state.rc.file);
     if (t.matches('[data-file="claim"]') && t.files[0]) shrinkPhoto(t.files[0]).then((u) => { if (state.rep) { state.rep.photo = u; render(true); } }).catch((er) => toast(er.message, 'info'));
     if (t.matches('[data-file="dessert"]') && t.files[0]) { const p = DESSERTS.find((x) => x.id === t.dataset.id); if (p) { p.img = URL.createObjectURL(t.files[0]); toast('Foto del postre actualizada'); render(true); } }
     if (t.dataset.cfgb) { const path = t.dataset.cfgb.split('.'); let o = CONFIG; while (path.length > 1) o = o[path.shift()]; o[path[0]] = t.checked; state.cfgDirty = true; render(true); }
@@ -2238,6 +2363,7 @@
 
   document.addEventListener('input', (e) => {
     const t = e.target;
+    if (t.dataset.rc && state.rc) { state.rc[t.dataset.rc] = t.value; const m = +t.value || 0, b = document.querySelector('[data-act="rc-enviar"]'); if (b) b.disabled = !(m >= 10 && m <= 5000 && state.rc.file && state.rc.check && state.rc.check.ok); document.querySelectorAll('[data-act="rc-monto"]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.v === m))); return; }
     if (t.dataset.note) { const k = t.dataset.note; const NO = noteOpts(k); const opts = ((state.notes || {})[k] || '').split(/,\s*/).filter((x) => NO.includes(x)); setNote(k, opts, t.value); return; }
     if (t.dataset.catq !== undefined) {
       state.catQ = t.value; const kind = state.catKind || 'plato'; const q = t.value.toLowerCase();
