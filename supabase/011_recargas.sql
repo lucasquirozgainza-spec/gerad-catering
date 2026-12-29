@@ -23,7 +23,8 @@ alter table public.recargas enable row level security;
 drop policy if exists rec_ver on public.recargas;
 create policy rec_ver on public.recargas for select to authenticated using (usuario_id = auth.uid() or es_admin());
 -- Sin políticas de insert/update: solo por las funciones de abajo.
-revoke insert, update, delete on public.recargas from anon, authenticated;
+revoke all on public.recargas from anon, authenticated;
+grant select on public.recargas to authenticated;
 
 -- Cliente: registrar una recarga con su captura
 create or replace function public.solicitar_recarga(p_monto numeric, p_archivo text, p_campos jsonb default '{}', p_revisiones jsonb default '[]')

@@ -262,7 +262,7 @@
         const sal = must(await SB.rpc('saldos')); const em = Object.fromEntries(per.map((x) => [x.id, x.email]));
         LIVE.wallet = {}; sal.forEach((x) => { if (em[x.usuario_id]) LIVE.wallet[em[x.usuario_id]] = +x.saldo; });
         LIVE.access = must(await SB.from('accesos_especiales').select('*').order('email'));
-        const rec = must(await SB.from('recargas').select('*').or(`estado.eq.pendiente,creado.gte.${since}`).order('creado', { ascending: false }).limit(200));
+        let rec = []; try { rec = must(await SB.from('recargas').select('*').or(`estado.eq.pendiente,creado.gte.${since}`).order('creado', { ascending: false }).limit(200)); } catch (e) { console.warn('recargas', e); }
         const pf = Object.fromEntries(per.map((x) => [x.id, x]));
         const urls = {}; const paths = rec.map((r) => r.archivo).filter(Boolean);
         if (paths.length) { const { data } = await SB.storage.from('comprobantes').createSignedUrls(paths, SIGN_TTL); (data || []).forEach((d) => { if (d.signedUrl) urls[d.path] = d.signedUrl; }); }
@@ -290,7 +290,8 @@
       LIVE.claims = must(await SB.from('reportes').select('*').eq('usuario_id', ME.id)).map((r) => mapClaim(r, byId[r.pedido_id]));
       LIVE.pays = must(await SB.from('comprobantes').select('*').eq('usuario_id', ME.id).order('creado')).map((c) => mapPay(c, byId[c.pedido_id]));
       LIVE.wallet = { [ME.email]: +(must(await SB.rpc('mi_saldo')) || 0) };
-      LIVE.recargas = must(await SB.from('recargas').select('id, monto, acreditado, estado, motivo, creado').eq('usuario_id', ME.id).order('creado', { ascending: false }).limit(20));
+      // Recargas: si fallan, el resto del portal sigue funcionando
+      try { LIVE.recargas = must(await SB.from('recargas').select('id, monto, acreditado, estado, motivo, creado').eq('usuario_id', ME.id).order('creado', { ascending: false }).limit(20)); } catch (e) { LIVE.recargas = []; console.warn('recargas', e); }
     },
     async all() {
       await DB.config(); buildWeek(CONFIG.deadline);
@@ -1787,8 +1788,19 @@
   const go = (r) => { if (location.hash.slice(1) === r) render(); else location.hash = r; };
 
   let lastRoute = null, bootDone = false;
+  // Mientras se escribe el logo de la carga no se arma la pantalla (es trabajo pesado que trabaría la animación)
+  let holdRender = !!document.getElementById('loader'), pendingRender = false;
+  /* Módulos del panel (inventario y finanzas): se cargan solo para administración, no frenan el portal de clientes */
+  let modsP = null;
+  const loadAdminMods = () => modsP ||= (async () => {
+    const v = (document.querySelector('script[src*="script.js"]')?.src.match(/v=(\d+)/) || [])[1] || '';
+    for (const f of ['inventario.js', 'fin-lector.js', 'finanzas.js']) await loadScript(`${f}?v=${v}`).catch(() => {});
+    render(true);
+  })();
   const render = (keep = false) => {
     if (!bootDone) return; // hasta saber si hay sesión no se redirige a ningún lado
+    if (holdRender) { pendingRender = true; return; }
+    if ((state.session === 'admin' || ME?.rol === 'finanzas') && !window.GeradFin) loadAdminMods();
     const r = route();
     // Al «Agregar a inicio»: la cocina se instala como «Gurú Cocina»; el resto, como «Menú Gurú»
     { const m = document.querySelector('link[rel="manifest"]'), t = document.querySelector('meta[name="apple-mobile-web-app-title"]'), ck = r === 'cocina';
@@ -2556,17 +2568,24 @@
   })();
   // Al volver a la pestaña (por ejemplo, después de la hora límite) se actualizan semana y pedidos
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) reload(); });
-  setInterval(() => { if (ME && !document.hidden) { const was = TODAY; buildWeek(CONFIG.deadline); if (was !== TODAY) reload(); else if (route() !== 'cocina' && !$('#modalRoot').innerHTML && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) render(true); } }, 60000);
+  // Si la persona está desplazándose, el refresco de cada minuto espera (re-armar la pantalla en medio del gesto se siente como un tirón)
+  let lastScrollAt = 0; document.addEventListener('scroll', () => { lastScrollAt = Date.now(); }, { capture: true, passive: true });
+  setInterval(() => { if (ME && !document.hidden) { const was = TODAY; buildWeek(CONFIG.deadline); if (was !== TODAY) reload(); else if (route() !== 'cocina' && Date.now() - lastScrollAt > 4000 && !$('#modalRoot').innerHTML && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) render(true); } }, 60000);
 
   // Sin zoom: bloquea el gesto de pellizcar en iOS (el doble toque lo evita touch-action en CSS)
   /* Pantalla de carga: se va cuando todo está listo (fotos, logo, QR y fuentes) y la escritura terminó */
   {
     const srcs = []; // el QR se carga después, cuando se necesita: no frena la entrada
     const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; });
-    const minShow = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3900));
+    // La animación arranca cuando ya se leyó todo el código (así nada la interrumpe); se cuenta desde ese momento
+    const started = new Promise((ok) => { const go = () => requestAnimationFrame(() => requestAnimationFrame(() => { $('#loader')?.classList.add('go'); ok(); }));
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go(); });
+    const minShow = started.then(() => new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3800)));
     const ready = Promise.all([...srcs.map(load), document.fonts ? document.fonts.ready.catch(() => {}) : null, minShow, booted.catch(() => {})]);
-    const limit = new Promise((ok) => setTimeout(ok, 5000)); // nunca más de 4,5 s, aunque la red esté lenta
+    const limit = started.then(() => new Promise((ok) => setTimeout(ok, 5200))); // nunca más de 5 s de animación, aunque la red esté lenta
     Promise.race([ready, limit]).then(() => {
+      // Recién ahora se arma la pantalla de destino, con el logo ya quieto
+      holdRender = false; if (pendingRender) { pendingRender = false; render(); }
       const l = $('#loader');
       if (!l) return;
       fit();
@@ -2575,8 +2594,10 @@
       const ld = l.querySelector('.ld');
       // Destino: el logo de acceso (idéntico) o, con la sesión abierta, el logo de la cabecera
       const same = $('.login__logo');
-      const target = same || [...document.querySelectorAll('.w-head .logo-mark img, .a-side .logo-mark img, .a-mbar .logo-mark img, .kds__logo')].find((x) => x.getBoundingClientRect().width > 0);
+      const target = same || [...document.querySelectorAll('.w-head .logo-mark img, .a-side .logo-mark img, .a-mbar .logo-mark img, .kds__logo')].find((x) => x.parentElement && x.parentElement.getClientRects().length && getComputedStyle(x.parentElement).visibility !== 'hidden' && x.closest('header, aside, .kds, .a-mbar')?.getBoundingClientRect().width > 0);
       if (!ld || !target || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+      // La pantalla se acaba de armar: se espera a que el logo de destino tenga su tamaño real antes de medir
+      const fly = () => {
       const a = ld.getBoundingClientRect(), b = target.getBoundingClientRect();
       // Sin el mismo logo, se lleva la palabra «gurú» (centro y ancho) hasta el logo de la cabecera y se funden
       const s = same ? b.width / a.width : b.width / (a.width * 2231 / 2576);
@@ -2587,7 +2608,12 @@
       // El fondo de la carga tapa la pantalla mientras el logo viaja; al llegar, el logo real ya está debajo y la carga se funde
       ld.style.transition = 'transform .85s cubic-bezier(.65, 0, .25, 1)';
       requestAnimationFrame(() => requestAnimationFrame(() => { l.classList.add('fly'); if (!same) ld.classList.add('ld--solo'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`; }));
-      setTimeout(() => { target.style.opacity = ''; l.classList.add('out'); setTimeout(() => l.remove(), 480); }, 870);
+      setTimeout(() => { target.style.opacity = ''; if (same) ld.style.visibility = 'hidden'; l.classList.add('out'); setTimeout(() => l.remove(), 480); }, 870);
+      };
+      const imgReady = target.tagName === 'IMG' && !(target.complete && target.naturalWidth)
+        ? Promise.race([new Promise((ok) => { target.addEventListener('load', ok, { once: true }); target.addEventListener('error', ok, { once: true }); }), new Promise((ok) => setTimeout(ok, 600))])
+        : Promise.resolve();
+      imgReady.then(() => requestAnimationFrame(() => (target.getBoundingClientRect().width > 0 ? fly() : finish())));
     });
   }
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
