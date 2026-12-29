@@ -2586,7 +2586,7 @@
       target.style.opacity = '0';
       // El fondo de la carga tapa la pantalla mientras el logo viaja; al llegar, el logo real ya está debajo y la carga se funde
       ld.style.transition = 'transform .85s cubic-bezier(.65, 0, .25, 1)';
-      requestAnimationFrame(() => requestAnimationFrame(() => { l.classList.add('fly'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`; }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { l.classList.add('fly'); if (!same) ld.classList.add('ld--solo'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`; }));
       setTimeout(() => { target.style.opacity = ''; l.classList.add('out'); setTimeout(() => l.remove(), 480); }, 870);
     });
   }
