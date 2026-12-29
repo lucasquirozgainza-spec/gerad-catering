@@ -5,21 +5,21 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://yvyddztxkwkgsgiggubv.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gerad Catering</title>
-<meta name="description" content="Gerad Catering: almuerzos para empresas, Fast Food, Grill, Light y Eventos.">
+<title>Gurú Catering</title>
+<meta name="description" content="Gurú Catering: almuerzos para empresas, Fast Food, Grill, Light y Eventos.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/plus-jakarta-sans@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/500-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612252055">
-<link rel="stylesheet" href="assets/web/web.css?v=202612252055">
+<link rel="stylesheet" href="assets/tokens.css?v=202612291820">
+<link rel="stylesheet" href="assets/web/web.css?v=202612291820">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
-  .gerad { display: inline-block; aspect-ratio: 615 / 250; height: var(--h, 40px); background: currentColor;
-    -webkit-mask: url("assets/web/gerad-logo.svg") center / contain no-repeat; mask: url("assets/web/gerad-logo.svg") center / contain no-repeat; }
+  .gerad { display: inline-block; aspect-ratio: 1009 / 322; height: var(--h, 40px); background: currentColor;
+    -webkit-mask: url("assets/web/guru-logo.svg") center / contain no-repeat; mask: url("assets/web/guru-logo.svg") center / contain no-repeat; }
   [data-acc] { --acc: var(--acc-l); }
   .dark [data-acc] { --acc: var(--acc-d); }
   .acc-text { color: var(--acc); }
@@ -31,7 +31,7 @@
   .sub--catering { font-weight: 500; letter-spacing: .38em; }
   .sub--eventos { font-family: var(--font-serif); font-weight: 500; letter-spacing: .24em; }
   .sub--light { font-weight: 400; letter-spacing: .48em; }
-  /* ===== Neumorfismo Gerad: relieve suave y controlado (tokens en assets/tokens.css) =====
+  /* ===== Neumorfismo Gurú: relieve suave y controlado (tokens en assets/tokens.css) =====
      .nm      superficie en relieve (bloques de la web)
      .nm-btn  botón secundario en relieve
      .nm-pri  botón principal verde
@@ -81,14 +81,14 @@
     transition: left .45s cubic-bezier(.65,0,.35,1), width .45s cubic-bezier(.65,0,.35,1), background-color .45s; }
   .tab-ink.sin-anim { transition: none; }
   @media (prefers-reduced-motion: reduce) { .tab-ink { transition: none; } }
-  /* Gerad Light: ruta de la entrega nocturna, una línea que avanza de la tarde a la mañana */
+  /* Gurú Light: ruta de la entrega nocturna, una línea que avanza de la tarde a la mañana */
   .lm-ruta { display: grid; gap: 28px; position: relative; padding-top: 22px; }
   .lm-ruta::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 3px;
     background: linear-gradient(90deg, var(--g-oro), #4E5D8C 55%, var(--g-bosque)); }
   .lm-ruta h5 { font-family: var(--font-serif); font-size: 26px; color: var(--g-bosque); line-height: 1.1; }
   .lm-ruta p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--g-tinta-2, #5b5b55); }
   @media (min-width: 640px) { .lm-ruta { grid-template-columns: repeat(3, 1fr); } }
-  /* Planes de Gerad Light dentro de la ventana de cotizar */
+  /* Planes de Gurú Light dentro de la ventana de cotizar */
   .q-plan { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 22px; cursor: pointer;
     background: var(--g-neu-bg); box-shadow: var(--g-neu-alto-sm); transition: box-shadow .2s; }
   /* Plan tipo «pop it»: al apretarlo se hunde de golpe, cóncavo, y se queda así; el anterior vuelve a salir. Sin cambiar de tamaño */
@@ -256,7 +256,7 @@
 <!-- ============ NAVBAR ============ -->
 <header id="top" class="sticky top-0 border-b border-linea bg-crema" style="z-index:var(--g-z-header)">
   <nav class="mx-auto flex h-[76px] max-w-7xl items-center gap-4 px-5 sm:px-8" aria-label="Principal">
-    <a href="#inicio" class="flex shrink-0 items-center gap-3 text-bosque dark:text-marfil" aria-label="Gerad Catering, inicio">
+    <a href="#inicio" class="flex shrink-0 items-center gap-3 text-bosque dark:text-marfil" aria-label="Gurú Catering, inicio">
       <span class="gerad" style="--h:44px" aria-hidden="true"></span>
     </a>
 
@@ -307,8 +307,8 @@
     <!-- Fotografía: fuego en movimiento, un plato del día y la marca -->
     <div class="reveal lg:col-span-6">
       <div class="hero-duo duo">
-        <video class="ph duo-a" src="assets/web/8c81e52557.mp4" poster="assets/web/6a10bbeb64.jpg" autoplay muted loop playsinline aria-label="Fuego de leña en la cocina de Gerad"></video>
-        <img src="assets/web/ca6d07bd3d.jpg" alt="Almuerzo de Gerad Catering" class="ph duo-b">
+        <video class="ph duo-a" src="assets/web/8c81e52557.mp4" poster="assets/web/6a10bbeb64.jpg" autoplay muted loop playsinline aria-label="Fuego de leña en la cocina de Gurú"></video>
+        <img src="assets/web/ca6d07bd3d.jpg" alt="Almuerzo de Gurú Catering" class="ph duo-b">
         <div class="hero-sello" aria-hidden="true">
           <span class="gerad text-marfil" style="--h:46px"></span>
           <span class="mt-2 block font-serif text-[17px] leading-snug text-marfil/85">Cinco cocinas,<br>un mismo estándar.</span>
@@ -329,7 +329,7 @@
 <section id="divisiones-wrap" data-view="inicio" class="border-t border-linea"><div id="divisiones" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
   <div class="reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
     <div>
-      <h2 class="ttl mt-3 max-w-2xl text-[40px] text-bosque sm:text-[52px]">Cinco formas de vivir la cocina Gerad.</h2>
+      <h2 class="ttl mt-3 max-w-2xl text-[40px] text-bosque sm:text-[52px]">Cinco formas de vivir la cocina Gurú.</h2>
     </div>
     <p class="max-w-sm text-[15px] leading-relaxed text-tinta-2">Cada cocina tiene su propio carácter. Todas comparten el mismo estándar. Toca una para ver el detalle.</p>
   </div>
@@ -356,13 +356,13 @@
   <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
     <div class="reveal lg:col-span-5">
       <h2 class="ttl mt-3 text-[40px] text-bosque sm:text-[52px]">Una cocina que empezó en la oficina.</h2>
-      <p class="mt-6 text-[17px] leading-relaxed text-tinta-2">Gerad nació con una tarea concreta: que los equipos de trabajo almuercen bien todos los días, sin perder tiempo. Cocinar para empresas exige puntualidad, variedad y calidad constante, todos los días.</p>
+      <p class="mt-6 text-[17px] leading-relaxed text-tinta-2">Gurú nació con una tarea concreta: que los equipos de trabajo almuercen bien todos los días, sin perder tiempo. Cocinar para empresas exige puntualidad, variedad y calidad constante, todos los días.</p>
       <p class="mt-4 text-[17px] leading-relaxed text-tinta-2">Con esa misma exigencia nacieron las demás líneas: la parrilla a leña, la comida rápida bien hecha, la cocina ligera y los eventos. Cambia el formato, no cambia la forma de trabajar.</p>
     </div>
     <figure class="reveal lg:col-span-6 lg:col-start-7">
       <div class="duo">
-        <img src="assets/web/6a10bbeb64.jpg" alt="Fuego de leña en la cocina de Gerad" class="ph duo-a">
-        <img src="assets/web/ca6d07bd3d.jpg" alt="Almuerzo de Gerad Catering" class="ph duo-b">
+        <img src="assets/web/6a10bbeb64.jpg" alt="Fuego de leña en la cocina de Gurú" class="ph duo-a">
+        <img src="assets/web/ca6d07bd3d.jpg" alt="Almuerzo de Gurú Catering" class="ph duo-b">
       </div>
     </figure>
   </div>
@@ -419,7 +419,7 @@
 <footer class="bg-bosque-900 text-white">
   <div class="mx-auto grid max-w-7xl grid-cols-3 gap-x-4 gap-y-8 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:py-16">
     <div class="col-span-3 flex items-end justify-between gap-4 lg:col-span-4 lg:block">
-      <div><span class="gerad foot-logo text-white" style="--h:64px" role="img" aria-label="GERAD"></span>
+      <div><span class="gerad foot-logo text-white" style="--h:64px" role="img" aria-label="GURÚ"></span>
       <p class="mt-1 text-[11px] font-medium uppercase tracking-[.38em] text-white/80">Catering</p></div>
       <p class="max-w-[11rem] text-right font-serif text-[15px] leading-snug text-white/70 lg:mt-5 lg:max-w-xs lg:text-left lg:text-xl">Gastronomía que crea experiencias.</p>
     </div>
@@ -446,7 +446,7 @@
   </div>
   <div class="border-t border-white/10">
     <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 text-[12px] text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:py-6 lg:text-[13px]">
-      <p>© <span id="year"></span> Gerad Catering. Todos los derechos reservados.</p>
+      <p>© <span id="year"></span> Gurú Catering. Todos los derechos reservados.</p>
       <p class="hidden flex-wrap gap-x-5 gap-y-1 sm:flex"><span>Catering · Fast Food · Grill · Light · Eventos</span></p>
     </div>
   </div>
@@ -494,6 +494,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612252055"></script>
+<script src="assets/web/sitio.js?v=202612291820"></script>
 </body>
 </html>

@@ -558,7 +558,7 @@
     const doc = new jsPDF({ unit: 'mm', format: f.paper === 'a4' ? 'a4' : 'letter' });
     const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 14, CW = PW - 2 * M;
     const t = TPL[f.tpl];
-    doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(90); doc.text('GERAD CATERING', M, 18);
+    doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(90); doc.text('GURÚ CATERING', M, 18);
     doc.setTextColor(0); doc.setFontSize(15); doc.text(`FORMULARIO DE ${t.t.toUpperCase()}`, M, 26);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(90); doc.text('Inventario · SIC', M, 31);
     // QR (dibujado con cuadrados: nítido en cualquier impresora)

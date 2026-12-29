@@ -3,7 +3,7 @@
    - Lee de verdad cada comprobante (foto o PDF) dentro del navegador: Tesseract (OCR, español) y pdf.js.
      Nada se envía a un servidor.
    - Extrae: monto, fecha, hora, remitente, número de transacción, banco, destinatario, cuenta y glosa.
-   - Controles básicos: monto = pedido, fecha del pedido, destino Gerad, número no repetido, remitente.
+   - Controles básicos: monto = pedido, fecha del pedido, destino Gurú, número no repetido, remitente.
    - Un pago NO queda confirmado por el comprobante: se confirma al cruzarlo con el extracto del banco.
    - Lee el extracto (PDF con texto o CSV), cruza ambos y entrega los reportes en PDF.
    ========================================================================== */
@@ -181,7 +181,7 @@
     x.fillStyle = '#fff'; x.font = 'bold 38px Arial, sans-serif'; x.fillText('Banco de Ejemplo', 40, 70); x.font = '26px Arial, sans-serif'; x.fillStyle = '#dfe8f1'; x.fillText('Transferencia QR exitosa', 40, 115);
     x.fillStyle = '#555'; x.font = '26px Arial, sans-serif'; x.fillText('Monto transferido', 40, 210);
     x.fillStyle = '#111'; x.font = 'bold 60px Arial, sans-serif'; x.fillText(`Bs ${amount.toFixed(2).replace('.', ',')}`, 40, 280);
-    const rows = [['Fecha', fmtD(date)], ['Hora', time], ['Nombre del originante', who.toUpperCase()], ['Destinatario', dest], ['Cuenta destino', acct], ['Nro. de transacción', txn], ['Glosa', 'Almuerzo Gerad']];
+    const rows = [['Fecha', fmtD(date)], ['Hora', time], ['Nombre del originante', who.toUpperCase()], ['Destinatario', dest], ['Cuenta destino', acct], ['Nro. de transacción', txn], ['Glosa', 'Almuerzo Gurú']];
     let y = 350; rows.forEach(([k, v]) => { x.fillStyle = '#666'; x.font = '24px Arial, sans-serif'; x.fillText(k, 40, y); x.fillStyle = '#111'; x.font = 'bold 30px Arial, sans-serif'; x.fillText(v, 40, y + 38); y += 98; });
     x.fillStyle = '#9aa3ab'; x.font = '18px Arial, sans-serif'; x.fillText('Comprobante de demostración', 40, H - 30);
     c.toBlob((b) => ok(new File([b], 'comprobante-ejemplo.jpg', { type: 'image/jpeg' })), 'image/jpeg', 0.85);
@@ -298,7 +298,7 @@
   const pdfHead = (doc, title, sub) => {
     const W = doc.internal.pageSize.getWidth();
     doc.setFillColor(21, 49, 33); doc.rect(0, 0, W, 22, 'F');
-    doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('GERAD CATERING', 12, 14);
+    doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('GURÚ CATERING', 12, 14);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(`Generado el ${new Date().toLocaleString('es-BO')}`, W - 12, 14, { align: 'right' });
     doc.setTextColor(21, 49, 33); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(title, 12, 34);
     doc.setTextColor(90); doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text(doc.splitTextToSize(sub, W - 24), 12, 41);

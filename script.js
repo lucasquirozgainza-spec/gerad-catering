@@ -58,12 +58,12 @@
   const ico = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
 
   /* Marca: logotipo manuscrito GERAD + «CATERING» */
-  const logo = (href = '#menu') => `<a class="logo-mark" href="${href}" aria-label="Gerad Catering"><img src="assets/logo-gerad.png" alt="Gerad"><small>Catering</small></a>`;
+  const logo = (href = '#menu') => `<a class="logo-mark" href="${href}" aria-label="Gurú Catering"><img src="assets/logo-guru.png" alt="Gurú"><small>Catering</small></a>`;
   /* Configuración del negocio: se edita en el panel (Configuración) y el portal la usa al instante */
   const CONFIG = {
     deadline: '10:30',
     weeklyOn: true, weeklyOff: 3, apertura: '14:00', weeklyPromo: 'descuento', weeklyGift: 'Refresco',
-    bank: 'Banco de ejemplo', account: { name: 'Gerad Catering', no: '****8830' },
+    bank: 'Banco de ejemplo', account: { name: 'Gurú Catering', no: '****8830' },
     qrUrl: 'assets/qr-demo.png',
     ocr: { date: true, account: true, amount: true, hour: true, auto: true }, hourFrom: '06:00',
     adminCodes: ['GERAD-ADMIN'],
@@ -134,7 +134,7 @@
 
   /* ---------- Empresas y trabajadores (de la base de datos) ---------- */
   let COMPANIES = [];
-  const co = (id) => COMPANIES.find((c) => c.id === id) || COMPANIES[0] || { id: '', name: 'Gerad', code: '', color: '#153121', status: 'Activa', delivery: '', contact: '' };
+  const co = (id) => COMPANIES.find((c) => c.id === id) || COMPANIES[0] || { id: '', name: 'Gurú', code: '', color: '#153121', status: 'Activa', delivery: '', contact: '' };
   const coLogo = (c, size = 44) => `<span class="co-logo" style="background:${esc(c.color)};width:${size}px;height:${size}px;font-size:${Math.round(size / 3)}px;border-radius:${Math.round(size / 3.6)}px">${esc(initials(c.name))}</span>`;
   let WORKERS = [];
   let ORDERS = [];
@@ -439,7 +439,7 @@
 
   /* Pantalla 1 · Acceso con correo y contraseña (trabajadores en #acceso, administración en #admin) */
   const loginNote = () => `${state.loginErr ? `<p class="login__err" id="lerr">${ico('info')}<span>${esc(state.loginErr)}</span></p>` : ''}${state.loginMsg ? `<div class="note">${ico('check')}<span>${esc(state.loginMsg)}</span></div>` : ''}`;
-  const loginBrand = (small) => `<div class="login__brand"><img class="login__logo" src="assets/logo-gerad.png" alt="Gerad" width="615" height="250"${small ? ' style="width:min(180px,48vw)"' : ''}><span class="login__sub">Catering</span></div>`;
+  const loginBrand = (small) => `<div class="login__brand"><img class="login__logo" src="assets/logo-guru.png" alt="Gurú" width="1009" height="322"${small ? ' style="width:min(180px,48vw)"' : ''}><span class="login__sub">Catering</span></div>`;
   /* Cuenta de administración: elige si entra al panel o al menú como cliente */
   const vElegir = () => `
   <div class="login view"><div class="login__box">
@@ -471,7 +471,7 @@
     <div class="login__title">
       <span class="eyebrow">${admin ? 'Panel administrativo' : 'Portal de almuerzos'}</span>
       <h1 class="display">Ingresa a tu cuenta</h1>
-      <p class="muted small">${admin ? 'Con el correo de administración de Gerad.' : 'Con el correo y la contraseña que registraste.'}</p>
+      <p class="muted small">${admin ? 'Con el correo de administración de Gurú.' : 'Con el correo y la contraseña que registraste.'}</p>
     </div>
     <form data-form="login" novalidate>
       <div class="field"><label for="em">Correo electrónico</label><input id="em" name="email" type="email" class="input" autocomplete="email" inputmode="email" required${state.loginErr ? ' aria-invalid="true" aria-describedby="lerr"' : ''}></div>
@@ -482,7 +482,7 @@
     </form>
     <div class="login__foot">
       ${admin ? '<p class="small muted">¿Eres trabajador? Entra desde el enlace de tu empresa.</p>' : `<p class="small muted">¿Primera vez? Necesitas el código que te compartió tu empresa.</p><a class="btn btn--ghost btn--block" href="#registro">Crear mi cuenta</a>`}
-      <a class="small login__site" href="index.html">${ico('left')} Volver al sitio Gerad</a>
+      <a class="small login__site" href="index.html">${ico('left')} Volver al sitio Gurú</a>
     </div>
   </div></div>`;
   };
@@ -650,7 +650,7 @@
   // Dentro de la vista previa de Claude el teléfono bloquea ambas cosas: ahí se guarda manteniendo presionado el QR.
   const downloadQR = (done) => {
     if (window.self !== window.top || !qrBlob) return 'preview';
-    const name = `QR-Gerad-${cartTotal()}Bs.png`;
+    const name = `QR-Guru-${cartTotal()}Bs.png`;
     try {
       const file = new File([qrBlob], name, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -683,7 +683,7 @@
         <span class="label">${sw ? `Diferencia por cambiar a ${esc(item(sw.to)?.name || '')}` : 'Total a pagar'}</span>
         <span class="qrcard__amount num">${bs(t)}</span>
         ${used > 0 ? `<span class="small muted">Se usan ${bs(used)} de tu saldo a favor</span>` : ''}
-        <img src="${QR_FILE}" alt="Código QR de pago de Gerad Catering">
+        <img src="${QR_FILE}" alt="Código QR de pago de Gurú Catering">
         <span class="qrcard__demo${saved ? ' is-hint' : ''}">${state.qrHint ? 'Mantén presionado el QR y elige «Guardar en Fotos»' : state.qrSaved ? `${ico('check')} QR guardado · paga desde tu banco` : `QR válido solo hoy, ${esc(dayLong(TODAY))}`}</span>
       </div>
       ${actionbar({ back: state.editing || sw ? 'editar' : 'postre', btn: saved ? `<a class="btn" href="#comprobante" data-act="qr-done">Ya pagué ${ico('right')}</a>` : `<button class="btn" data-act="qr-download">${ico('download')} Descargar QR para pagar</button>` })}`;
@@ -738,7 +738,7 @@
         <div class="field"><label for="rcMonto">Otro monto (Bs)</label><input id="rcMonto" class="input" type="number" min="10" max="5000" step="1" inputmode="numeric" placeholder="Ej.: 500" data-rc="monto" value="${esc(rc.monto)}"></div>
       </section>
       <section class="card pad rc-paso"><h2 class="h3">2. Paga con el QR o por transferencia</h2>
-        <div class="rc-qr"><img src="${QR_FILE}" alt="Código QR de pago de Gerad Catering"><div>
+        <div class="rc-qr"><img src="${QR_FILE}" alt="Código QR de pago de Gurú Catering"><div>
           <p class="small">Paga <b class="num">${okMonto ? bs(m) : 'el monto que elegiste'}</b> desde la app de tu banco escaneando el QR, o por transferencia a:</p>
           <p class="rc-cta"><b>${esc(CONFIG.account?.name || '')}</b><br>${esc(CONFIG.bank || '')} · ${esc(CONFIG.account?.no || '')}</p>
           <button type="button" class="btn btn--ghost btn--sm" data-act="rc-qr">${ico('download')} Guardar QR</button></div></div>
@@ -829,7 +829,7 @@
     </section>
     ${actionbar({ back: 'historial', btn: `<button class="btn" data-act="rep-send">Enviar sugerencia ${ico('check')}</button>` })}`;
   };
-  /* Al enviar, la nota se dobla, vuela hasta el logo de Gerad y el logo da un saltito */
+  /* Al enviar, la nota se dobla, vuela hasta el logo de Gurú y el logo da un saltito */
   const flyNote = () => new Promise((done) => {
     const src = $('.sug__nota'), dst = $('.w-head .logo-mark img') || $('.logo-mark img');
     if (!src || !dst || !src.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
@@ -910,10 +910,10 @@
     return [f.who || '', '', 'info'];
   };
   const vCocina = () => {
-    document.title = 'Gerad Catering · Cocina';
+    document.title = 'Gurú Catering · Cocina';
     const ok = state.session === 'admin';
     if (!ok) { state.after = 'cocina'; setTimeout(() => go('admin'), 0); return ''; } // entra con la misma cuenta de administración
-    if (TODAY < 0 || TODAY > 4) return `<div class="kds kds--login"><div class="kds-login"><img src="assets/logo-gerad-marfil.png" alt="Gerad"><h1>Hoy no hay servicio</h1><p>La pantalla muestra los pedidos de lunes a viernes.</p></div></div>`;
+    if (TODAY < 0 || TODAY > 4) return `<div class="kds kds--login"><div class="kds-login"><img src="assets/logo-guru-marfil.png" alt="Gurú"><h1>Hoy no hay servicio</h1><p>La pantalla muestra los pedidos de lunes a viernes.</p></div></div>`;
     const KV = kdsVista(), day = KV.day; // desde la apertura (14:00) la cocina ya muestra los pedidos de mañana
     const L = prodFor(day), Sw = prodFor(day, true);
     const all = [...L, ...Sw];
@@ -945,7 +945,7 @@
       return `<aside class="kevt" data-act="evt-hoja" data-i="${(CONFIG.eventos || []).indexOf(e)}" role="button" tabindex="0" aria-label="Próximo evento: ${esc(e.nombre)}. Tocar para ver qué hay que preparar"><b>${d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `${d} días`}</b><span>${d > 1 ? 'faltan para ' : ''}<strong>${esc(e.nombre)}</strong></span>${more ? `<small>y ${more} ${more === 1 ? 'evento' : 'eventos'} más</small>` : ''}</aside>`; })();
     return `<div class="kds">
       <header class="kds__head">
-        <div class="kds__brand"><img src="assets/logo-gerad.png" alt="Gerad" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}${day !== TODAY ? ' · mañana' : ''}</span></div></div>
+        <div class="kds__brand"><img src="assets/logo-guru.png" alt="Gurú" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}${day !== TODAY ? ' · mañana' : ''}</span></div></div>
         <div class="kds__cd" id="kdsCd" data-fin="${KV.fin}" data-modo="${KV.modo}">${kdsCdHtml(KV.fin, KV.modo)}</div>
         <div class="kds__end"><div class="kds__live"><i></i><b>En vivo</b> <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
         <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${state.kdsSound !== false}" title="${state.kdsSound !== false ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound !== false ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div></div>
@@ -1024,7 +1024,7 @@
       <aside class="a-side" id="aSide">
         <div class="a-side__brand">${logo().replace('href="#inicio"', 'href="#admin-finanzas"')}<span class="a-side__sub">Finanzas</span></div>
         <nav class="a-nav" aria-label="Panel"><span class="a-nav__lbl">Finanzas</span>${finNav}</nav>
-        <div class="a-side__foot"><span class="avatar">${esc(initials(`${ME.nombre || ''} ${ME.apellido || ''}`) || 'FI')}</span><div><b>Finanzas</b><span>Gerad Catering</span></div><button class="icon-btn" data-act="admin-logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('logout')}</button></div>
+        <div class="a-side__foot"><span class="avatar">${esc(initials(`${ME.nombre || ''} ${ME.apellido || ''}`) || 'FI')}</span><div><b>Finanzas</b><span>Gurú Catering</span></div><button class="icon-btn" data-act="admin-logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('logout')}</button></div>
       </aside>
       <main class="a-main view">${html}</main>
     </div>`;
@@ -1041,11 +1041,11 @@
           ${finNav}
           <span class="a-nav__lbl">Almacén</span>
           <a href="#admin-inventario"${route === 'admin-inventario' ? ' aria-current="page"' : ''}>${ico('box')}Inventario${window.GeradInv?.badge() ? `<span class="badge">${window.GeradInv.badge()}</span>` : ''}</a>
-          <span class="a-nav__lbl">Gerad</span>
+          <span class="a-nav__lbl">Gurú</span>
           <a href="index.html">${ico('home')}Sitio web</a>
           <a href="#admin-config"${route === 'admin-config' ? ' aria-current="page"' : ''}>${ico('sliders')}Configuración</a>
         </nav>
-        <div class="a-side__foot"><span class="avatar">AG</span><div><b>Administración</b><span>Gerad Catering</span></div><button class="icon-btn" data-act="admin-logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('logout')}</button></div>
+        <div class="a-side__foot"><span class="avatar">AG</span><div><b>Administración</b><span>Gurú Catering</span></div><button class="icon-btn" data-act="admin-logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('logout')}</button></div>
       </aside>
       <main class="a-main view">${html}</main>
     </div>`;
@@ -1479,7 +1479,7 @@
   };
   const pdfFoot = (doc) => {
     const n = doc.getNumberOfPages(), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text(`Gerad Catering · generado el ${new Date().toLocaleDateString('es-BO')} a las ${nowHM()}`, 14, H - 8); doc.text(`${i} / ${n}`, W - 14, H - 8, { align: 'right' }); }
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text(`Gurú Catering · generado el ${new Date().toLocaleDateString('es-BO')} a las ${nowHM()}`, 14, H - 8); doc.text(`${i} / ${n}`, W - 14, H - 8, { align: 'right' }); }
   };
   const tableStyle = () => ({ theme: 'grid', styles: { font: 'helvetica', fontSize: 9.5, textColor: INK, lineColor: [225, 222, 214], lineWidth: 0.2, cellPadding: 2.2 },
     headStyles: { fillColor: GREEN, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: CREAM }, margin: { left: 14, right: 14, bottom: 16 } });
@@ -1490,7 +1490,7 @@
     if (pdfBusy) return; pdfBusy = true;
     toast('Preparando la hoja de cocina…', 'download');
     try {
-      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-gerad.png');
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png');
       const day = state.prodDay ?? SDAY(); const L = prodFor(day), S = prodFor(day, true); const cos = cosIn([...L, ...S]);
       const doc = new jsPDF({ unit: 'mm', format: 'a4' });
       let y = pdfHead(doc, logo, 'Hoja de cocina', `${cap(dayLong(day))} · cierre de pedidos ${CONFIG.deadline}`);
@@ -1523,7 +1523,7 @@
     try {
       const day = state.prodDay ?? SDAY(); const L = prodFor(day), S = prodFor(day, true); const cos = cosIn([...L, ...S]);
       if (!cos.length) { toast('No hay pedidos para ese día', 'info'); pdfBusy = false; return; }
-      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-gerad.png');
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png');
       const doc = new jsPDF({ unit: 'mm', format: 'a4' }); const W = doc.internal.pageSize.getWidth();
       cos.forEach((c, i) => {
         if (i) doc.addPage();
@@ -1579,7 +1579,7 @@
     if (pdfBusy) return; pdfBusy = true;
     toast('Preparando el PDF de pedidos…', 'download');
     try {
-      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-gerad.png');
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png');
       const list = filteredOrders();
       const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
       const f = state.f || {}; const dayTxt = f.day !== undefined && f.day !== '' ? cap(dayLong(+f.day)) : 'Toda la semana';
@@ -1769,10 +1769,10 @@
   const render = (keep = false) => {
     if (!bootDone) return; // hasta saber si hay sesión no se redirige a ningún lado
     const r = route();
-    // Al «Agregar a inicio»: la cocina se instala como «Gerad Cocina»; el resto, como «Menú Gerad»
+    // Al «Agregar a inicio»: la cocina se instala como «Gurú Cocina»; el resto, como «Menú Gurú»
     { const m = document.querySelector('link[rel="manifest"]'), t = document.querySelector('meta[name="apple-mobile-web-app-title"]'), ck = r === 'cocina';
       if (m && m.getAttribute('href') !== (ck ? 'manifest-cocina.json' : 'manifest.json')) m.setAttribute('href', ck ? 'manifest-cocina.json' : 'manifest.json');
-      if (t) t.setAttribute('content', ck ? 'Gerad Cocina' : 'Menú Gerad'); }
+      if (t) t.setAttribute('content', ck ? 'Gurú Cocina' : 'Menú Gurú'); }
     const admin = r.startsWith('admin-');
     // Cada interfaz exige su sesión: sin código válido, vuelve a su pantalla de acceso
     const isAdm = ME?.rol === 'admin';
@@ -1793,7 +1793,7 @@
     if (r === 'pago' || r === 'comprobante') window.GeradPagos?.warm(); // prepara el lector de comprobantes mientras paga
     document.body.classList.toggle('has-cart', cartCount() > 0);
     document.documentElement.classList.toggle('w-fit', WORKER_ROUTES.includes(r));
-    document.title = r === 'cocina' ? 'Gerad Catering · Cocina' : `Gerad Catering · ${admin || r === 'admin' ? 'Administración' : 'Portal'}`;
+    document.title = r === 'cocina' ? 'Gurú Catering · Cocina' : `Gurú Catering · ${admin || r === 'admin' ? 'Administración' : 'Portal'}`;
     const sel = $('.day[aria-selected="true"]');
     if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     fit(); fitKds();
@@ -2008,7 +2008,7 @@
       case 'rc-monto': { const rc = state.rc ||= {}; rc.monto = el.dataset.v; if (rc.file) setRecarga(rc.file); else render(true); break; }
       case 'rc-quitar': if (state.rc) { Object.assign(state.rc, { file: null, url: '', check: null }); render(true); } break;
       case 'rc-qr': {
-        const name = `QR-Gerad-recarga-${+(state.rc?.monto) || ''}Bs.png`;
+        const name = `QR-Guru-recarga-${+(state.rc?.monto) || ''}Bs.png`;
         if (qrBlob) getDownloads().then((dl) => { if (dl) return saveFile(name, qrBlob).then((r) => r && toast('QR guardado')); const how = downloadQR(() => toast('QR guardado')); if (how === 'preview') toast('Mantén presionado el QR y elige «Guardar en Fotos»', 'info'); });
         else toast('Mantén presionado el QR y elige «Guardar en Fotos»', 'info');
         break;
@@ -2028,7 +2028,7 @@
       case 'qr-download': {
         const ok = () => { state.qrSaved = true; state.qrHint = false; render(true); };
         if (qrBlob) { getDownloads().then((dl) => { // dentro de Claude: descarga confirmada por el visor
-          if (dl) return saveFile(`QR-Gerad-${cartTotal()}Bs.png`, qrBlob).then((r) => (r ? ok() : null));
+          if (dl) return saveFile(`QR-Guru-${cartTotal()}Bs.png`, qrBlob).then((r) => (r ? ok() : null));
           const how = downloadQR(() => { toast('QR guardado'); ok(); });
           if (how === 'preview') { state.qrHint = true; render(true); }
         }); break; }
@@ -2075,7 +2075,7 @@
           const vuelo = flyNote();
           must(await SB.from('reportes').insert({ pedido_id: h.id, usuario_id: ME.id, motivo: 'idea', nota: (r.note || '').trim().slice(0, 600), foto: null }));
           await vuelo;
-          state.rep = null; liveSave(); await DB.all(); toast('¡Gracias! Tu sugerencia llegó a Gerad'); go('historial');
+          state.rep = null; liveSave(); await DB.all(); toast('¡Gracias! Tu sugerencia llegó a Gurú'); go('historial');
         })().catch((e) => { const nt = $('.sug__nota'); if (nt) nt.style.visibility = ''; toast(errMsg(e), 'info'); el.disabled = false; }).finally(() => { state.paying = false; });
         break;
       }
@@ -2185,8 +2185,8 @@
         const c = co(state.coSel || COMPANIES[0]?.id); const link = location.href.split('#')[0] + '#registro';
         openModal({ title: 'Agregar trabajadores', submit: 'Listo', demo: false,
           body: `<p>Cada trabajador crea su propia cuenta con el código de su empresa. Comparte este mensaje con ${esc(c.name)}:</p>
-            <div class="note" style="display:block;user-select:all">Pide tu almuerzo en Gerad Catering: entra a ${esc(link)} y regístrate con el código <b>${esc(c.code)}</b>.</div>
-            <button type="button" class="btn btn--ghost btn--sm" data-act="copy" data-v="${esc(`Pide tu almuerzo en Gerad Catering: entra a ${link} y regístrate con el código ${c.code}.`)}">${ico('copy')} Copiar mensaje</button>`,
+            <div class="note" style="display:block;user-select:all">Pide tu almuerzo en Gurú Catering: entra a ${esc(link)} y regístrate con el código <b>${esc(c.code)}</b>.</div>
+            <button type="button" class="btn btn--ghost btn--sm" data-act="copy" data-v="${esc(`Pide tu almuerzo en Gurú Catering: entra a ${link} y regístrate con el código ${c.code}.`)}">${ico('copy')} Copiar mensaje</button>`,
           onSubmit: () => {} });
         break;
       }
@@ -2492,7 +2492,7 @@
       if (md.code || md.first) { const r = await SB.rpc('completar_registro', { p_nombre: md.first || '', p_apellido: md.last || '', p_codigo: md.code || '' }); if (r.error) state.loginErr = errMsg(r.error); else prof = r.data; }
     }
     if (!prof) { ME = null; state.session = 'pending'; return 'registro'; }
-    if (prof.estado !== 'Activo') { await logout(true); state.loginErr = 'Tu cuenta está desactivada. Habla con Gerad.'; return 'acceso'; }
+    if (prof.estado !== 'Activo') { await logout(true); state.loginErr = 'Tu cuenta está desactivada. Habla con Gurú.'; return 'acceso'; }
     ME = prof; state.loginErr = ''; state.loginMsg = '';
     state.worker = { first: prof.nombre, last: prof.apellido, email: prof.email, cid: prof.empresa_id, code: '' };
     state.session = prof.rol === 'trabajador' ? 'worker' : prof.rol === 'admin' || prof.rol === 'finanzas' ? 'admin' : 'cocina';
@@ -2532,7 +2532,7 @@
   // Sin zoom: bloquea el gesto de pellizcar en iOS (el doble toque lo evita touch-action en CSS)
   /* Pantalla de carga: se va cuando todo está listo (fotos, logo, QR y fuentes) y la escritura terminó */
   {
-    const srcs = ['assets/logo-gerad.png']; // el QR se carga después, cuando se necesita: no frena la entrada
+    const srcs = ['assets/logo-guru.png']; // el QR se carga después, cuando se necesita: no frena la entrada
     const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; });
     const minShow = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1900));
     const ready = Promise.all([...srcs.map(load), document.fonts ? document.fonts.ready.catch(() => {}) : null, minShow, booted.catch(() => {})]);

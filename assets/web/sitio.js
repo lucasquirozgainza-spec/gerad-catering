@@ -8,9 +8,9 @@ const CONTACTO = {
   ciudad: 'Bolivia',
   instagram: '#', facebook: '#', tiktok: '#',
 };
-// Gerad Grill by Gerardo Pedraza: contacto directo con el chef (reemplaza por sus datos reales)
+// Gurú Grill by Gerardo Pedraza: contacto directo con el chef (reemplaza por sus datos reales)
 const GERARDO = {
-  whatsapp: '',            // su número, con código de país, sin + ni espacios (vacío = usa el de Gerad)
+  whatsapp: '',            // su número, con código de país, sin + ni espacios (vacío = usa el de Gurú)
   // Enlaces provisorios: búsqueda de «Gerardo Pedraza» en cada red. Reemplázalos por los perfiles exactos.
   instagram: 'https://www.instagram.com/explore/search/keyword/?q=Gerardo%20Pedraza',
   tiktok: 'https://www.tiktok.com/search/user?q=Gerardo%20Pedraza',
@@ -63,7 +63,7 @@ const DIVS = [
   { id: 'fastfood', name: 'Fast Food', label: 'FAST FOOD', l: '#D42A1E', d: '#F6B81F', icon: 'fastfood',
     line: 'Rápido, sabroso y sin vueltas.',
     title: 'Sabor rápido, sin perder la calidad.',
-    text: 'Hamburguesas, alitas y combos preparados al momento, para llevar o para tu oficina, con la misma cocina Gerad.',
+    text: 'Hamburguesas, alitas y combos preparados al momento, para llevar o para tu oficina, con la misma cocina Gurú.',
     feats: [['fastfood', 'Hamburguesas y alitas', 'Recetas propias, preparadas al momento.'], ['clock', 'Listo en minutos', 'Para cuando el hambre no espera.'], ['users', 'Combos para la oficina', 'Pedidos grupales para tu equipo.'], ['truck', 'Para llevar', 'Pide y recoge, o recíbelo donde estés.']],
     ideal: ['Antojos', 'Oficina', 'Para llevar'], cta: 'Hacer pedido', photos: ['ffDoble', 'ffAlitas'] },
   { id: 'eventos', name: 'Eventos', label: 'EVENTOS', l: '#A38349', d: '#D8BA82', icon: 'eventos',
@@ -88,8 +88,8 @@ let current = 'catering';
 
 /* ---------- Render ---------- */
 function renderNav() {
-  $('#tape').innerHTML = DIVS.map((d) => `<button type="button" data-go="${d.id}" class="tape-go">Gerad ${d.name}</button>`).join('');
-  $('#footList').innerHTML = DIVS.map((d) => `<li><button type="button" data-go="${d.id}" class="text-left text-[13px] text-white/75 transition hover:text-white lg:text-[15px]"><span class="hidden sm:inline">Gerad </span>${d.name}</button></li>`).join('');
+  $('#tape').innerHTML = DIVS.map((d) => `<button type="button" data-go="${d.id}" class="tape-go">Gurú ${d.name}</button>`).join('');
+  $('#footList').innerHTML = DIVS.map((d) => `<li><button type="button" data-go="${d.id}" class="text-left text-[13px] text-white/75 transition hover:text-white lg:text-[15px]"><span class="hidden sm:inline">Gurú </span>${d.name}</button></li>`).join('');
   $('#qDivs').innerHTML = DIVS.map((d) => `<label ${accStyle(d)} class="nm-btn relative cursor-pointer justify-start px-3 py-3 text-sm has-[:checked]:shadow-[var(--g-neu-hundido)]">
       <input type="radio" name="division" value="${d.id}" class="sr-only"><span class="acc-text">${ico(d.icon, 'h-5 w-5')}</span>${d.name}</label>`).join('');
 }
@@ -111,9 +111,9 @@ function renderBento() {
         <p class="duo-pie font-serif text-[22px] leading-snug text-marfil/85">Menú nuevo cada semana.</p>
       </div>
       <div class="mt-8">
-        <h3 class="ttl text-[36px] sm:text-[42px]">Gerad Catering</h3>
+        <h3 class="ttl text-[36px] sm:text-[42px]">Gurú Catering</h3>
         <p class="mt-2 max-w-md text-[15px] leading-relaxed text-marfil/75">${d.line}</p>
-        <button type="button" data-go="${d.id}" class="nm-btn mt-6 px-5 py-3 text-sm">Ver detalles<span class="sr-only"> de Gerad Catering</span></button>
+        <button type="button" data-go="${d.id}" class="nm-btn mt-6 px-5 py-3 text-sm">Ver detalles<span class="sr-only"> de Gurú Catering</span></button>
       </div>
     </article>`;
     const flip = d.id === 'fastfood' || d.id === 'light';
@@ -121,9 +121,9 @@ function renderBento() {
       <img src="${PH[d.photos[0]]}" alt="" class="ph ${shape[d.id]} ${flip ? 'sm:w-[42%] sm:shrink-0' : ''}">
       <div class="flex min-w-0 flex-1 flex-col">
         ${lockup(d, 32, '12px')}
-        <h3 class="ttl mt-5 text-[28px] text-tinta">Gerad <span class="acc-text">${d.name}</span></h3>
+        <h3 class="ttl mt-5 text-[28px] text-tinta">Gurú <span class="acc-text">${d.name}</span></h3>
         <p class="mt-2 max-w-sm text-[15px] leading-relaxed text-tinta-2">${d.line}</p>
-        <button type="button" data-go="${d.id}" class="nm-btn mt-auto self-start px-5 py-3 text-sm acc-text" style="margin-top:22px">Ver detalles<span class="sr-only"> de Gerad ${d.name}</span></button>
+        <button type="button" data-go="${d.id}" class="nm-btn mt-auto self-start px-5 py-3 text-sm acc-text" style="margin-top:22px">Ver detalles<span class="sr-only"> de Gurú ${d.name}</span></button>
       </div>
     </article>`;
   }).join('');
@@ -158,27 +158,27 @@ if (document.fonts) document.fonts.ready.then(() => moveInk(true));
 const STORY = {
   catering: {
     need: 'El sabor manda.',
-    story: 'En Gerad Catering cocinamos con amor y sazón para que tu equipo coma bien de verdad, esté donde esté. Cada día rotamos el menú con platos distintos; cada persona elige y paga desde su celular, y nosotros lo llevamos a la hora acordada.',
+    story: 'En Gurú Catering cocinamos con amor y sazón para que tu equipo coma bien de verdad, esté donde esté. Cada día rotamos el menú con platos distintos; cada persona elige y paga desde su celular, y nosotros lo llevamos a la hora acordada.',
     quote: 'Cocina hecha con dedicación, directo a tu equipo.',
     banner: 'hero', gallery: ['sopa', 'quinoa', 'hero'] },
   grill: {
     need: 'Hay conversaciones que solo se dan alrededor del fuego.',
-    story: 'Gerad Grill es el asador del chef Gerardo Pedraza. Costillar a la cruz, cortes seleccionados, el tiempo justo de fuego y guarniciones de la casa, para compartir en la mesa. También llevamos el asador a tu evento con todo lo necesario, para que tú solo pongas a los invitados.',
+    story: 'Gurú Grill es el asador del chef Gerardo Pedraza. Costillar a la cruz, cortes seleccionados, el tiempo justo de fuego y guarniciones de la casa, para compartir en la mesa. También llevamos el asador a tu evento con todo lo necesario, para que tú solo pongas a los invitados.',
     quote: 'El fuego no se apura. Nosotros tampoco.',
     banner: 'steak', gallery: ['fuego'], video: true },
   fastfood: {
     need: 'Cuando el hambre aprieta y no hay tiempo, igual quieres comer bien.',
-    story: 'Gerad Fast Food lleva la misma cocina a un formato rápido: hamburguesas, alitas y papas preparadas al momento. Para el antojo de la tarde, la reunión que se alargó o el pedido grupal de último minuto.',
+    story: 'Gurú Fast Food lleva la misma cocina a un formato rápido: hamburguesas, alitas y papas preparadas al momento. Para el antojo de la tarde, la reunión que se alargó o el pedido grupal de último minuto.',
     quote: 'Rápido no significa cualquier cosa.',
     banner: 'ffDoble', gallery: ['ffDoble', 'ffClasica', 'ffAlitas'] },
   eventos: {
     need: 'Una fecha importante no da segundas oportunidades.',
-    story: 'Gerad Eventos se encarga de la comida y del servicio para que tú te encargues de tus invitados. Armamos el menú contigo, montamos la mesa y servimos: matrimonios, aniversarios, lanzamientos, coffee breaks y fiestas de fin de año.',
+    story: 'Gurú Eventos se encarga de la comida y del servicio para que tú te encargues de tus invitados. Armamos el menú contigo, montamos la mesa y servimos: matrimonios, aniversarios, lanzamientos, coffee breaks y fiestas de fin de año.',
     quote: 'Tú disfrutas. Nosotros nos encargamos del resto.',
     banner: 'canapes', gallery: ['canapes', 'bocaditos'] },
   light: {
     need: 'Tu dieta a domicilio, lista para cada día. Sin cocinar y sin una ensalada triste.',
-    story: 'Gerad Light son dietas a domicilio en tres perfiles. Control, con porciones medidas y más vegetales. Clásica, el plato de casa bien balanceado. Alta en proteína, para quien entrena o tiene un trabajo de desgaste. La recibes en tu casa la noche anterior, lista para el día siguiente.',
+    story: 'Gurú Light son dietas a domicilio en tres perfiles. Control, con porciones medidas y más vegetales. Clásica, el plato de casa bien balanceado. Alta en proteína, para quien entrena o tiene un trabajo de desgaste. La recibes en tu casa la noche anterior, lista para el día siguiente.',
     quote: 'Comer bien no tiene por qué ser aburrido.',
     banner: 'bowl', gallery: ['bowl', 'rollitos', 'quinoa'] },
 };
@@ -197,10 +197,10 @@ function renderFastFood(d, animate) {
       <div class="lg:col-span-6">
         <span class="inline-flex flex-col items-start gap-1"><span class="gerad text-[#1E1A16]" style="--h:40px" aria-hidden="true"></span><span class="ff-font text-[18px] tracking-[.12em] text-[#D42A1E]">FAST FOOD</span></span>
         <h3 class="ff-font mt-6 text-[64px] uppercase leading-[.92] text-[#1E1A16] sm:text-[92px]">¿Hambre?<br><span class="text-[#D42A1E]">Lo resolvemos</span><br>al momento.</h3>
-        <p class="mt-6 max-w-md text-[17px] leading-relaxed text-[#1E1A16]/80">Hamburguesas, alitas y papas hechas al momento con la cocina de Gerad. Para el antojo de la tarde, la reunión que se alargó o el pedido de todo el equipo.</p>
+        <p class="mt-6 max-w-md text-[17px] leading-relaxed text-[#1E1A16]/80">Hamburguesas, alitas y papas hechas al momento con la cocina de Gurú. Para el antojo de la tarde, la reunión que se alargó o el pedido de todo el equipo.</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <button type="button" data-quote="fastfood" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]" style="background:#D42A1E;color:#fff">Hacer pedido</button>
-          <a href="${waLink('Hola Gerad Fast Food, quiero hacer un pedido.')}" target="_blank" rel="noopener" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]">WhatsApp</a>
+          <a href="${waLink('Hola Gurú Fast Food, quiero hacer un pedido.')}" target="_blank" rel="noopener" class="ff-font nm-btn px-8 py-4 text-[20px] uppercase tracking-[.04em]">WhatsApp</a>
         </div>
       </div>
       <div class="relative lg:col-span-6">
@@ -226,7 +226,7 @@ function renderFastFood(d, animate) {
           <div class="flex flex-1 flex-col items-start p-6">
             <h5 class="ff-font text-[28px] uppercase leading-none text-[#242424]">${it.name}</h5>
             <p class="mt-2 mb-5 text-[15px] leading-relaxed text-[#242424]/70">${it.line}</p>
-            <a href="${waLink(`Hola Gerad Fast Food, quiero pedir: ${it.name}.`)}" target="_blank" rel="noopener" class="ff-font nm-btn mt-auto px-6 py-3 text-[18px] uppercase tracking-[.04em]" style="background:#D42A1E;color:#fff">Pedir</a>
+            <a href="${waLink(`Hola Gurú Fast Food, quiero pedir: ${it.name}.`)}" target="_blank" rel="noopener" class="ff-font nm-btn mt-auto px-6 py-3 text-[18px] uppercase tracking-[.04em]" style="background:#D42A1E;color:#fff">Pedir</a>
           </div>
         </article>`).join('')}</div>
     </div>
@@ -248,7 +248,7 @@ function renderPanel(animate = true) {
   /* Composición visual propia de cada división */
   const duo = (a, b, der = false) => `<div class="duo${der ? ' duo--der' : ''}">${a.replace('class="', 'class="ph duo-a ')}${b.replace('class="', 'class="ph duo-b ')}</div>`;
   const V = { // una foto principal y otra superpuesta en la esquina, alternando el lado
-    catering: duo(`<img src="${ph('hero')}" alt="Almuerzo de Gerad Catering" class="">`, `<img src="${ph('sopa')}" alt="Sopa de maní" class="">`),
+    catering: duo(`<img src="${ph('hero')}" alt="Almuerzo de Gurú Catering" class="">`, `<img src="${ph('sopa')}" alt="Sopa de maní" class="">`),
     grill: `<div class="gp-hero">
       <picture><source srcset="assets/web/gerardo-pedraza.webp" type="image/webp"><img src="assets/web/gerardo-pedraza.png" alt="Chef Gerardo Pedraza" class="gp-chef"></picture>
     </div>`,
@@ -284,7 +284,7 @@ ${d.id === 'grill' ? `        <span class="gp-marca inline-flex flex-col items-s
         <p class="text-[15px] ${T.b}"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
         <div class="flex flex-wrap gap-3">
           ${d.id === 'catering' || d.id === 'eventos' ? `<a href="#cotizar${d.id === 'eventos' ? '/reservar' : ''}" class="${CTA_CLS()}">Cotizar</a>` : `<button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>`}
-          <a href="${waLink(`Hola Gerad ${d.name}, quisiera más información.`)}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
+          <a href="${waLink(`Hola Gurú ${d.name}, quisiera más información.`)}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>
       </div>`}
     </div>`}
@@ -292,7 +292,7 @@ ${d.id === 'grill' ? `        <span class="gp-marca inline-flex flex-col items-s
 }
 
 
-/* Gerad Grill by Gerardo Pedraza: el espacio de su marca personal */
+/* Gurú Grill by Gerardo Pedraza: el espacio de su marca personal */
 function renderGrillMas() {
   const wa = `https://wa.me/${GERARDO.whatsapp || CONTACTO.whatsapp}?text=${encodeURIComponent('Hola Gerardo, quiero cotizar un asado para mi evento.')}`;
   const C = 'text-[#F5F1EA]', B = 'text-[#F5F1EA]/75', L = 'border-white/15', A = 'text-[#E9D9BF]';
@@ -337,7 +337,7 @@ function renderGrillMas() {
     </section>`;
 }
 
-/* Gerad Light ampliado: perfiles, entrega nocturna, conservación y planes */
+/* Gurú Light ampliado: perfiles, entrega nocturna, conservación y planes */
 const LIGHT_PERFILES = [
   { k: 'bowl', n: 'Control', s: 'Para quien quiere comer más liviano sin pasar hambre.',
     mix: [25, 25, 50], ej: ['Bowl de pollo a la plancha con quinua y verduras', 'Pescado al horno con ensalada tibia', 'Wrap integral de pavo y vegetales'],
@@ -411,7 +411,7 @@ function renderLightMas(d, ideal) {
       <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-[15px] text-tinta-2"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
         <div class="flex flex-wrap gap-3">
-          <a href="${waLink('Hola Gerad Light, quisiera información de las dietas a domicilio.')}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
+          <a href="${waLink('Hola Gurú Light, quisiera información de las dietas a domicilio.')}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>
       </div>
     </section>`;
@@ -427,7 +427,7 @@ mobBtn.addEventListener('click', () => setMob(mob.hidden));
 
 /* ---------- Cotizar ---------- */
 const dlg = $('#quote');
-// Planes de Gerad Light: aparecen al elegir Light en la ventana
+// Planes de Gurú Light: aparecen al elegir Light en la ventana
 const PLANES_LIGHT = [
   { id: 'normal', n: 'Plan Normal', s: 'Porciones normales o recomendadas.', bs: 1250, c: '#1B3A2A', osc: true },
   { id: 'light', n: 'Plan Light o dieta', s: 'Porciones de adelgazamiento.', bs: 900, c: '#FFFFFF' },
@@ -453,7 +453,7 @@ $('#qForm').addEventListener('submit', (e) => {
   const nombre = (f.get('nombre') || '').trim();
   if (!nombre) { $('#qErr').classList.remove('hidden'); e.target.nombre.focus(); return; }
   const d = DIVS.find((x) => x.id === f.get('division'));
-  const lines = [`Hola${d ? ' Gerad ' + d.name : ' Gerad'}, quiero una cotización.`, `Nombre: ${nombre}`];
+  const lines = [`Hola${d ? ' Gurú ' + d.name : ' Gurú'}, quiero una cotización.`, `Nombre: ${nombre}`];
   const plan = d && d.id === 'light' && PLANES_LIGHT.find((p) => p.id === f.get('plan'));
   if (plan) lines.push(`Plan: ${plan.n} (${bs(plan.bs)} al mes)`);
   if (f.get('fecha')) lines.push(`${plan ? 'Empezar desde' : 'Fecha'}: ${f.get('fecha')}`);
@@ -565,7 +565,7 @@ document.addEventListener('click', (e) => {
 
 /* ---------- Secciones: cada botón abre su propia vista con su fondo ---------- */
 const VIEW_BG = { inicio: '#F6F1E7', cotizar: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#F6B81F', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#FBF8F1' };
-const TITLES = { inicio: 'Gerad Catering', cotizar: 'Cotizar · Gerad Catering', nosotros: 'Nosotros · Gerad Catering', contacto: 'Contacto · Gerad Catering' };
+const TITLES = { inicio: 'Gurú Catering', cotizar: 'Cotizar · Gurú Catering', nosotros: 'Nosotros · Gurú Catering', contacto: 'Contacto · Gurú Catering' };
 function route() {
   let [v, sub] = location.hash.slice(1).split('/');
   if (!v) v = 'inicio';
@@ -577,7 +577,7 @@ function route() {
   if (isDiv) { current = v; renderTabs(); renderPanel(true); renderExtra(); }
   if (v === 'cotizar') { renderCotizar(sub); sub = ''; } else { cotShown = null; }
   const d = DIVS.find((x) => x.id === v);
-  document.title = d ? `Gerad ${d.name}` : TITLES[v];
+  document.title = d ? `Gurú ${d.name}` : TITLES[v];
   document.querySelectorAll('[data-nav]').forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === v || (a.dataset.nav === 'divisiones' && isDiv))));
   setMob(false);
   document.querySelectorAll('[data-view]:not([hidden]) .reveal').forEach((el) => el.classList.add('is-in'));
@@ -601,21 +601,21 @@ document.addEventListener('submit', (e) => {
   if (!ok) { err.classList.remove('hidden'); return; }
   err.classList.add('hidden');
   let lines = [];
-  if (kind === 'catering') lines = ['Hola Gerad, quiero contratar catering empresarial.', `Empresa: ${g('empresa')}`, `Contacto: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('personas') && `Trabajadores: ${g('personas')}`, g('lugar') && `Entrega en: ${g('lugar')}`, g('hora') && `Hora de entrega: ${g('hora')}`, g('inicio') && `Desde: ${g('inicio')}`, g('mensaje') && `Comentarios: ${g('mensaje')}`];
-  else if (kind === 'evento') lines = ['Hola Gerad Eventos, quiero guardar una fecha.', `Fecha: ${g('fecha')}`, `Evento: ${g('tipo')}`, g('personas') && `Invitados: ${g('personas')}`, g('lugar') && `Lugar: ${g('lugar')}`, `Nombre: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Detalles: ${g('mensaje')}`];
-  else lines = [`Hola Gerad, escribo por: ${form.linea.selectedOptions[0].textContent}.`, `Nombre: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Mensaje: ${g('mensaje')}`];
+  if (kind === 'catering') lines = ['Hola Gurú, quiero contratar catering empresarial.', `Empresa: ${g('empresa')}`, `Contacto: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('personas') && `Trabajadores: ${g('personas')}`, g('lugar') && `Entrega en: ${g('lugar')}`, g('hora') && `Hora de entrega: ${g('hora')}`, g('inicio') && `Desde: ${g('inicio')}`, g('mensaje') && `Comentarios: ${g('mensaje')}`];
+  else if (kind === 'evento') lines = ['Hola Gurú Eventos, quiero guardar una fecha.', `Fecha: ${g('fecha')}`, `Evento: ${g('tipo')}`, g('personas') && `Invitados: ${g('personas')}`, g('lugar') && `Lugar: ${g('lugar')}`, `Nombre: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Detalles: ${g('mensaje')}`];
+  else lines = [`Hola Gurú, escribo por: ${form.linea.selectedOptions[0].textContent}.`, `Nombre: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Mensaje: ${g('mensaje')}`];
   window.open(waLink(lines.filter(Boolean).join('\n')), '_blank', 'noopener');
   form.reset();
 });
 
 /* ---------- Inicio ---------- */
 renderNav(); renderBento();
-$('#cLinea').innerHTML = '<option>Catering empresarial</option>' + DIVS.filter((d) => d.id !== 'catering').map((d) => `<option>Gerad ${d.name}</option>`).join('') + '<option>Otro tema</option>';
-$('#cWa').href = waLink('Hola Gerad, quisiera más información.'); $('#cWa').textContent = CONTACTO.whatsappTexto;
+$('#cLinea').innerHTML = '<option>Catering empresarial</option>' + DIVS.filter((d) => d.id !== 'catering').map((d) => `<option>Gurú ${d.name}</option>`).join('') + '<option>Otro tema</option>';
+$('#cWa').href = waLink('Hola Gurú, quisiera más información.'); $('#cWa').textContent = CONTACTO.whatsappTexto;
 $('#cMail').href = `mailto:${CONTACTO.email}`; $('#cMail').textContent = CONTACTO.email; $('#cCity').textContent = CONTACTO.ciudad;
 route();
 $('#year').textContent = new Date().getFullYear();
-$('#footWa').href = waLink('Hola Gerad, quisiera más información.'); $('#footWa').textContent = CONTACTO.whatsappTexto;
+$('#footWa').href = waLink('Hola Gurú, quisiera más información.'); $('#footWa').textContent = CONTACTO.whatsappTexto;
 $('#footMail').href = `mailto:${CONTACTO.email}`; $('#footMail').textContent = CONTACTO.email;
 $('#footCity').textContent = CONTACTO.ciudad;
 $('#footIg').href = CONTACTO.instagram; $('#footFb').href = CONTACTO.facebook; $('#footTk').href = CONTACTO.tiktok;
