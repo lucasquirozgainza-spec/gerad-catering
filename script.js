@@ -2584,13 +2584,10 @@
       const dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
       ld.style.transformOrigin = same ? '50% 50%' : `${1341 / 25.76}% ${892 / 19.21}%`;
       target.style.opacity = '0';
-      target.style.transition = same ? 'none' : 'opacity .35s ease .6s';
-      ld.style.transition = 'transform .9s cubic-bezier(.65, 0, .25, 1), opacity .35s ease .55s';
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        l.classList.add('fly'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`;
-        if (!same) { ld.style.opacity = '0'; target.style.opacity = ''; }
-      }));
-      setTimeout(() => { target.style.opacity = ''; target.style.transition = ''; l.remove(); }, 960);
+      // El fondo de la carga tapa la pantalla mientras el logo viaja; al llegar, el logo real ya está debajo y la carga se funde
+      ld.style.transition = 'transform .85s cubic-bezier(.65, 0, .25, 1)';
+      requestAnimationFrame(() => requestAnimationFrame(() => { l.classList.add('fly'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`; }));
+      setTimeout(() => { target.style.opacity = ''; l.classList.add('out'); setTimeout(() => l.remove(), 480); }, 870);
     });
   }
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));

@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612291909">
-<link rel="stylesheet" href="assets/web/web.css?v=202612291909">
+<link rel="stylesheet" href="assets/tokens.css?v=202612291941">
+<link rel="stylesheet" href="assets/web/web.css?v=202612291941">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -253,14 +253,14 @@
   .gg { display: block; width: 100%; height: auto; overflow: visible; color: #18392F; will-change: transform; transform: translateZ(0); }
   .gg path { fill: currentColor; }
   .gg .gg-fr { fill: none; stroke: currentColor; stroke-width: 18; stroke-dasharray: 1; stroke-dashoffset: 0; }
-  .gg .gg-ink { fill: none; stroke: currentColor; stroke-width: 86; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; }
+  .gg .gg-ink { fill: none; stroke: currentColor; stroke-width: 130; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; }
   .gg .gg-fl, .gg .gg-a, .gg .gg-f1 { transform-box: fill-box; transform-origin: 50% 100%; }
   .gg .gg-a { opacity: 0; }
   .gg .gg-f1 { animation: gg-flick 2.4s ease-in-out infinite; }
   .gg--anim .gg-fr { stroke-dashoffset: 1; animation: gg-draw .6s cubic-bezier(.55,0,.3,1) forwards; }
   .gg--anim .gg-fr + .gg-fr { animation-delay: .08s; }
-  .gg--anim .gg-ink { animation: gg-draw 1.25s cubic-bezier(.4,.05,.45,1) .2s forwards; }
-  .gg--anim .gg-ink2 { animation: gg-draw .18s ease-out 1.45s forwards; }
+  .gg--anim .gg-ink { animation: gg-draw var(--b) linear var(--a) forwards; }
+  .gg .gg-under { opacity: 0; } .gg--anim .gg-under { animation: gg-show .2s linear 1.62s forwards; }
   .gg--anim .gg-st { opacity: 0; animation: gg-show .5s ease 1.4s forwards; }
   .gg--anim .gg-k { opacity: 0; animation: gg-type .08s linear calc(1.7s + var(--i) * .06s) forwards; }
   .gg--anim .gg-a { animation: gg-type .08s linear calc(1.7s + var(--i) * .06s) forwards, gg-smoke .7s cubic-bezier(.4,0,.6,1) 2.75s forwards; }
@@ -521,6 +521,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612291909"></script>
+<script src="assets/web/sitio.js?v=202612291941"></script>
 </body>
 </html>
