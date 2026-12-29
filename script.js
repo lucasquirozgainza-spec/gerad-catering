@@ -57,6 +57,26 @@
   };
   const ico = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
 
+  /* Instalar el portal como app (escritorio o pantalla de inicio) con un solo botón */
+  let installEvt = null;
+  const UA = navigator.userAgent;
+  const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const IS_MAC_SAFARI = !IS_IOS && /Macintosh/.test(UA) && /Safari/.test(UA) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(UA);
+  const isStandalone = () => navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
+  const canInstall = () => !isStandalone() && !!(installEvt || IS_IOS || IS_MAC_SAFARI);
+  const installBtn = () => (canInstall() ? `<button type="button" class="icon-btn" data-act="install" aria-label="Instalar Menú Gurú en este dispositivo" title="Instalar en este dispositivo">${ico('download')}</button>` : '');
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (typeof render === 'function' && bootDone) render(true); });
+  window.addEventListener('appinstalled', () => { installEvt = null; toast('Listo: Menú Gurú quedó instalado'); render(true); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const installHelp = () => {
+    const share = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+    const steps = IS_IOS
+      ? [`Toca el botón Compartir ${share} de Safari (abajo en el iPhone, arriba en el iPad).`, 'Baja y elige «Agregar a inicio».', 'Toca «Agregar». Menú Gurú queda en tu pantalla de inicio, como una app.']
+      : ['En la barra de menú de Safari, abre «Archivo».', 'Elige «Agregar al Dock».', 'Toca «Agregar». Menú Gurú queda en el Dock, como una app.'];
+    openModal({ title: 'Instalar Menú Gurú', submit: 'Entendido', demo: false, cancel: false,
+      body: `<ol class="inst">${steps.map((t) => `<li>${t}</li>`).join('')}</ol>`, onSubmit: () => {} });
+  };
+
   /* Marca: logotipo manuscrito GERAD + «CATERING» */
   const logo = (href = '#menu') => `<a class="logo-mark" href="${href}" aria-label="Gurú Catering"><img src="assets/logo-guru.png" alt="Gurú"><small>Catering</small></a>`;
   /* Configuración del negocio: se edita en el panel (Configuración) y el portal la usa al instante */
@@ -400,12 +420,12 @@
     setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 1800);
   };
   let modalSubmit = null;
-  const openModal = ({ title, body, submit = 'Guardar', onSubmit, demo = false }) => {
+  const openModal = ({ title, body, submit = 'Guardar', onSubmit, demo = false, cancel = true }) => {
     modalSubmit = onSubmit;
     $('#modalRoot').innerHTML = `<div class="modal" data-act="modal-bg"><form class="modal__box" data-form="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
       <div class="modal__head"><h2 class="h3" id="mt">${esc(title)}</h2><button type="button" class="icon-btn" data-act="modal-close" aria-label="Cerrar">${ico('x')}</button></div>
       <div class="modal__body">${body}${demo ? '<p class="demo-label">Demostración: la información no se guarda.</p>' : ''}</div>
-      <div class="modal__foot"><button type="button" class="btn btn--ghost" data-act="modal-close">Cancelar</button><button class="btn">${esc(submit)}</button></div>
+      <div class="modal__foot">${cancel ? '<button type="button" class="btn btn--ghost" data-act="modal-close">Cancelar</button>' : ''}<button class="btn">${esc(submit)}</button></div>
     </form></div>`;
     setTimeout(() => $('#modalRoot input, #modalRoot select')?.focus(), 50);
   };
@@ -428,7 +448,7 @@
       <nav class="w-nav" aria-label="Principal">${nav.map(([r, t, i]) => `<a href="#${r}"${cur(r)}>${t}${r === 'carrito' && n ? ` <span class="badge">${n}</span>` : ''}</a>`).join('')}</nav>
       <div class="w-user" style="margin-left:${'auto'}">
         <button type="button" class="avatar avatar--btn" data-act="profile" aria-label="Mi perfil" title="Mi perfil">${esc(initials(`${state.worker.first} ${state.worker.last}`))}</button>
-        <button class="icon-btn" data-act="logout" aria-label="Salir">${ico('logout')}</button>
+        ${installBtn()}<button class="icon-btn" data-act="logout" aria-label="Salir">${ico('logout')}</button>
       </div>
     </div></header>
     <main class="w-main view">${html}</main>
@@ -1046,7 +1066,7 @@
           <a href="index.html">${ico('home')}Sitio web</a>
           <a href="#admin-config"${route === 'admin-config' ? ' aria-current="page"' : ''}>${ico('sliders')}Configuración</a>
         </nav>
-        <div class="a-side__foot"><span class="avatar">AG</span><div><b>Administración</b><span>Gurú Catering</span></div><button class="icon-btn" data-act="admin-logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('logout')}</button></div>
+        <div class="a-side__foot"><span class="avatar">AG</span><div><b>Administración</b><span>Gurú Catering</span></div>${installBtn()}<button class="icon-btn" data-act="admin-logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('logout')}</button></div>
       </aside>
       <main class="a-main view">${html}</main>
     </div>`;
@@ -2083,6 +2103,10 @@
       case 'soon': toast(el.dataset.msg || 'Disponible pronto.', 'info'); break;
       case 'evt-add': (CONFIG.eventos ||= []).push({ nombre: '', fecha: '', items: [] }); (state.evtOpen ||= {})[CONFIG.eventos.length - 1] = true; state.cfgDirty = true; render(true); break;
       case 'evt-rm': (CONFIG.eventos || []).splice(+el.dataset.i, 1); state.evtOpen = {}; state.cfgDirty = true; render(true); break;
+      case 'install':
+        if (installEvt) { const ev = installEvt; ev.prompt(); ev.userChoice.finally(() => { installEvt = null; render(true); }); }
+        else installHelp();
+        break;
       case 'evt-hoja': evtHoja(+el.dataset.i); break;
       case 'evt-editar': { closeModal(); (state.evtOpen ||= {})[+el.dataset.i] = true; render(true); break; }
       case 'evt-tog': { const k = +el.dataset.i; (state.evtOpen ||= {})[k] = !state.evtOpen[k]; render(true); break; }

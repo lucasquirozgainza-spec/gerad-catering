@@ -2139,3 +2139,6 @@ body.hoja-on { overflow: hidden; }
   body[data-route="recargar"] .w-tabbar { display: none; }
   body[data-route="recargar"] .w-main { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
 }
+
+/* Instrucciones para instalar en iPhone o Mac */
+.inst { margin: 0; padding-left: 22px; display: grid; gap: 12px; font-size: 15px; line-height: 1.5; }
