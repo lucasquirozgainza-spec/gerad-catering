@@ -2136,3 +2136,6 @@ body.hoja-on { overflow: hidden; }
 
 /* Instrucciones para instalar en iPhone o Mac */
 .inst { margin: 0; padding-left: 22px; display: grid; gap: 12px; font-size: 15px; line-height: 1.5; }
+
+/* Fondo del portal: marfil claro (elegido por Lucas). Las superficies neumórficas siguen el mismo tono. */
+:root { --g-crema: #FBF8F1; --g-marfil: #FFFDF8; }
