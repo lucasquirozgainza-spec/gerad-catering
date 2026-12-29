@@ -720,7 +720,19 @@ p { margin: 0; }
 .login { min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px 48px; background: var(--paper); }
 .login__box { width: min(400px, 100%); display: grid; gap: 26px; justify-items: center; text-align: center; }
 .login__brand { display: grid; justify-items: center; gap: 6px; }
-.login__logo { width: min(250px, 66vw); height: auto; }
+.login__logo { width: var(--lw, min(280px, 70vw)); height: auto; margin-bottom: 6px; }
+.gl { display: block; width: 100%; height: auto; color: #18392F; overflow: visible; }
+.gl-fr { fill: none; stroke: currentColor; stroke-width: 8; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.gl-st, .gl-scr, .gl-cat { fill: currentColor; fill-rule: evenodd; }
+.gl-pen { fill: none; stroke: #fff; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.gl--anim .gl-fr { stroke-dashoffset: 1; animation: gl-draw .7s cubic-bezier(.55,0,.3,1) forwards; }
+.gl--anim .gl-fr + .gl-fr { animation-delay: .1s; }
+.gl--anim .gl-pen { stroke-dashoffset: 1; animation: gl-draw 1.25s cubic-bezier(.4,.05,.45,1) .25s forwards; }
+.gl--anim .gl-pen2 { animation: gl-draw .18s ease-out 1.5s forwards; }
+.gl--anim .gl-cat, .gl--anim .gl-st { opacity: 0; animation: gl-in .45s ease 1.45s forwards; }
+@keyframes gl-draw { to { stroke-dashoffset: 0; } }
+@keyframes gl-in { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gl--anim * { animation-duration: .01s !important; animation-delay: 0s !important; } }
 .login__sub, .logo-mark small { font: 600 11px var(--f-ui); letter-spacing: .38em; text-transform: uppercase; color: var(--g-900); }
 .login__sub { font-size: 12px; margin-right: -.38em; }
 .login__box form { width: 100%; display: grid; gap: 14px; text-align: left; }
