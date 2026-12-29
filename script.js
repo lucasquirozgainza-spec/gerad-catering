@@ -531,7 +531,7 @@
   const ornament = (flip) => `<svg class="orn${flip ? ' orn--r' : ''}" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 11C6 4 11 2 15 2c-2 4-6 7-13 9z"/><path d="M2 11c4 7 9 9 13 9-2-4-6-7-13-9z"/><path d="M13 11c4-7 9-9 13-9-2 4-6 7-13 9z" opacity=".75"/><path d="M13 11c4 7 9 9 13 9-2-4-6-7-13-9z" opacity=".75"/></svg>`;
   const menuRow = (key, p) => {
     const q = state.cart[key] || 0;
-    const pic = p.img ? `<button class="mrow__pic" data-act="zoom" data-id="${key}" aria-label="Ver foto de ${esc(p.name)}"><img class="mrow__img" src="${esc(p.img)}" alt="${esc(p.name)}"></button>` : `<span class="mrow__img mrow__img--empty">${ico('image')}</span>`;
+    const pic = p.img ? `<button class="mrow__pic" data-act="zoom" data-id="${key}" aria-label="Ver foto de ${esc(p.name)}"><img class="mrow__img" src="${esc(p.img)}" alt="${esc(p.name)}" decoding="async"></button>` : `<span class="mrow__img mrow__img--empty">${ico('image')}</span>`;
     return `<article class="mrow${q ? ' is-in' : ''}">
       <div class="mrow__t">
         <h3>${esc(p.name || 'Plato sin nombre')}</h3>
@@ -2525,6 +2525,10 @@
       }
     } catch (e) { state.loginErr = errMsg(e); }
     bootDone = true; render();
+    // Fotos de toda la semana en segundo plano: al cambiar de día ya están listas
+    const pics = [...new Set(CATALOG.map((c) => c.img).filter(Boolean))]; let pi = 0;
+    const nextPic = () => { if (pi >= pics.length) return; const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = nextPic; im.src = pics[pi++]; };
+    (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => { nextPic(); nextPic(); }, { timeout: 3000 });
   })();
   // Al volver a la pestaña (por ejemplo, después de la hora límite) se actualizan semana y pedidos
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) reload(); });
@@ -2535,7 +2539,7 @@
   {
     const srcs = []; // el QR se carga después, cuando se necesita: no frena la entrada
     const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; });
-    const minShow = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3500));
+    const minShow = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3700));
     const ready = Promise.all([...srcs.map(load), document.fonts ? document.fonts.ready.catch(() => {}) : null, minShow, booted.catch(() => {})]);
     const limit = new Promise((ok) => setTimeout(ok, 5000)); // nunca más de 4,5 s, aunque la red esté lenta
     Promise.race([ready, limit]).then(() => {
@@ -2545,16 +2549,24 @@
       const finish = () => { l.classList.add('out'); setTimeout(() => l.remove(), 600); };
       // Segunda animación: el logo de la carga viaja hasta su lugar en la pantalla (logo de acceso o del encabezado)
       const ld = l.querySelector('.ld');
-      const target = $('.login__logo');
+      // Destino: el logo de acceso (idéntico) o, con la sesión abierta, el logo de la cabecera
+      const same = $('.login__logo');
+      const target = same || [...document.querySelectorAll('.w-head .logo-mark img, .a-side .logo-mark img, .a-mbar .logo-mark img, .kds__logo')].find((x) => x.getBoundingClientRect().width > 0);
       if (!ld || !target || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
       const a = ld.getBoundingClientRect(), b = target.getBoundingClientRect();
-      const s = b.width / a.width;
-      const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      // Sin el mismo logo, se lleva la palabra «gurú» (centro y ancho) hasta el logo de la cabecera y se funden
+      const s = same ? b.width / a.width : b.width / (a.width * 2231 / 2576);
+      const ax = same ? a.left + a.width / 2 : a.left + a.width * 1341 / 2576, ay = same ? a.top + a.height / 2 : a.top + a.height * 892 / 1921;
+      const dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+      ld.style.transformOrigin = same ? '50% 50%' : `${1341 / 25.76}% ${892 / 19.21}%`;
       target.style.opacity = '0';
-      ld.style.transition = 'transform .9s cubic-bezier(.65, 0, .25, 1)';
-      requestAnimationFrame(() => { l.classList.add('fly'); ld.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`; });
-      // Al llegar, la imagen es idéntica al logo de destino: el cambio es invisible
-      setTimeout(() => { target.style.opacity = ''; l.remove(); }, 920);
+      target.style.transition = same ? 'none' : 'opacity .35s ease .6s';
+      ld.style.transition = 'transform .9s cubic-bezier(.65, 0, .25, 1), opacity .35s ease .55s';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        l.classList.add('fly'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`;
+        if (!same) { ld.style.opacity = '0'; target.style.opacity = ''; }
+      }));
+      setTimeout(() => { target.style.opacity = ''; target.style.transition = ''; l.remove(); }, 960);
     });
   }
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));

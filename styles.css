@@ -735,16 +735,16 @@ p { margin: 0; }
 .gg--anim .gg-fill { opacity: 0; animation: gg-show .2s linear 1.58s forwards; }
 .gg--anim .gg-st { opacity: 0; animation: gg-show .4s ease 1.4s forwards; }
 .gg--anim .gg-k { opacity: 0; animation: gg-type .08s linear calc(1.75s + var(--i) * .06s) forwards; }
-.gg--anim .gg-a { animation: gg-type .08s linear calc(1.75s + var(--i) * .06s) forwards, gg-burn .5s ease-in 2.75s forwards; }
-.gg--anim .gg-fl { animation: gg-grow .55s cubic-bezier(.2,.7,.3,1) 2.75s both; }
-.gg--anim .gg-f2 { animation: gg-on .15s linear 2.78s; }
-.gg--anim .gg-f3 { animation: gg-on .15s linear 2.93s; }
-.gg--anim .gg-f4 { animation: gg-on .15s linear 3.08s; }
-.gg--anim .gg-f1 { opacity: 0; animation: gg-show .05s linear 3.22s forwards, gg-flick 1.8s ease-in-out 3.3s infinite; }
+.gg--anim .gg-a { animation: gg-type .08s linear calc(1.75s + var(--i) * .06s) forwards, gg-burn .55s ease-in 2.74s forwards; }
+.gg--anim .gg-fl { animation: gg-grow .7s cubic-bezier(.25,.6,.35,1) 2.72s both; }
+.gg--anim .gg-f2 { animation: gg-xf .3s linear 2.72s; }
+.gg--anim .gg-f3 { animation: gg-xf .3s linear 2.9s; }
+.gg--anim .gg-f4 { animation: gg-xf .3s linear 3.08s; }
+.gg--anim .gg-f1 { opacity: 0; animation: gg-show .14s linear 3.24s forwards, gg-flick 1.8s ease-in-out 3.4s infinite; }
 @keyframes gg-draw { to { stroke-dashoffset: 0; } }
 @keyframes gg-show { to { opacity: 1; } }
 @keyframes gg-hide { to { opacity: 0; } }
-@keyframes gg-on { 0%, 100% { opacity: 1; } }
+@keyframes gg-xf { 0% { opacity: 0; } 30%, 60% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes gg-type { 0% { opacity: 0; transform: translateY(-8px); } 30%, 100% { opacity: 1; transform: none; } }
 @keyframes gg-burn { 0% { opacity: 1; transform: none; } 40% { opacity: .85; transform: scale(.96, .7); } 100% { opacity: 0; transform: scale(.7, 0); } }
 @keyframes gg-grow { 0% { transform: scale(.35); } 100% { transform: none; } }

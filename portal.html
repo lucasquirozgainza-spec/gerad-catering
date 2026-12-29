@@ -1,23 +1,24 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" style="background:#F6F1E7">
 <head>
   <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://yvyddztxkwkgsgiggubv.supabase.co; connect-src 'self' blob: data: https://yvyddztxkwkgsgiggubv.supabase.co wss://yvyddztxkwkgsgiggubv.supabase.co; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="gerad-version" content="202612291845">
+  <meta name="gerad-version" content="202612291850">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#F8FAFC">
+  <meta name="theme-color" content="#F6F1E7">
   <title>Gurú Catering · Portal</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=202612291850">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="assets/icono-180.png">
+  <link rel="apple-touch-icon" href="assets/icono-180.png?v=202612291850">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Menú Gurú">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" crossorigin>
-    <link rel="stylesheet" href="assets/tokens.css?v=202612291845">
-<link rel="stylesheet" href="styles.css?v=202612291845">
+    <style>html,body{background:#F6F1E7;margin:0}</style>
+  <link rel="stylesheet" href="assets/tokens.css?v=202612291850">
+<link rel="stylesheet" href="styles.css?v=202612291850">
   <!-- Pantalla de carga: estilos en línea para que aparezca al instante -->
   <style>
     #loader { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; background: #F6F1E7; transition: opacity .55s ease, visibility .55s ease, background-color .7s ease; }
@@ -38,16 +39,16 @@
     .gg--anim .gg-fill { opacity: 0; animation: gg-show .2s linear 1.58s forwards; }
     .gg--anim .gg-st { opacity: 0; animation: gg-show .4s ease 1.4s forwards; }
     .gg--anim .gg-k { opacity: 0; animation: gg-type .08s linear calc(1.75s + var(--i) * .06s) forwards; }
-    .gg--anim .gg-a { animation: gg-type .08s linear calc(1.75s + var(--i) * .06s) forwards, gg-burn .5s ease-in 2.75s forwards; }
-    .gg--anim .gg-fl { animation: gg-grow .55s cubic-bezier(.2,.7,.3,1) 2.75s both; }
-    .gg--anim .gg-f2 { animation: gg-on .15s linear 2.78s; }
-    .gg--anim .gg-f3 { animation: gg-on .15s linear 2.93s; }
-    .gg--anim .gg-f4 { animation: gg-on .15s linear 3.08s; }
-    .gg--anim .gg-f1 { opacity: 0; animation: gg-show .05s linear 3.22s forwards, gg-flick 1.8s ease-in-out 3.3s infinite; }
+    .gg--anim .gg-a { animation: gg-type .08s linear calc(1.75s + var(--i) * .06s) forwards, gg-burn .55s ease-in 2.74s forwards; }
+    .gg--anim .gg-fl { animation: gg-grow .7s cubic-bezier(.25,.6,.35,1) 2.72s both; }
+    .gg--anim .gg-f2 { animation: gg-xf .3s linear 2.72s; }
+    .gg--anim .gg-f3 { animation: gg-xf .3s linear 2.9s; }
+    .gg--anim .gg-f4 { animation: gg-xf .3s linear 3.08s; }
+    .gg--anim .gg-f1 { opacity: 0; animation: gg-show .14s linear 3.24s forwards, gg-flick 1.8s ease-in-out 3.4s infinite; }
     @keyframes gg-draw { to { stroke-dashoffset: 0; } }
     @keyframes gg-show { to { opacity: 1; } }
     @keyframes gg-hide { to { opacity: 0; } }
-    @keyframes gg-on { 0%, 100% { opacity: 1; } }
+    @keyframes gg-xf { 0% { opacity: 0; } 30%, 60% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes gg-type { 0% { opacity: 0; transform: translateY(-8px); } 30%, 100% { opacity: 1; transform: none; } }
     @keyframes gg-burn { 0% { opacity: 1; transform: none; } 40% { opacity: .85; transform: scale(.96, .7); } 100% { opacity: 0; transform: scale(.7, 0); } }
     @keyframes gg-grow { 0% { transform: scale(.35); } 100% { transform: none; } }
@@ -66,11 +67,11 @@
   <div id="modalRoot"></div>
 
   <script src="assets/vendor/supabase.js"></script>
-  <script src="config.js?v=202612291845"></script>
-  <script src="script.js?v=202612291845"></script>
-  <script src="inventario.js?v=202612291845"></script>
-  <script src="pagos.js?v=202612291845"></script>
-<script src="fin-lector.js?v=202612291845"></script>
-<script src="finanzas.js?v=202612291845"></script>
+  <script src="config.js?v=202612291850"></script>
+  <script src="script.js?v=202612291850"></script>
+  <script src="inventario.js?v=202612291850"></script>
+  <script src="pagos.js?v=202612291850"></script>
+<script src="fin-lector.js?v=202612291850"></script>
+<script src="finanzas.js?v=202612291850"></script>
 </body>
 </html>
