@@ -720,19 +720,29 @@ p { margin: 0; }
 .login { min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px 48px; background: var(--paper); }
 .login__box { width: min(400px, 100%); display: grid; gap: 26px; justify-items: center; text-align: center; }
 .login__brand { display: grid; justify-items: center; gap: 6px; }
-.login__logo { width: var(--lw, min(280px, 70vw)); height: auto; margin-bottom: 6px; }
-.gl { display: block; width: 100%; height: auto; color: #18392F; overflow: visible; }
-.gl-fr { fill: none; stroke: currentColor; stroke-width: 8; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.gl-st, .gl-scr, .gl-cat { fill: currentColor; fill-rule: evenodd; }
-.gl-pen { fill: none; stroke: #fff; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.gl--anim .gl-fr { stroke-dashoffset: 1; animation: gl-draw .7s cubic-bezier(.55,0,.3,1) forwards; }
-.gl--anim .gl-fr + .gl-fr { animation-delay: .1s; }
-.gl--anim .gl-pen { stroke-dashoffset: 1; animation: gl-draw 1.25s cubic-bezier(.4,.05,.45,1) .25s forwards; }
-.gl--anim .gl-pen2 { animation: gl-draw .18s ease-out 1.5s forwards; }
-.gl--anim .gl-cat, .gl--anim .gl-st { opacity: 0; animation: gl-in .45s ease 1.45s forwards; }
-@keyframes gl-draw { to { stroke-dashoffset: 0; } }
-@keyframes gl-in { to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .gl--anim * { animation-duration: .01s !important; animation-delay: 0s !important; } }
+.login__logo { width: var(--lw, min(300px, 74vw)); height: auto; margin-bottom: 6px; }
+.gg { display: block; width: 100%; height: auto; overflow: visible; color: #18392F; }
+.gg path { fill: currentColor; }
+.gg .gg-fr { fill: none; stroke: currentColor; stroke-width: 18; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.gg .gg-pen { fill: none; stroke: #fff; stroke-width: 84; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.gg .gg-fl, .gg .gg-fl2 { transform-box: fill-box; transform-origin: 50% 100%; }
+.gg .gg-fl2 { animation: gg-flick 1.6s ease-in-out infinite; }
+.gg .gg-a { opacity: 0; }
+.gg--anim .gg-fr { stroke-dashoffset: 1; animation: gg-draw .6s cubic-bezier(.55,0,.3,1) forwards; }
+.gg--anim .gg-fr + .gg-fr { animation-delay: .08s; }
+.gg--anim .gg-pen { stroke-dashoffset: 1; animation: gg-draw 1.2s cubic-bezier(.4,.05,.45,1) .2s forwards; }
+.gg--anim .gg-pen2 { animation: gg-draw .16s ease-out 1.42s forwards; }
+.gg--anim .gg-st { opacity: 0; animation: gg-show .4s ease 1.4s forwards; }
+.gg--anim .gg-k { opacity: 0; animation: gg-type .08s linear calc(1.6s + var(--i) * .06s) forwards; }
+.gg--anim .gg-a { animation: gg-type .08s linear calc(1.6s + var(--i) * .06s) forwards, gg-aout .3s ease-in 2.65s forwards; }
+.gg--anim .gg-fl { opacity: 0; transform: scale(.25); animation: gg-fin .5s cubic-bezier(.3,1.4,.5,1) 2.8s forwards; }
+@keyframes gg-draw { to { stroke-dashoffset: 0; } }
+@keyframes gg-show { to { opacity: 1; } }
+@keyframes gg-type { 0% { opacity: 0; transform: translateY(-8px); } 30%, 100% { opacity: 1; transform: none; } }
+@keyframes gg-aout { from { opacity: 1; } to { opacity: 0; transform: translateY(-6px) scale(.6); } }
+@keyframes gg-fin { to { opacity: 1; transform: none; } }
+@keyframes gg-flick { 0%, 100% { transform: none; } 20% { transform: scale(.97, 1.05) skewX(-2.5deg); } 45% { transform: scale(1.02, .96) skewX(1.5deg); } 70% { transform: scale(.98, 1.06) skewX(-1deg); } 85% { transform: scale(1.01, .98) skewX(2deg); } }
+@media (prefers-reduced-motion: reduce) { .gg--anim *, .gg .gg-fl2 { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
 .login__sub, .logo-mark small { font: 600 11px var(--f-ui); letter-spacing: .38em; text-transform: uppercase; color: var(--g-900); }
 .login__sub { font-size: 12px; margin-right: -.38em; }
 .login__box form { width: 100%; display: grid; gap: 14px; text-align: left; }
