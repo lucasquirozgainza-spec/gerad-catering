@@ -2581,7 +2581,9 @@
     const started = new Promise((ok) => { const go = () => requestAnimationFrame(() => requestAnimationFrame(() => { $('#loader')?.classList.add('go'); ok(); }));
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go(); });
     const minShow = started.then(() => new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3800)));
-    const ready = Promise.all([...srcs.map(load), document.fonts ? document.fonts.ready.catch(() => {}) : null, minShow, booted.catch(() => {})]);
+    // Las fuentes se piden ya (aunque todavía no haya texto en pantalla): así las letras no cambian de tamaño al aparecer
+    const fonts = document.fonts ? Promise.all(['400 16px "Plus Jakarta Sans"', '600 16px "Plus Jakarta Sans"', '400 20px "Cormorant Garamond"', '500 20px "Cormorant Garamond"'].map((f) => document.fonts.load(f, 'Áá¿?ñ').catch(() => {}))) : null;
+    const ready = Promise.all([...srcs.map(load), fonts, minShow, booted.catch(() => {})]);
     const limit = started.then(() => new Promise((ok) => setTimeout(ok, 5200))); // nunca más de 5 s de animación, aunque la red esté lenta
     Promise.race([ready, limit]).then(() => {
       // Recién ahora se arma la pantalla de destino, con el logo ya quieto
@@ -2594,7 +2596,9 @@
       const ld = l.querySelector('.ld');
       // Destino: el logo de acceso (idéntico) o, con la sesión abierta, el logo de la cabecera
       const same = $('.login__logo');
-      const target = same || [...document.querySelectorAll('.w-head .logo-mark img, .a-side .logo-mark img, .a-mbar .logo-mark img, .kds__logo')].find((x) => x.parentElement && x.parentElement.getClientRects().length && getComputedStyle(x.parentElement).visibility !== 'hidden' && x.closest('header, aside, .kds, .a-mbar')?.getBoundingClientRect().width > 0);
+      // El destino tiene que estar a la vista: en el celular el menú lateral del panel está escondido fuera de la pantalla
+      const inView = (x) => { const box = x.closest('.a-mbar, .w-head, .a-side, .kds__brand') || x; const r = box.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && getComputedStyle(x).visibility !== 'hidden'; };
+      const target = same || [...document.querySelectorAll('.w-head .logo-mark img, .a-mbar .logo-mark img, .a-side .logo-mark img, .kds__logo')].find(inView);
       if (!ld || !target || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
       // La pantalla se acaba de armar: se espera a que el logo de destino tenga su tamaño real antes de medir
       const fly = () => {
@@ -2608,12 +2612,13 @@
       // El fondo de la carga tapa la pantalla mientras el logo viaja; al llegar, el logo real ya está debajo y la carga se funde
       ld.style.transition = 'transform .85s cubic-bezier(.65, 0, .25, 1)';
       requestAnimationFrame(() => requestAnimationFrame(() => { l.classList.add('fly'); if (!same) ld.classList.add('ld--solo'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`; }));
-      setTimeout(() => { target.style.opacity = ''; if (same) ld.style.visibility = 'hidden'; l.classList.add('out'); setTimeout(() => l.remove(), 480); }, 870);
+      // Al llegar: el logo que viajó tapa justo al de la pantalla; se desvanece solo el fondo y luego se quita la carga
+      setTimeout(() => { target.style.opacity = ''; l.classList.add('reveal'); setTimeout(() => l.remove(), 500); }, 870);
       };
       const imgReady = target.tagName === 'IMG' && !(target.complete && target.naturalWidth)
         ? Promise.race([new Promise((ok) => { target.addEventListener('load', ok, { once: true }); target.addEventListener('error', ok, { once: true }); }), new Promise((ok) => setTimeout(ok, 600))])
         : Promise.resolve();
-      imgReady.then(() => requestAnimationFrame(() => (target.getBoundingClientRect().width > 0 ? fly() : finish())));
+      imgReady.then(() => requestAnimationFrame(() => (target.getBoundingClientRect().width > 0 && (same || inView(target)) ? fly() : finish())));
     });
   }
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
