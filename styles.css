@@ -2131,3 +2131,11 @@ body.hoja-on { overflow: hidden; }
 
 /* Al terminar la carga, si la pantalla se vuelve a armar, lo hace sin su animación de entrada (no parpadea) */
 body.calm .view, body.calm .view * { animation: none !important; }
+
+/* Especiales por empresa: cada columna respeta su ancho; si una nota es larga, baja a la línea siguiente en vez de pisar la columna de al lado */
+.kfoot .ksp-cols { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); column-gap: 2em; }
+.kfoot .ksp-cols > .ksp-t { width: 100%; min-width: 0; table-layout: auto; justify-self: stretch; }
+.kfoot .ksp-t th { white-space: nowrap; width: 1%; }
+.kfoot .ksp-q { width: 1%; white-space: nowrap; }
+.kfoot .ksp-d { white-space: nowrap; }
+.kfoot .ksp-n { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
