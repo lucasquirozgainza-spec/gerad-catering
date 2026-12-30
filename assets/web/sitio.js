@@ -27,8 +27,6 @@ const PH = { // fotos incluidas en el archivo
   sopa: 'assets/web/ab67a886c4.jpg', lasana: 'assets/web/8311da05ae.jpg',
 };
 
-const VIDEO_FUEGO = 'assets/web/8c81e52557.mp4';
-const VIDEO_ASADOR = 'assets/web/asador-gp.mp4'; // costillar a la cruz del chef Gerardo Pedraza
 
 const I = { // íconos de línea
   grill: '<path d="M12 3c1 3.5 4.5 5 4.5 9.2A4.5 4.5 0 0 1 12 16.7a4.5 4.5 0 0 1-4.5-4.5c0-2.3 1.3-3.4 2.2-4.7.4 1.6 1.3 2.4 2.3 2.7C11.6 8 11.2 5.6 12 3z"/><path d="M4 20h16M6.5 20l1.5-3M17.5 20 16 17"/>',

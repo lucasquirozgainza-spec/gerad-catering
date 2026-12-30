@@ -2580,6 +2580,9 @@
   /* Pantalla de carga: el logo se escribe (imagen animada que el teléfono reproduce aparte) y después sube a su lugar */
   {
     const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Diagnóstico: abrir el portal con ?diag muestra qué hizo la pantalla de carga (para revisar en un teléfono real)
+    const D = { t0: Math.round(performance.now()), rm: RM, ua: navigator.userAgent.replace(/^.*?\) /, '').slice(0, 80) }; const T = () => Math.round(performance.now());
+    const showDiag = () => { try { localStorage.setItem('guru-diag', JSON.stringify(D)); } catch {} if (!/diag/.test(location.search + location.hash)) return; const b = document.createElement('pre'); b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#18392F;color:#fff;font:11px/1.4 monospace;padding:10px;border-radius:12px;white-space:pre-wrap;max-height:45vh;overflow:auto'; b.textContent = JSON.stringify(D, null, 1); b.onclick = () => b.remove(); document.body.appendChild(b); };
     const ANIM = 'assets/logo-anim.webp?v=2', STILL = 'assets/logo-final.png?v=1', ANIM_MS = 3770;
     // En la app instalada la ventana tarda en mostrarse: se espera a que se vea de verdad
     const whenVisible = () => new Promise((r) => {
@@ -2595,7 +2598,7 @@
       await domReady; await whenVisible();
       const l = $('#loader'), img = l && l.querySelector('.ld-img');
       if (!img) return 0;
-      const anim = !RM && await decoded(ANIM, 3500);
+      D.visible = T(); const anim = !RM && await decoded(ANIM, 3500); D.anim = anim; D.decoded = T();
       await new Promise((r) => requestAnimationFrame(r));
       if (anim) { img.src = ANIM; img.classList.add('on'); return ANIM_MS; }
       // Sin animación (conexión muy lenta o movimiento reducido): el logo aparece suave
@@ -2608,19 +2611,20 @@
     const limit = started.then((ms) => new Promise((ok) => setTimeout(ok, ms + 1800)));
     Promise.race([ready, limit]).then(() => {
       // Recién ahora se arma la pantalla de destino, con el logo ya quieto
-      holdRender = false; if (pendingRender) { pendingRender = false; render(); }
+      D.ready = T(); holdRender = false; if (pendingRender) { pendingRender = false; render(); } D.rendered = T(); D.route = route();
       const l = $('#loader');
-      if (!l) return;
+      if (!l) { D.end = 'sin carga'; showDiag(); return; }
       fit();
-      const finish = () => { l.classList.add('out'); setTimeout(() => l.remove(), 500); };
+      const finish = (why) => { D.end = 'sin vuelo: ' + (why || ''); l.classList.add('out'); setTimeout(() => { l.remove(); showDiag(); }, 500); };
       const ld = l.querySelector('.ld');
       // Destino: el logo de acceso (idéntico) o, con la sesión abierta, el logo de la cabecera que esté a la vista
       const same = $('.login__logo');
       const inView = (x) => { const box = x.closest('.a-mbar, .w-head, .a-side, .kds__brand') || x; const r = box.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && getComputedStyle(x).visibility !== 'hidden'; };
       const target = same || [...document.querySelectorAll('.w-head .logo-mark img, .a-mbar .logo-mark img, .a-side .logo-mark img, .kds__logo')].find(inView);
-      if (!ld || !target || RM) { finish(); return; }
+      D.target = target ? (target.className.baseVal ?? target.className) + ' ' + target.tagName : null;
+      if (!ld || !target || RM) { finish(!target ? 'no hay destino' : RM ? 'movimiento reducido' : 'sin logo'); return; }
       const fly = () => {
-        const a = ld.getBoundingClientRect(), b = target.getBoundingClientRect();
+        const a = ld.getBoundingClientRect(), b = target.getBoundingClientRect(); D.fly = T(); D.from = [a.left, a.top, a.width].map(Math.round); D.to = [b.left, b.top, b.width].map(Math.round);
         // Sin el mismo logo, se lleva la palabra «gurú» (centro y ancho) hasta el logo de la cabecera
         const s = same ? b.width / a.width : b.width / (a.width * 2231 / 2576);
         const ox = same ? .5 : 1341.5 / 2576, oy = same ? .5 : 892.5 / 1921;
@@ -2633,21 +2637,21 @@
         // Al llegar (cuando termina de verdad el movimiento): el logo que viajó tapa justo al de la pantalla; se desvanece solo el fondo
         let landed = false;
         const land = () => {
-          if (landed) return; landed = true;
+          if (landed) return; landed = true; D.landed = T();
           target.style.opacity = ''; l.classList.add('reveal');
-          setTimeout(() => { l.remove(); holdRender = false; if (pendingRender) { pendingRender = false; document.body.classList.add('calm'); render(true); document.querySelectorAll('.view, .view *').forEach((v) => { v.style.animation = 'none'; }); document.body.classList.remove('calm'); } else if ((state.session === 'admin' || ME?.rol === 'finanzas') && !window.GeradFin) loadAdminMods(); }, 500);
+          setTimeout(() => { l.remove(); D.end = 'vuelo ok'; showDiag(); holdRender = false; if (pendingRender) { pendingRender = false; document.body.classList.add('calm'); render(true); document.querySelectorAll('.view, .view *').forEach((v) => { v.style.animation = 'none'; }); document.body.classList.remove('calm'); } else if ((state.session === 'admin' || ME?.rol === 'finanzas') && !window.GeradFin) loadAdminMods(); }, 500);
         };
-        ld.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') land(); });
+        ld.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') { D.by = 'transitionend'; land(); } });
         requestAnimationFrame(() => requestAnimationFrame(() => {
           l.classList.add('fly'); if (!same) ld.classList.add('ld--solo'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`;
-          setTimeout(land, 1300); // respaldo por si el navegador no avisa el final
+          setTimeout(() => { if (!landed) D.by = 'respaldo'; land(); }, 1300); // respaldo por si el navegador no avisa el final
         }));
       };
       // La pantalla se acaba de armar: se espera a que el logo de destino tenga su tamaño real antes de medir
       const imgReady = target.tagName === 'IMG' && !(target.complete && target.naturalWidth)
         ? Promise.race([new Promise((ok) => { target.addEventListener('load', ok, { once: true }); target.addEventListener('error', ok, { once: true }); }), new Promise((ok) => setTimeout(ok, 600))])
         : Promise.resolve();
-      imgReady.then(() => requestAnimationFrame(() => (target.getBoundingClientRect().width > 0 && (same || inView(target)) ? fly() : finish())));
+      imgReady.then(() => requestAnimationFrame(() => (target.getBoundingClientRect().width > 0 && (same || inView(target)) ? fly() : finish('destino fuera de la vista ' + JSON.stringify(target.getBoundingClientRect())))));
     });
   }
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
