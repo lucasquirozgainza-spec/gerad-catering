@@ -70,11 +70,15 @@
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   const installHelp = () => {
     const share = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
-    const steps = IS_IOS
-      ? [`Toca el botón Compartir ${share} de Safari (abajo en el iPhone, arriba en el iPad).`, 'Baja y elige «Agregar a inicio».', 'Toca «Agregar». Menú Gurú queda en tu pantalla de inicio, como una app.']
-      : ['En la barra de menú de Safari, abre «Archivo».', 'Elige «Agregar al Dock».', 'Toca «Agregar». Menú Gurú queda en el Dock, como una app.'];
+    // Cada navegador del iPhone pone el botón Compartir en otro lugar: se indica el del navegador que se está usando
+    const dots = '<b style="letter-spacing:1px">•••</b>';
+    const fin = 'Toca «Agregar». Menú Gurú queda en tu pantalla de inicio, como una app.';
+    const steps = !IS_IOS ? ['En la barra de menú de Safari, abre «Archivo».', 'Elige «Agregar al Dock».', 'Toca «Agregar». Menú Gurú queda en el Dock, como una app.']
+      : /CriOS/.test(UA) ? [`Toca el botón Compartir ${share} que está arriba, al lado de la dirección. Si no lo ves, toca ${dots} y luego «Compartir».`, 'Baja y elige «Agregar a pantalla de inicio».', fin]
+      : /EdgiOS|FxiOS|OPiOS/.test(UA) ? [`Abre el menú del navegador (${dots} o ☰) y toca «Compartir» ${share}.`, 'Elige «Agregar a pantalla de inicio».', fin]
+      : [`Toca el botón Compartir ${share} de Safari, en la barra de la dirección. Si no lo ves, toca ${dots} y luego «Compartir».`, 'Baja y elige «Agregar a inicio».', fin];
     openModal({ title: 'Instalar Menú Gurú', submit: 'Entendido', demo: false, cancel: false,
-      body: `<ol class="inst">${steps.map((t) => `<li>${t}</li>`).join('')}</ol>`, onSubmit: () => {} });
+      body: `${IS_IOS ? '<p class="muted small" style="margin:0 0 14px">Apple no permite que una página se instale sola con un botón; son tres toques.</p>' : ''}<ol class="inst">${steps.map((t) => `<li>${t}</li>`).join('')}</ol>`, onSubmit: () => {} });
   };
 
   /* Marca: logotipo manuscrito GERAD + «CATERING» */
