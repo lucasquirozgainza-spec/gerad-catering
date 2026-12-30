@@ -1804,7 +1804,7 @@
   const render = (keep = false) => {
     if (!bootDone) return; // hasta saber si hay sesión no se redirige a ningún lado
     if (holdRender) { pendingRender = true; return; }
-    if ((state.session === 'admin' || ME?.rol === 'finanzas') && !window.GeradFin) loadAdminMods();
+    if ((state.session === 'admin' || ME?.rol === 'finanzas') && !window.GeradFin && !document.getElementById('loader')) loadAdminMods();
     const r = route();
     // Al «Agregar a inicio»: la cocina se instala como «Gurú Cocina»; el resto, como «Menú Gurú»
     { const m = document.querySelector('link[rel="manifest"]'), t = document.querySelector('meta[name="apple-mobile-web-app-title"]'), ck = r === 'cocina';
@@ -2577,79 +2577,73 @@
   setInterval(() => { if (ME && !document.hidden) { const was = TODAY; buildWeek(CONFIG.deadline); if (was !== TODAY) reload(); else if (route() !== 'cocina' && Date.now() - lastScrollAt > 4000 && !$('#modalRoot').innerHTML && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) render(true); } }, 60000);
 
   // Sin zoom: bloquea el gesto de pellizcar en iOS (el doble toque lo evita touch-action en CSS)
-  /* Pantalla de carga: se va cuando todo está listo (fotos, logo, QR y fuentes) y la escritura terminó */
+  /* Pantalla de carga: el logo se escribe (imagen animada que el teléfono reproduce aparte) y después sube a su lugar */
   {
-    const srcs = []; // el QR se carga después, cuando se necesita: no frena la entrada
-    const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; });
-    // La animación arranca cuando ya se leyó todo el código (así nada la interrumpe); se cuenta desde ese momento
-    // La escritura es una imagen animada: el teléfono la reproduce aparte, así nada la traba. Si no carga a tiempo, se usa la versión SVG
-    const ANIM = 'assets/logo-anim.webp?v=1', ANIM_MS = 3760;
-    const started = new Promise((ok) => {
-      const go = async () => {
-        const l = $('#loader'), img = l && l.querySelector('.ld-img');
-        let webp = false;
-        if (img && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const pre = new Image(); pre.src = ANIM;
-          webp = await Promise.race([pre.decode().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 1200))]);
-        }
-        requestAnimationFrame(() => {
-          if (webp && l) {
-            img.src = ANIM; l.classList.add('webp');
-            // Al terminar, queda el logo quieto (SVG) exactamente donde terminó la imagen; la llamita sigue flameando
-            setTimeout(() => { const svg = l.querySelector('.ld > svg'); if (svg) { const w = document.createElement('div'); w.innerHTML = GURU_LOGO().replace(' login__logo', ''); svg.replaceWith(w.firstElementChild); } l.classList.remove('webp'); img.remove(); }, ANIM_MS);
-          } else l?.classList.add('go');
-          ok();
-        });
-      };
-      // En la app instalada (escritorio o pantalla de inicio) la ventana tarda en mostrarse: la animación espera a que se vea de verdad
-      const whenVisible = () => new Promise((r) => {
-        const done = () => setTimeout(r, 120);
-        if (document.visibilityState === 'visible') return done();
-        const on = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', on); removeEventListener('focus', on); removeEventListener('pageshow', on); done(); } };
-        document.addEventListener('visibilitychange', on); addEventListener('focus', on); addEventListener('pageshow', on);
-        setTimeout(() => { if (document.visibilityState === 'visible') on(); }, 1500);
-      });
-      const start = () => whenVisible().then(go);
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ANIM = 'assets/logo-anim.webp?v=2', STILL = 'assets/logo-final.png?v=1', ANIM_MS = 3770;
+    // En la app instalada la ventana tarda en mostrarse: se espera a que se vea de verdad
+    const whenVisible = () => new Promise((r) => {
+      const done = () => setTimeout(r, 120);
+      if (document.visibilityState === 'visible') return done();
+      const on = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', on); removeEventListener('pageshow', on); done(); } };
+      document.addEventListener('visibilitychange', on); addEventListener('pageshow', on);
     });
-    const minShow = started.then(() => new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3900)));
+    const domReady = new Promise((r) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', r, { once: true }) : r()));
+    const decoded = (src, ms) => { const i = new Image(); i.src = src; return Promise.race([i.decode().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), ms))]); };
+    // Arranca cuando el código ya se leyó, la ventana se ve y la animación está descargada (así nada la interrumpe)
+    const started = (async () => {
+      await domReady; await whenVisible();
+      const l = $('#loader'), img = l && l.querySelector('.ld-img');
+      if (!img) return 0;
+      const anim = !RM && await decoded(ANIM, 3500);
+      await new Promise((r) => requestAnimationFrame(r));
+      if (anim) { img.src = ANIM; img.classList.add('on'); return ANIM_MS; }
+      // Sin animación (conexión muy lenta o movimiento reducido): el logo aparece suave
+      img.src = STILL; await decoded(STILL, 1500); img.classList.add('fade'); requestAnimationFrame(() => img.classList.add('on')); return 900;
+    })();
+    const minShow = started.then((ms) => new Promise((ok) => setTimeout(ok, ms + 80)));
     // Las fuentes se piden ya (aunque todavía no haya texto en pantalla): así las letras no cambian de tamaño al aparecer
     const fonts = document.fonts ? Promise.all(['400 16px "Plus Jakarta Sans"', '600 16px "Plus Jakarta Sans"', '400 20px "Cormorant Garamond"', '500 20px "Cormorant Garamond"'].map((f) => document.fonts.load(f, 'Áá¿?ñ').catch(() => {}))) : null;
-    const ready = Promise.all([...srcs.map(load), fonts, minShow, booted.catch(() => {})]);
-    const limit = started.then(() => new Promise((ok) => setTimeout(ok, 5200))); // nunca más de 5 s de animación, aunque la red esté lenta
+    const ready = Promise.all([fonts, minShow, booted.catch(() => {})]);
+    const limit = started.then((ms) => new Promise((ok) => setTimeout(ok, ms + 1800)));
     Promise.race([ready, limit]).then(() => {
       // Recién ahora se arma la pantalla de destino, con el logo ya quieto
       holdRender = false; if (pendingRender) { pendingRender = false; render(); }
       const l = $('#loader');
       if (!l) return;
       fit();
-      const finish = () => { l.classList.add('out'); setTimeout(() => l.remove(), 600); };
-      // Segunda animación: el logo de la carga viaja hasta su lugar en la pantalla (logo de acceso o del encabezado)
+      const finish = () => { l.classList.add('out'); setTimeout(() => l.remove(), 500); };
       const ld = l.querySelector('.ld');
-      // Destino: el logo de acceso (idéntico) o, con la sesión abierta, el logo de la cabecera
+      // Destino: el logo de acceso (idéntico) o, con la sesión abierta, el logo de la cabecera que esté a la vista
       const same = $('.login__logo');
-      // El destino tiene que estar a la vista: en el celular el menú lateral del panel está escondido fuera de la pantalla
       const inView = (x) => { const box = x.closest('.a-mbar, .w-head, .a-side, .kds__brand') || x; const r = box.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && getComputedStyle(x).visibility !== 'hidden'; };
       const target = same || [...document.querySelectorAll('.w-head .logo-mark img, .a-mbar .logo-mark img, .a-side .logo-mark img, .kds__logo')].find(inView);
-      if (!ld || !target || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
-      // La pantalla se acaba de armar: se espera a que el logo de destino tenga su tamaño real antes de medir
+      if (!ld || !target || RM) { finish(); return; }
       const fly = () => {
-        const st = document.createElement('div'); st.innerHTML = GURU_LOGO().replace(' login__logo', ''); const sv = st.firstElementChild; const old = ld.querySelector('svg');
-        if (sv && old && old.classList.contains('gg--anim')) old.replaceWith(sv);
-        ld.style.willChange = 'transform';
-      const a = ld.getBoundingClientRect(), b = target.getBoundingClientRect();
-      // Sin el mismo logo, se lleva la palabra «gurú» (centro y ancho) hasta el logo de la cabecera y se funden
-      const s = same ? b.width / a.width : b.width / (a.width * 2231 / 2576);
-      const ax = same ? a.left + a.width / 2 : a.left + a.width * 1341 / 2576, ay = same ? a.top + a.height / 2 : a.top + a.height * 892 / 1921;
-      const dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
-      ld.style.transformOrigin = same ? '50% 50%' : `${1341 / 25.76}% ${892 / 19.21}%`;
-      target.style.opacity = '0';
-      // El fondo de la carga tapa la pantalla mientras el logo viaja; al llegar, el logo real ya está debajo y la carga se funde
-      ld.style.transition = 'transform .85s cubic-bezier(.65, 0, .25, 1)';
-      requestAnimationFrame(() => requestAnimationFrame(() => { l.classList.add('fly'); if (!same) ld.classList.add('ld--solo'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`; }));
-      // Al llegar: el logo que viajó tapa justo al de la pantalla; se desvanece solo el fondo y luego se quita la carga
-      setTimeout(() => { target.style.opacity = ''; l.classList.add('reveal'); setTimeout(() => l.remove(), 500); }, 870);
+        const a = ld.getBoundingClientRect(), b = target.getBoundingClientRect();
+        // Sin el mismo logo, se lleva la palabra «gurú» (centro y ancho) hasta el logo de la cabecera
+        const s = same ? b.width / a.width : b.width / (a.width * 2231 / 2576);
+        const ox = same ? .5 : 1341.5 / 2576, oy = same ? .5 : 892.5 / 1921;
+        const dx = b.left + b.width / 2 - (a.left + a.width * ox), dy = b.top + b.height / 2 - (a.top + a.height * oy);
+        ld.style.transformOrigin = `${ox * 100}% ${oy * 100}%`;
+        target.style.opacity = '0';
+        // Mientras viaja no se vuelve a armar la pantalla (cambiaría el destino a mitad del vuelo)
+        holdRender = true;
+        ld.style.transition = 'transform .85s cubic-bezier(.65, 0, .25, 1)';
+        // Al llegar (cuando termina de verdad el movimiento): el logo que viajó tapa justo al de la pantalla; se desvanece solo el fondo
+        let landed = false;
+        const land = () => {
+          if (landed) return; landed = true;
+          target.style.opacity = ''; l.classList.add('reveal');
+          setTimeout(() => { l.remove(); holdRender = false; if (pendingRender) { pendingRender = false; document.body.classList.add('calm'); render(true); document.querySelectorAll('.view, .view *').forEach((v) => { v.style.animation = 'none'; }); document.body.classList.remove('calm'); } else if ((state.session === 'admin' || ME?.rol === 'finanzas') && !window.GeradFin) loadAdminMods(); }, 500);
+        };
+        ld.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') land(); });
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          l.classList.add('fly'); if (!same) ld.classList.add('ld--solo'); ld.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${s})`;
+          setTimeout(land, 1300); // respaldo por si el navegador no avisa el final
+        }));
       };
+      // La pantalla se acaba de armar: se espera a que el logo de destino tenga su tamaño real antes de medir
       const imgReady = target.tagName === 'IMG' && !(target.complete && target.naturalWidth)
         ? Promise.race([new Promise((ok) => { target.addEventListener('load', ok, { once: true }); target.addEventListener('error', ok, { once: true }); }), new Promise((ok) => setTimeout(ok, 600))])
         : Promise.resolve();
