@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612301311">
-<link rel="stylesheet" href="assets/web/web.css?v=202612301311">
+<link rel="stylesheet" href="assets/tokens.css?v=202612301317">
+<link rel="stylesheet" href="assets/web/web.css?v=202612301317">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -250,30 +250,21 @@
 
   /* Logo «gurú by Gerardo Pedraza» animado */
   .gp-marca { display: block; width: clamp(230px, 25vw, 360px); }
-  .gg { display: block; width: 100%; height: auto; overflow: visible; color: #18392F; will-change: transform; transform: translateZ(0); }
-  .gg path { fill: currentColor; }
-  .gg .gg-fr { fill: none; stroke: currentColor; stroke-width: 18; stroke-dasharray: 1; stroke-dashoffset: 0; }
-  .gg .gg-ink { fill: none; stroke: currentColor; stroke-width: 112; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; }
-  .gg .gg-fl, .gg .gg-a, .gg .gg-f1 { transform-box: fill-box; transform-origin: 50% 100%; }
-  .gg .gg-a { opacity: 0; }
-  .gg .gg-f1 { animation: gg-flick 2.4s ease-in-out infinite; }
-  .gg--anim .gg-fr { stroke-dashoffset: 1; animation: gg-draw .6s cubic-bezier(.55,0,.3,1) forwards; }
-  .gg--anim .gg-fr + .gg-fr { animation-delay: .08s; }
-  .gg--anim .gg-ink { animation: gg-draw var(--b) linear var(--a) forwards; }
-  .gg .gg-under { opacity: 0; } .gg--anim .gg-under { animation: gg-show .2s linear 1.62s forwards; }
-  .gg--anim .gg-st { opacity: 0; animation: gg-show .5s ease 1.4s forwards; }
-  .gg--anim .gg-k { opacity: 0; animation: gg-type .08s linear calc(1.7s + var(--i) * .06s) forwards; }
-  .gg--anim .gg-a { animation: gg-type .08s linear calc(1.7s + var(--i) * .06s) forwards, gg-smoke .7s cubic-bezier(.4,0,.6,1) 2.75s forwards; }
-  .gg--anim .gg-fl { opacity: 0; transform: scale(0); animation: gg-rise .8s cubic-bezier(.22,1,.36,1) 2.85s forwards; }
-  .gg--anim .gg-f1 { animation: gg-flick 2.4s ease-in-out 3.65s infinite; }
-  @keyframes gg-draw { to { stroke-dashoffset: 0; } }
-  @keyframes gg-show { to { opacity: 1; } }
-  @keyframes gg-type { 0% { opacity: 0; transform: translateY(-8px); } 30%, 100% { opacity: 1; transform: none; } }
-  @keyframes gg-smoke { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14%) scale(.82, .9); } }
-  @keyframes gg-rise { 0% { opacity: 0; transform: scale(.15, 0); } 35% { opacity: 1; } 100% { opacity: 1; transform: none; } }
-  @keyframes gg-flick { 0%, 100% { transform: none; } 30% { transform: scale(.985, 1.035) skewX(-1.2deg); } 60% { transform: scale(1.01, .985) skewX(.8deg); } 80% { transform: scale(.99, 1.02) skewX(-.6deg); } }
-  @media (prefers-reduced-motion: reduce) { .gg--anim *, .gg .gg-f1 { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
-  .gp-marca .gg { color: #F5F1EA; }
+  .gp-marca .gp-logo { display: block; width: 100%; height: auto; transition: opacity .25s ease; }
+
+  /* Eventos: servicios y lo que incluye cada uno */
+  .ev-serv { background: #F3EADA; border-radius: 28px; padding: clamp(28px, 4vw, 56px); }
+  .ev-serv__list { margin-top: 28px; border-top: 1px solid #E2D3B9; }
+  .ev-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 48px; padding: 26px 0; border-bottom: 1px solid #E2D3B9; }
+  .ev-row__n { font-family: var(--font-serif, 'Cormorant Garamond', serif); font-size: 28px; line-height: 1.15; color: #1B3A2A; font-weight: 500; }
+  .ev-row__l { margin-top: 8px; font-size: 15.5px; line-height: 1.65; color: #5E5446; max-width: 34em; }
+  .ev-row__a { display: inline-block; margin-top: 10px; font-size: 15px; font-weight: 600; color: #8A6D3A; text-decoration: underline; text-underline-offset: 4px; }
+  .ev-row__t { font-size: 14px; font-weight: 600; color: #8A6D3A; }
+  .ev-row__inc { margin-top: 6px; display: grid; gap: 4px; }
+  .ev-row__inc li { font-size: 15.5px; line-height: 1.55; color: #2A2620; padding-left: 16px; position: relative; }
+  .ev-row__inc li::before { content: ''; position: absolute; left: 0; top: .78em; width: 7px; height: 1px; background: #B59B6C; }
+  .ev-serv__foot { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; }
+  @media (max-width: 720px) { .ev-row { grid-template-columns: 1fr; gap: 14px; } .ev-row__n { font-size: 25px; } }
 </style>
 </head>
 <body>
@@ -521,6 +512,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612301311"></script>
+<script src="assets/web/sitio.js?v=202612301317"></script>
 </body>
 </html>
