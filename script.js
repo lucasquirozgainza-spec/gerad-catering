@@ -2597,7 +2597,16 @@
           ok();
         });
       };
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go();
+      // En la app instalada (escritorio o pantalla de inicio) la ventana tarda en mostrarse: la animación espera a que se vea de verdad
+      const whenVisible = () => new Promise((r) => {
+        const done = () => setTimeout(r, 120);
+        if (document.visibilityState === 'visible') return done();
+        const on = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', on); removeEventListener('focus', on); removeEventListener('pageshow', on); done(); } };
+        document.addEventListener('visibilitychange', on); addEventListener('focus', on); addEventListener('pageshow', on);
+        setTimeout(() => { if (document.visibilityState === 'visible') on(); }, 1500);
+      });
+      const start = () => whenVisible().then(go);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
     });
     const minShow = started.then(() => new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3900)));
     // Las fuentes se piden ya (aunque todavía no haya texto en pantalla): así las letras no cambian de tamaño al aparecer
