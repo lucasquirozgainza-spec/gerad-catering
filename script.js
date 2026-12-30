@@ -2620,9 +2620,10 @@
       const finish = (why) => { D.end = 'sin vuelo: ' + (why || ''); l.classList.add('out'); setTimeout(() => { l.remove(); showDiag(); }, 500); };
       const ld = l.querySelector('.ld');
       // Destino: el logo de acceso (idéntico) o, con la sesión abierta, el logo de la cabecera que esté a la vista
-      const same = $('.login__logo');
+      let same = $('.login__logo');
       const inView = (x) => { const box = x.closest('.a-mbar, .w-head, .a-side, .kds__brand') || x; const r = box.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && getComputedStyle(x).visibility !== 'hidden'; };
-      const target = same || [...document.querySelectorAll('.w-head .logo-mark img, .a-mbar .logo-mark img, .a-side .logo-mark img, .kds__logo')].find(inView);
+      const findTarget = () => { same = $('.login__logo'); return same || [...document.querySelectorAll('.w-head .logo-mark img, .a-mbar .logo-mark img, .a-side .logo-mark img, .kds__logo')].find(inView); };
+      let target = findTarget();
       D.target = target ? (target.className.baseVal ?? target.className) + ' ' + target.tagName : null;
       if (!ld || !target || RM) { finish(!target ? 'no hay destino' : RM ? 'movimiento reducido' : 'sin logo'); return; }
       const fly = () => {
@@ -2653,7 +2654,15 @@
       const imgReady = target.tagName === 'IMG' && !(target.complete && target.naturalWidth)
         ? Promise.race([new Promise((ok) => { target.addEventListener('load', ok, { once: true }); target.addEventListener('error', ok, { once: true }); }), new Promise((ok) => setTimeout(ok, 600))])
         : Promise.resolve();
-      imgReady.then(() => requestAnimationFrame(() => (target.getBoundingClientRect().width > 0 && (same || inView(target)) ? fly() : finish('destino fuera de la vista ' + JSON.stringify(target.getBoundingClientRect())))));
+      // Justo antes de volar se vuelve a buscar el destino: la pantalla pudo rearmarse (por ejemplo, al pasar a «¿Cómo quieres entrar?»)
+      let tries = 0;
+      const tryFly = () => {
+        if (!target || !target.isConnected || !target.getBoundingClientRect().width) { const t2 = findTarget(); if (t2) target = t2; D.retarget = (D.retarget || 0) + 1; }
+        if (target && target.getBoundingClientRect().width > 0 && (same || inView(target))) return fly();
+        if (++tries < 12) return setTimeout(() => requestAnimationFrame(tryFly), 40); // hasta ~0,5 s esperando que la pantalla se acomode
+        finish('destino fuera de la vista ' + JSON.stringify(target && target.getBoundingClientRect()));
+      };
+      imgReady.then(() => requestAnimationFrame(tryFly));
     });
   }
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
