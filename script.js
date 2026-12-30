@@ -2578,9 +2578,28 @@
     const srcs = []; // el QR se carga después, cuando se necesita: no frena la entrada
     const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; });
     // La animación arranca cuando ya se leyó todo el código (así nada la interrumpe); se cuenta desde ese momento
-    const started = new Promise((ok) => { const go = () => requestAnimationFrame(() => requestAnimationFrame(() => { $('#loader')?.classList.add('go'); ok(); }));
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go(); });
-    const minShow = started.then(() => new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3800)));
+    // La escritura es una imagen animada: el teléfono la reproduce aparte, así nada la traba. Si no carga a tiempo, se usa la versión SVG
+    const ANIM = 'assets/logo-anim.webp?v=1', ANIM_MS = 3760;
+    const started = new Promise((ok) => {
+      const go = async () => {
+        const l = $('#loader'), img = l && l.querySelector('.ld-img');
+        let webp = false;
+        if (img && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const pre = new Image(); pre.src = ANIM;
+          webp = await Promise.race([pre.decode().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 1200))]);
+        }
+        requestAnimationFrame(() => {
+          if (webp && l) {
+            img.src = ANIM; l.classList.add('webp');
+            // Al terminar, queda el logo quieto (SVG) exactamente donde terminó la imagen; la llamita sigue flameando
+            setTimeout(() => { const svg = l.querySelector('.ld > svg'); if (svg) { const w = document.createElement('div'); w.innerHTML = GURU_LOGO().replace(' login__logo', ''); svg.replaceWith(w.firstElementChild); } l.classList.remove('webp'); img.remove(); }, ANIM_MS);
+          } else l?.classList.add('go');
+          ok();
+        });
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go();
+    });
+    const minShow = started.then(() => new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3900)));
     // Las fuentes se piden ya (aunque todavía no haya texto en pantalla): así las letras no cambian de tamaño al aparecer
     const fonts = document.fonts ? Promise.all(['400 16px "Plus Jakarta Sans"', '600 16px "Plus Jakarta Sans"', '400 20px "Cormorant Garamond"', '500 20px "Cormorant Garamond"'].map((f) => document.fonts.load(f, 'Áá¿?ñ').catch(() => {}))) : null;
     const ready = Promise.all([...srcs.map(load), fonts, minShow, booted.catch(() => {})]);
@@ -2602,6 +2621,9 @@
       if (!ld || !target || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
       // La pantalla se acaba de armar: se espera a que el logo de destino tenga su tamaño real antes de medir
       const fly = () => {
+        const st = document.createElement('div'); st.innerHTML = GURU_LOGO().replace(' login__logo', ''); const sv = st.firstElementChild; const old = ld.querySelector('svg');
+        if (sv && old && old.classList.contains('gg--anim')) old.replaceWith(sv);
+        ld.style.willChange = 'transform';
       const a = ld.getBoundingClientRect(), b = target.getBoundingClientRect();
       // Sin el mismo logo, se lleva la palabra «gurú» (centro y ancho) hasta el logo de la cabecera y se funden
       const s = same ? b.width / a.width : b.width / (a.width * 2231 / 2576);

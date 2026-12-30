@@ -724,7 +724,7 @@ p { margin: 0; }
 .gg { display: block; width: 100%; height: auto; overflow: visible; color: #18392F; will-change: transform; transform: translateZ(0); }
 .gg path { fill: currentColor; }
 .gg .gg-fr { fill: none; stroke: currentColor; stroke-width: 18; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.gg .gg-ink { fill: none; stroke: currentColor; stroke-width: 130; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; }
+.gg .gg-ink { fill: none; stroke: currentColor; stroke-width: 112; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; }
 .gg .gg-fl, .gg .gg-a, .gg .gg-f1 { transform-box: fill-box; transform-origin: 50% 100%; }
 .gg .gg-a { opacity: 0; }
 .gg .gg-f1 { animation: gg-flick 2.4s ease-in-out infinite; }
