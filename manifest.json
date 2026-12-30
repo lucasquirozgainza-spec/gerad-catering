@@ -1,7 +1,7 @@
 {
   "name": "Menú Gurú",
   "short_name": "Menú Gurú",
-  "start_url": "portal.html",
+  "start_url": "portal.html?app=1",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FBF8F1",

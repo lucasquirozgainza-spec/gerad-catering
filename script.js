@@ -67,7 +67,7 @@
   const installBtn = () => (canInstall() ? `<button type="button" class="icon-btn" data-act="install" aria-label="Instalar Menú Gurú en este dispositivo" title="Instalar en este dispositivo">${ico('download')}</button>` : '');
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (typeof render === 'function' && bootDone) render(true); });
   window.addEventListener('appinstalled', () => { installEvt = null; toast('Listo: Menú Gurú quedó instalado'); render(true); });
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
   const installHelp = () => {
     const share = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
     // Cada navegador del iPhone pone el botón Compartir en otro lugar: se indica el del navegador que se está usando
@@ -2582,7 +2582,8 @@
     const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Diagnóstico: abrir el portal con ?diag muestra qué hizo la pantalla de carga (para revisar en un teléfono real)
     const D = { t0: Math.round(performance.now()), rm: RM, ua: navigator.userAgent.replace(/^.*?\) /, '').slice(0, 80) }; const T = () => Math.round(performance.now());
-    const showDiag = () => { try { localStorage.setItem('guru-diag', JSON.stringify(D)); } catch {} if (!/diag/.test(location.search + location.hash)) return; const b = document.createElement('pre'); b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#18392F;color:#fff;font:11px/1.4 monospace;padding:10px;border-radius:12px;white-space:pre-wrap;max-height:45vh;overflow:auto'; b.textContent = JSON.stringify(D, null, 1); b.onclick = () => b.remove(); document.body.appendChild(b); };
+    const APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches; D.app = APP; D.vis0 = document.visibilityState; D.v = (document.querySelector('script[src*="script.js"]')?.src.match(/v=(\d+)/) || [])[1];
+    const showDiag = () => { try { localStorage.setItem('guru-diag', JSON.stringify(D)); } catch {} if (!/diag/.test(location.search + location.hash) && !(APP && ME?.rol === 'admin')) return; const b = document.createElement('pre'); b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#18392F;color:#fff;font:11px/1.4 monospace;padding:10px;border-radius:12px;white-space:pre-wrap;max-height:45vh;overflow:auto'; b.textContent = JSON.stringify(D, null, 1); b.onclick = () => b.remove(); document.body.appendChild(b); };
     const ANIM = 'assets/logo-anim.webp?v=2', STILL = 'assets/logo-final.png?v=1', ANIM_MS = 3770;
     // En la app instalada la ventana tarda en mostrarse: se espera a que se vea de verdad
     const whenVisible = () => new Promise((r) => {
@@ -2590,6 +2591,7 @@
       if (document.visibilityState === 'visible') return done();
       const on = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', on); removeEventListener('pageshow', on); done(); } };
       document.addEventListener('visibilitychange', on); addEventListener('pageshow', on);
+      setTimeout(() => { D.visTimeout = true; done(); }, 1500); // si el sistema no avisa, se sigue igual
     });
     const domReady = new Promise((r) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', r, { once: true }) : r()));
     const decoded = (src, ms) => { const i = new Image(); i.src = src; return Promise.race([i.decode().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), ms))]); };
