@@ -2584,6 +2584,12 @@
     const D = { t0: Math.round(performance.now()), rm: RM, ua: navigator.userAgent.replace(/^.*?\) /, '').slice(0, 80) }; const T = () => Math.round(performance.now());
     const APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches; D.app = APP; D.vis0 = document.visibilityState; D.v = (document.querySelector('script[src*="script.js"]')?.src.match(/v=(\d+)/) || [])[1];
     const showDiag = () => { try { localStorage.setItem('guru-diag', JSON.stringify(D)); } catch {} if (!/[?&]diag\b/.test(location.search)) return; const b = document.createElement('pre'); b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#18392F;color:#fff;font:11px/1.4 monospace;padding:10px;border-radius:12px;white-space:pre-wrap;max-height:45vh;overflow:auto'; b.textContent = JSON.stringify(D, null, 1); b.onclick = () => b.remove(); document.body.appendChild(b); };
+    // Al quitar la carga, la pantalla ya está quieta en su lugar: no debe hacer su animación de entrada (se vería un pestañeo).
+    // Se apagan solo las animaciones de entrada; las que se repiten (como la llamita) siguen.
+    const removeLoader = (l) => {
+      l.remove();
+      document.querySelectorAll('.view, .view *').forEach((v) => { const c = getComputedStyle(v); if (c.animationName !== 'none' && !c.animationIterationCount.includes('infinite')) v.style.animation = 'none'; });
+    };
     const ANIM = 'assets/logo-anim.webp?v=4', STILL = 'assets/logo-final.png?v=3', ANIM_MS = 3770;
     // En la app instalada la ventana tarda en mostrarse: se espera a que se vea de verdad
     const whenVisible = () => new Promise((r) => {
@@ -2617,7 +2623,7 @@
       const l = $('#loader');
       if (!l) { D.end = 'sin carga'; showDiag(); return; }
       fit();
-      const finish = (why) => { D.end = 'sin vuelo: ' + (why || ''); l.classList.add('out'); setTimeout(() => { l.remove(); showDiag(); }, 500); };
+      const finish = (why) => { D.end = 'sin vuelo: ' + (why || ''); l.classList.add('out'); setTimeout(() => { removeLoader(l); showDiag(); }, 500); };
       const ld = l.querySelector('.ld');
       // Destino: el logo de acceso (idéntico) o, con la sesión abierta, el logo de la cabecera que esté a la vista
       let same = $('.login__logo');
@@ -2641,8 +2647,11 @@
         let landed = false;
         const land = () => {
           if (landed) return; landed = true; D.landed = T();
+          // Si algo pidió rearmar la pantalla durante el vuelo, se rearma ahora, todavía tapada por el fondo de la carga
+          holdRender = false;
+          if (pendingRender) { pendingRender = false; document.body.classList.add('calm'); render(true); document.body.classList.remove('calm'); }
           target.style.opacity = ''; l.classList.add('reveal');
-          setTimeout(() => { l.remove(); D.end = 'vuelo ok'; showDiag(); holdRender = false; if (pendingRender) { pendingRender = false; document.body.classList.add('calm'); render(true); document.querySelectorAll('.view, .view *').forEach((v) => { v.style.animation = 'none'; }); document.body.classList.remove('calm'); } else if ((state.session === 'admin' || ME?.rol === 'finanzas') && !window.GeradFin) loadAdminMods(); }, 500);
+          setTimeout(() => { removeLoader(l); D.end = 'vuelo ok'; showDiag(); if ((state.session === 'admin' || ME?.rol === 'finanzas') && !window.GeradFin) loadAdminMods(); }, 500);
         };
         ld.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') { D.by = 'transitionend'; land(); } });
         requestAnimationFrame(() => requestAnimationFrame(() => {
