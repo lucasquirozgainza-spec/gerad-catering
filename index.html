@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612301331">
-<link rel="stylesheet" href="assets/web/web.css?v=202612301331">
+<link rel="stylesheet" href="assets/tokens.css?v=202612311029">
+<link rel="stylesheet" href="assets/web/web.css?v=202612311029">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -265,6 +265,23 @@
   .ev-row__inc li::before { content: ''; position: absolute; left: 0; top: .78em; width: 7px; height: 1px; background: #B59B6C; }
   .ev-serv__foot { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; }
   @media (max-width: 720px) { .ev-row { grid-template-columns: 1fr; gap: 14px; } .ev-row__n { font-size: 25px; } }
+
+  /* Nosotros: equipo y momentos con clientes */
+  .eq-grid { margin-top: 36px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+  .eq-p { margin: 0; }
+  .eq-foto { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 20%; border-radius: 24px; background: #EFE6D6; box-shadow: 0 24px 48px -30px rgba(20, 14, 6, .45); }
+  .eq-foto--vacia { display: grid; place-items: center; }
+  .eq-foto--vacia img { width: 46%; opacity: .22; }
+  .eq-p figcaption { margin-top: 16px; }
+  .eq-n { display: block; font-family: var(--font-serif); font-size: 26px; line-height: 1.15; color: var(--g-bosque); font-weight: 500; }
+  .eq-r { display: block; margin-top: 4px; font-size: 15px; color: #5E5446; }
+  .mo-grid { margin-top: 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 260px; gap: 20px; }
+  .mo-i { margin: 0; overflow: hidden; border-radius: 24px; background: #EFE6D6; }
+  .mo-i img, .mo-i video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mo-i--alto { grid-row: span 2; }
+  .mo-i--ancho { grid-column: span 2; }
+  @media (max-width: 900px) { .eq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } .eq-n { font-size: 22px; } }
+  @media (max-width: 640px) { .mo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 180px; gap: 12px; } .mo-i--ancho { grid-column: span 1; } .mo-i:last-child { grid-column: span 2; } .eq-foto, .mo-i { border-radius: 18px; } }
 </style>
 </head>
 <body>
@@ -383,6 +400,46 @@
         <img src="assets/web/ca6d07bd3d.jpg" alt="Almuerzo de Gurú Catering" class="ph duo-b">
       </div>
     </figure>
+  </div>
+
+  <!-- Nuestro equipo: las personas detrás de cada plato -->
+  <div class="eq mt-24 lg:mt-32">
+    <div class="reveal max-w-2xl">
+      <h3 class="ttl text-[34px] text-bosque sm:text-[44px]">Nuestro equipo</h3>
+      <p class="mt-4 text-[17px] leading-relaxed text-tinta-2">Detrás de cada almuerzo hay personas que se levantan temprano, prueban cada olla y cuidan cada entrega. Somos un equipo chico, y por eso conocemos a cada cliente por su nombre.</p>
+    </div>
+    <div class="eq-grid">
+      <figure class="eq-p reveal">
+        <img src="assets/web/gerardo-pedraza.webp" alt="Gerardo Pedraza, chef fundador de Gurú" class="eq-foto" loading="lazy" decoding="async">
+        <figcaption><span class="eq-n">Gerardo Pedraza</span><span class="eq-r">Chef fundador</span></figcaption>
+      </figure>
+      <figure class="eq-p reveal">
+        <div class="eq-foto eq-foto--vacia" aria-hidden="true"><img src="assets/logo-guru.png?v=3" alt=""></div>
+        <figcaption><span class="eq-n">Karen Ochoa</span><span class="eq-r">Socia administrativa</span></figcaption>
+      </figure>
+      <figure class="eq-p reveal">
+        <div class="eq-foto eq-foto--vacia" aria-hidden="true"><img src="assets/logo-guru.png?v=3" alt=""></div>
+        <figcaption><span class="eq-n">Cocinera</span><span class="eq-r">Equipo de cocina</span></figcaption>
+      </figure>
+      <figure class="eq-p reveal">
+        <div class="eq-foto eq-foto--vacia" aria-hidden="true"><img src="assets/logo-guru.png?v=3" alt=""></div>
+        <figcaption><span class="eq-n">Cocinera</span><span class="eq-r">Equipo de cocina</span></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <!-- Momentos con Gurú: fotos y videos de nuestro trabajo con los clientes -->
+  <div class="mo mt-24 lg:mt-32">
+    <div class="reveal max-w-2xl">
+      <h3 class="ttl text-[34px] text-bosque sm:text-[44px]">Momentos con Gurú</h3>
+      <p class="mt-4 text-[17px] leading-relaxed text-tinta-2">Almuerzos en la oficina, asados al aire libre y mesas de evento. Así se ve nuestro trabajo con quienes confían en nosotros.</p>
+    </div>
+    <div class="mo-grid">
+      <figure class="mo-i mo-i--alto reveal"><video src="assets/web/8c81e52557.mp4" muted loop playsinline autoplay preload="metadata" aria-label="Fuego de leña de Gurú Grill"></video></figure>
+      <figure class="mo-i mo-i--ancho reveal"><img src="assets/web/gp-vaca.jpg" alt="Gerardo Pedraza en un asado al aire libre" loading="lazy" decoding="async"></figure>
+      <figure class="mo-i reveal"><img src="assets/web/9c21a3859e.jpg" alt="Mesa de bocaditos para un evento" loading="lazy" decoding="async"></figure>
+      <figure class="mo-i reveal"><img src="assets/web/f2c0929cab.jpg" alt="Canapés servidos en un evento" loading="lazy" decoding="async"></figure>
+    </div>
   </div>
 </section>
 
@@ -512,6 +569,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612301331"></script>
+<script src="assets/web/sitio.js?v=202612311029"></script>
 </body>
 </html>
