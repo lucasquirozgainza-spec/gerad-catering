@@ -92,7 +92,7 @@
   };
 
   /* Marca: logotipo manuscrito GERAD + «CATERING» */
-  const logo = (href = '#menu') => `<a class="logo-mark" href="${href}" aria-label="Gurú Catering"><img src="assets/logo-guru.png?v=202701021240" alt="Gurú"><small>Catering</small></a>`;
+  const logo = (href = '#menu') => `<a class="logo-mark" href="${href}" aria-label="Gurú Catering"><img src="assets/logo-guru.png?v=202701021241" alt="Gurú"><small>Catering</small></a>`;
   /* Configuración del negocio: se edita en el panel (Configuración) y el portal la usa al instante */
   const CONFIG = {
     deadline: '10:30',
@@ -950,7 +950,7 @@
     document.title = 'Gurú Catering · Cocina';
     const ok = state.session === 'admin';
     if (!ok) { state.after = 'cocina'; setTimeout(() => go('admin'), 0); return ''; } // entra con la misma cuenta de administración
-    if (TODAY < 0 || TODAY > 4) return `<div class="kds kds--login"><div class="kds-login"><img src="assets/logo-guru-marfil.png?v=202701021240" alt="Gurú"><h1>Hoy no hay servicio</h1><p>La pantalla muestra los pedidos de lunes a viernes.</p></div></div>`;
+    if (TODAY < 0 || TODAY > 4) return `<div class="kds kds--login"><div class="kds-login"><img src="assets/logo-guru-marfil.png?v=202701021241" alt="Gurú"><h1>Hoy no hay servicio</h1><p>La pantalla muestra los pedidos de lunes a viernes.</p></div></div>`;
     const KV = kdsVista(), day = KV.day; // desde la apertura (14:00) la cocina ya muestra los pedidos de mañana
     const L = prodFor(day), Sw = prodFor(day, true);
     const all = [...L, ...Sw];
@@ -982,7 +982,7 @@
       return `<aside class="kevt" data-act="evt-hoja" data-i="${(CONFIG.eventos || []).indexOf(e)}" role="button" tabindex="0" aria-label="Próximo evento: ${esc(e.nombre)}. Tocar para ver qué hay que preparar"><b>${d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `${d} días`}</b><span>${d > 1 ? 'faltan para ' : ''}<strong>${esc(e.nombre)}</strong></span>${more ? `<small>y ${more} ${more === 1 ? 'evento' : 'eventos'} más</small>` : ''}</aside>`; })();
     return `<div class="kds">
       <header class="kds__head">
-        <div class="kds__brand"><img src="assets/logo-guru.png?v=202701021240" alt="Gurú" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}${day !== TODAY ? ' · mañana' : ''}</span></div></div>
+        <div class="kds__brand"><img src="assets/logo-guru.png?v=202701021241" alt="Gurú" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}${day !== TODAY ? ' · mañana' : ''}</span></div></div>
         <div class="kds__cd" id="kdsCd" data-fin="${KV.fin}" data-modo="${KV.modo}">${kdsCdHtml(KV.fin, KV.modo)}</div>
         <div class="kds__end"><div class="kds__live"><i></i><b>En vivo</b> <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
         <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${state.kdsSound !== false}" title="${state.kdsSound !== false ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound !== false ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div></div>
@@ -1555,7 +1555,7 @@
     if (pdfBusy) return; pdfBusy = true;
     toast('Preparando la hoja de cocina…', 'download');
     try {
-      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021240');
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021241');
       const day = state.prodDay ?? SDAY(); const L = prodFor(day), S = prodFor(day, true); const cos = cosIn([...L, ...S]);
       const doc = new jsPDF({ unit: 'mm', format: 'a4' });
       let y = pdfHead(doc, logo, 'Hoja de cocina', `${cap(dayLong(day))} · cierre de pedidos ${CONFIG.deadline}`);
@@ -1588,7 +1588,7 @@
     try {
       const day = state.prodDay ?? SDAY(); const L = prodFor(day), S = prodFor(day, true); const cos = cosIn([...L, ...S]);
       if (!cos.length) { toast('No hay pedidos para ese día', 'info'); pdfBusy = false; return; }
-      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021240');
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021241');
       const doc = new jsPDF({ unit: 'mm', format: 'a4' }); const W = doc.internal.pageSize.getWidth();
       cos.forEach((c, i) => {
         if (i) doc.addPage();
@@ -1644,7 +1644,7 @@
     if (pdfBusy) return; pdfBusy = true;
     toast('Preparando el PDF de pedidos…', 'download');
     try {
-      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021240');
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021241');
       const list = filteredOrders();
       const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
       const f = state.f || {}; const dayTxt = f.day !== undefined && f.day !== '' ? cap(dayLong(+f.day)) : 'Toda la semana';
@@ -2637,7 +2637,7 @@
       l.remove();
       document.querySelectorAll('.view, .view *').forEach((v) => { const c = getComputedStyle(v); if (c.animationName !== 'none' && !c.animationIterationCount.includes('infinite')) v.style.animation = 'none'; });
     };
-    const ANIM = 'assets/logo-anim.webp?v=202701021240', STILL = 'assets/logo-final.png?v=202701021240', ANIM_MS = 3770;
+    const ANIM = 'assets/logo-anim.webp?v=202701021241', STILL = 'assets/logo-final.png?v=202701021241', ANIM_MS = 3770;
     // En la app instalada la ventana tarda en mostrarse: se espera a que se vea de verdad
     const whenVisible = () => new Promise((r) => {
       const done = () => setTimeout(r, 120);
