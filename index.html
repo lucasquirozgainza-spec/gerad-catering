@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202701021244">
-<link rel="stylesheet" href="assets/web/web.css?v=202701021244">
+<link rel="stylesheet" href="assets/tokens.css?v=202701021246">
+<link rel="stylesheet" href="assets/web/web.css?v=202701021246">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -308,7 +308,7 @@
   #v-contacto .f-lbl { color: #3A3026; }
   #v-contacto dl { border-color: #DCCBAE; }
   /* Fast Food: amarillo más suave, como papel de hamburguesa arrugado */
-  body[data-vista="fastfood"]::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("assets/web/papel-arrugado.webp?v=3") center / cover no-repeat; mix-blend-mode: soft-light; }
+  body[data-vista="fastfood"] { background-image: url("assets/web/papel-arrugado-2.webp?v=3"); background-size: 760px auto; background-repeat: repeat; background-blend-mode: soft-light; }
 </style>
 </head>
 <body>
@@ -595,6 +595,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202701021244"></script>
+<script src="assets/web/sitio.js?v=202701021246"></script>
 </body>
 </html>

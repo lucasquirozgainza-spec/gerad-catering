@@ -1,7 +1,7 @@
 /* Gurú · la app instalada abre al instante, aunque el internet sea lento o no haya señal.
    Cada versión publicada guarda sus propios archivos en el teléfono; al llegar una versión nueva
    se descarga en segundo plano y la anterior se borra entera, así nunca se mezclan. */
-const V = '202701021244';
+const V = '202701021246';
 const CACHE = 'guru-' + V;
 // Archivos que usa la pantalla de carga y la cabecera (además de todo lo que nombra portal.html)
 const EXTRA = ['assets/logo-anim.webp', 'assets/logo-final.png', 'assets/logo-guru.png', 'assets/logo-guru-marfil.png', 'manifest.json'];
