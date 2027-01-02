@@ -590,7 +590,7 @@ const TEMA_MSG = { catering: 'Turnos, dietas especiales, lo que debamos saber', 
 function setModo(m) {
   const f = document.getElementById('cForm'); if (!f) return;
   f.dataset.modo = m;
-  f.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === m)));
+  document.querySelectorAll('.c-modo [data-modo]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === m)));
   document.getElementById('cTit').textContent = m === 'cotizar' ? 'Cotiza tu pedido' : 'Escríbenos';
   setTema();
 }
@@ -603,8 +603,11 @@ function setTema(k) {
   document.getElementById('cMsg').placeholder = k === 'mensaje' ? 'Cuéntanos en pocas palabras' : TEMA_MSG[k] || 'Cuéntanos qué te gustaría pedir';
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('#cForm [data-modo]'); if (!b) return;
-  setModo(b.dataset.modo);
+  const b = e.target.closest('.c-modo [data-modo]'); if (!b) return;
+  const f = document.getElementById('cForm'); if (f.dataset.modo === b.dataset.modo) return;
+  // cambia con un fundido suave, sin mover la página
+  f.classList.add('is-out');
+  setTimeout(() => { setModo(b.dataset.modo); requestAnimationFrame(() => f.classList.remove('is-out')); }, 200);
   document.querySelectorAll('#cForm .f-ok, #cForm .f-err').forEach((x) => x.classList.add('hidden'));
 });
 

@@ -16,8 +16,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202701021311">
-<link rel="stylesheet" href="assets/web/web.css?v=202701021311">
+<link rel="stylesheet" href="assets/tokens.css?v=202701021314">
+<link rel="stylesheet" href="assets/web/web.css?v=202701021314">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -315,9 +315,9 @@
   .ff-logo .gg { display: block; width: 100%; height: auto; overflow: visible; color: #1E1A16; }
   .ff-logo .gg path { fill: currentColor; }
   .ff-logo .gg .gg-fr { fill: none; stroke: currentColor; stroke-width: 18; }
-  .c-modo { border-radius: 999px; }
-  .c-modo .nm-btn[aria-selected="false"] { box-shadow: none !important; background: transparent !important; color: #5E5446; }
-  .c-modo .nm-btn[aria-selected="true"] { background: #153121 !important; color: #FBF8F1 !important; }
+  .c-modo .nm-btn[aria-selected="false"] { box-shadow: none; }
+  #cTit, #cCampos { transition: opacity var(--g-t-normal); }
+  #cForm.is-out #cTit, #cForm.is-out #cCampos { opacity: 0; }
   #cForm:not([data-modo="cotizar"]) #cTemaBox { display: none; }
   #cForm:not([data-modo="cotizar"]) label:has(> input[name="tel"]) { grid-column: 1 / -1; }
 </style>
@@ -481,6 +481,10 @@
     <div class="lg:col-span-5">
       <h1 class="ttl text-[56px] text-bosque sm:text-[76px]">Hablemos.</h1>
       <p class="mt-6 max-w-md text-[17px] leading-relaxed text-tinta-2">Escríbenos o pide tu cotización: el almuerzo diario de tu equipo, un evento o un pedido grande. Te respondemos con una propuesta.</p>
+      <div class="c-modo nm-in mt-8 inline-flex gap-1 p-1.5" style="border-radius:var(--g-r-cta)" role="tablist" aria-label="Tipo de mensaje">
+        <button type="button" role="tab" data-modo="mensaje" class="nm-btn px-5 py-3 text-sm">Mensaje</button>
+        <button type="button" role="tab" data-modo="cotizar" class="nm-btn px-5 py-3 text-sm">Cotizar</button>
+      </div>
       <dl class="mt-12 grid gap-6 border-t border-linea pt-8 text-[15px]">
         <div class="grid grid-cols-[96px_1fr] items-baseline"><dt class="text-tinta-2">WhatsApp</dt><dd><a id="cWa" target="_blank" rel="noopener" class="font-semibold text-bosque hover:underline"></a></dd></div>
         <div class="grid grid-cols-[96px_1fr] items-baseline"><dt class="text-tinta-2">Correo</dt><dd><a id="cMail" class="font-semibold text-bosque hover:underline"></a></dd></div>
@@ -488,14 +492,8 @@
       </dl>
     </div>
     <form id="cForm" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <h2 id="cTit" class="ttl text-[32px] text-bosque">Escríbenos</h2>
-        <div class="c-modo nm-in inline-flex gap-1 p-1.5" role="tablist" aria-label="Tipo de mensaje">
-          <button type="button" role="tab" data-modo="mensaje" class="nm-btn px-5 py-2.5 text-sm">Mensaje</button>
-          <button type="button" role="tab" data-modo="cotizar" class="nm-btn px-5 py-2.5 text-sm">Cotizar</button>
-        </div>
-      </div>
-      <div class="mt-6 grid gap-5 sm:grid-cols-2">
+      <h2 id="cTit" class="ttl text-[32px] text-bosque">Escríbenos</h2>
+      <div id="cCampos" class="mt-6 grid gap-5 sm:grid-cols-2">
         <label class="f-lbl">Nombre<input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre"></label>
         <label class="f-lbl">Correo<input name="correo" type="email" required autocomplete="email" inputmode="email" class="f-in" placeholder="Para responderte"></label>
         <label class="f-lbl">Teléfono<input name="tel" type="tel" autocomplete="tel" class="f-in" placeholder="Opcional"></label>
@@ -604,6 +602,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202701021311"></script>
+<script src="assets/web/sitio.js?v=202701021314"></script>
 </body>
 </html>
