@@ -561,7 +561,7 @@ function route() {
   if (!v) v = 'inicio';
   // Cotizar vive dentro de Contacto (los enlaces viejos #cotizar siguen funcionando)
   if (v === 'cotizar') { sub = sub === 'reservar' ? 'evento' : 'cotizar'; history.replaceState(null, '', `#contacto/${sub}`); v = 'contacto'; }
-  if (v === 'contacto') { setTema(sub === 'evento' ? 'evento' : sub === 'cotizar' ? 'catering' : null); sub = ''; document.querySelectorAll('#cForm .f-ok, #cForm .f-err').forEach((x) => x.classList.add('hidden')); }
+  if (v === 'contacto') { setModo(sub === 'evento' || sub === 'cotizar' ? 'cotizar' : 'mensaje'); if (sub === 'evento' || sub === 'cotizar') setTema(sub === 'evento' ? 'evento' : 'catering'); sub = ''; document.querySelectorAll('#cForm .f-ok, #cForm .f-err').forEach((x) => x.classList.add('hidden')); }
   if (!VIEW_BG[v]) { const el = document.getElementById(v); sub = el ? v : ''; v = el && el.closest('[data-view]') ? el.closest('[data-view]').dataset.view : 'inicio'; }
   const isDiv = DIVS.some((d) => d.id === v);
   document.querySelectorAll('[data-view]').forEach((sec) => { sec.hidden = !(sec.dataset.view === v || (isDiv && sec.dataset.view === 'division')); });
@@ -584,15 +584,29 @@ window.addEventListener('hashchange', route);
 function select(id) { location.hash = id; }
 
 /* Contacto y cotización en un solo formulario: según lo que elijas aparecen los datos que hacen falta */
-const TEMAS = [['catering', 'Cotizar catering para mi empresa'], ['evento', 'Cotizar un evento'], ['grill', 'Gurú Grill'], ['fastfood', 'Gurú Fast Food'], ['light', 'Gurú Light'], ['otro', 'Otro tema']];
+const TEMAS = [['catering', 'Catering para mi empresa'], ['evento', 'Un evento'], ['grill', 'Gurú Grill'], ['fastfood', 'Gurú Fast Food'], ['light', 'Gurú Light'], ['otro', 'Otro pedido']];
 const TEMA_MSG = { catering: 'Turnos, dietas especiales, lo que debamos saber', evento: 'Horario, estilo, lo que imaginas', otro: 'Cuéntanos en pocas palabras' };
+// Contacto tiene dos modos: «Mensaje» (lo simple) y «Cotizar» (el formulario completo)
+function setModo(m) {
+  const f = document.getElementById('cForm'); if (!f) return;
+  f.dataset.modo = m;
+  f.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === m)));
+  document.getElementById('cTit').textContent = m === 'cotizar' ? 'Cotiza tu pedido' : 'Escríbenos';
+  setTema();
+}
 function setTema(k) {
   const sel = document.getElementById('cLinea'); if (!sel) return;
-  if (k) sel.value = k; k = sel.value;
+  if (k) sel.value = k;
+  const cot = document.getElementById('cForm').dataset.modo === 'cotizar'; k = cot ? sel.value : 'mensaje';
   document.getElementById('cCat').hidden = k !== 'catering';
   document.getElementById('cEvt').hidden = k !== 'evento';
-  document.getElementById('cMsg').placeholder = TEMA_MSG[k] || 'Cuéntanos qué te gustaría pedir';
+  document.getElementById('cMsg').placeholder = k === 'mensaje' ? 'Cuéntanos en pocas palabras' : TEMA_MSG[k] || 'Cuéntanos qué te gustaría pedir';
 }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#cForm [data-modo]'); if (!b) return;
+  setModo(b.dataset.modo);
+  document.querySelectorAll('#cForm .f-ok, #cForm .f-err').forEach((x) => x.classList.add('hidden'));
+});
 
 /* Guarda el mensaje de Contacto en la base (clave pública; la base solo deja insertar por esta función) */
 const SB_WEB = { url: 'https://yvyddztxkwkgsgiggubv.supabase.co', key: 'sb_publishable_hY3uTzhhY0qDYAkIjskJcw_Fmsd1fNs' };
@@ -610,7 +624,7 @@ document.addEventListener('submit', (e) => {
   const err = form.querySelector('.f-err');
   const okMsg = form.querySelector('.f-ok'); if (okMsg) okMsg.classList.add('hidden');
   const correoOk = kind !== 'contacto' || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(g('correo'));
-  const tema = kind === 'contacto' ? form.linea.value : '';
+  const tema = kind === 'contacto' ? (form.dataset.modo === 'cotizar' ? form.linea.value : 'mensaje') : '';
   const falta = kind !== 'contacto' ? '' : !g('nombre') || !g('correo') ? 'Escribe tu nombre y tu correo para continuar.' : !correoOk ? 'Revisa tu correo para continuar.'
     : tema === 'catering' && !g('empresa') ? 'Escribe el nombre de la empresa.' : tema === 'evento' && !g('fecha') ? 'Elige la fecha del evento.' : '';
   if (falta) { err.textContent = falta; err.classList.remove('hidden'); return; }
@@ -621,7 +635,7 @@ document.addEventListener('submit', (e) => {
   /* Contacto: el mensaje queda guardado con el correo, vaya o no por WhatsApp */
   if (kind === 'contacto') {
     const via = e.submitter?.value === 'correo' ? 'correo' : 'whatsapp';
-    const envio = guardarContacto({ p_nombre: g('nombre'), p_correo: g('correo'), p_tel: g('tel') || null, p_tema: form.linea.selectedOptions[0].textContent, p_mensaje: [...detalle, g('mensaje')].filter(Boolean).join('\n') || null, p_via: via });
+    const envio = guardarContacto({ p_nombre: g('nombre'), p_correo: g('correo'), p_tel: g('tel') || null, p_tema: tema === 'mensaje' ? 'Mensaje' : `Cotizar: ${form.linea.selectedOptions[0].textContent}`, p_mensaje: [...detalle, g('mensaje')].filter(Boolean).join('\n') || null, p_via: via });
     if (via === 'correo') {
       const btns = form.querySelectorAll('button'); btns.forEach((b) => { b.disabled = true; });
       envio.then(() => { okMsg.textContent = `Listo, ${g('nombre').split(' ')[0]}. Te escribiremos a ${g('correo')}.`; okMsg.classList.remove('hidden'); const t0 = form.linea.value; form.reset(); setTema(t0); })
@@ -634,7 +648,7 @@ document.addEventListener('submit', (e) => {
   let lines = [];
   if (kind === 'catering') lines = ['Hola Gurú, quiero contratar catering empresarial.', `Empresa: ${g('empresa')}`, `Contacto: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('personas') && `Trabajadores: ${g('personas')}`, g('lugar') && `Entrega en: ${g('lugar')}`, g('hora') && `Hora de entrega: ${g('hora')}`, g('inicio') && `Desde: ${g('inicio')}`, g('mensaje') && `Comentarios: ${g('mensaje')}`];
   else if (kind === 'evento') lines = ['Hola Gurú Eventos, quiero guardar una fecha.', `Fecha: ${g('fecha')}`, `Evento: ${g('tipo')}`, g('personas') && `Invitados: ${g('personas')}`, g('lugar') && `Lugar: ${g('lugar')}`, `Nombre: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Detalles: ${g('mensaje')}`];
-  else lines = [tema === 'catering' ? 'Hola Gurú, quiero cotizar catering para mi empresa.' : tema === 'evento' ? 'Hola Gurú Eventos, quiero cotizar un evento.' : `Hola Gurú, escribo por: ${form.linea.selectedOptions[0].textContent}.`, `Nombre: ${g('nombre')}`, g('correo') && `Correo: ${g('correo')}`, g('tel') && `Teléfono: ${g('tel')}`, ...detalle, g('mensaje') && `Mensaje: ${g('mensaje')}`];
+  else lines = [tema === 'catering' ? 'Hola Gurú, quiero cotizar catering para mi empresa.' : tema === 'evento' ? 'Hola Gurú Eventos, quiero cotizar un evento.' : tema === 'mensaje' ? 'Hola Gurú, les escribo desde la web.' : `Hola Gurú, quiero cotizar: ${form.linea.selectedOptions[0].textContent}.`, `Nombre: ${g('nombre')}`, g('correo') && `Correo: ${g('correo')}`, g('tel') && `Teléfono: ${g('tel')}`, ...detalle, g('mensaje') && `Mensaje: ${g('mensaje')}`];
   window.open(waLink(lines.filter(Boolean).join('\n')), '_blank', 'noopener');
   const t0 = form.linea?.value; form.reset(); if (t0) setTema(t0);
 });
@@ -643,7 +657,7 @@ document.addEventListener('submit', (e) => {
 renderNav(); renderBento();
 $('#cLinea').innerHTML = TEMAS.map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
 $('#cLinea').addEventListener('change', () => setTema($('#cLinea').value));
-setTema('catering');
+setModo('mensaje');
 $('#cWa').href = waLink('Hola Gurú, quisiera más información.'); $('#cWa').textContent = CONTACTO.whatsappTexto;
 $('#cMail').href = `mailto:${CONTACTO.email}`; $('#cMail').textContent = CONTACTO.email; $('#cCity').textContent = CONTACTO.ciudad;
 route();

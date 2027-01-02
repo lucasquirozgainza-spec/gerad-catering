@@ -16,8 +16,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202701021308">
-<link rel="stylesheet" href="assets/web/web.css?v=202701021308">
+<link rel="stylesheet" href="assets/tokens.css?v=202701021311">
+<link rel="stylesheet" href="assets/web/web.css?v=202701021311">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -315,6 +315,11 @@
   .ff-logo .gg { display: block; width: 100%; height: auto; overflow: visible; color: #1E1A16; }
   .ff-logo .gg path { fill: currentColor; }
   .ff-logo .gg .gg-fr { fill: none; stroke: currentColor; stroke-width: 18; }
+  .c-modo { border-radius: 999px; }
+  .c-modo .nm-btn[aria-selected="false"] { box-shadow: none !important; background: transparent !important; color: #5E5446; }
+  .c-modo .nm-btn[aria-selected="true"] { background: #153121 !important; color: #FBF8F1 !important; }
+  #cForm:not([data-modo="cotizar"]) #cTemaBox { display: none; }
+  #cForm:not([data-modo="cotizar"]) label:has(> input[name="tel"]) { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
@@ -332,11 +337,10 @@
       <a href="#inicio" data-nav="inicio" class="nav-l">Inicio</a>
       <a href="#catering" data-nav="divisiones" class="nav-l">Nuestras cocinas</a>
       <a href="#nosotros" data-nav="nosotros" class="nav-l">Nosotros</a>
-      <a href="#contacto" data-nav="contacto" class="nav-l">Contacto</a>
     </div>
 
     <div class="ml-auto flex items-center gap-2 lg:ml-3">
-      <a href="#contacto/cotizar" class="nm-pri nm-cta hidden px-6 py-3 text-sm sm:inline-flex">Cotizar</a>
+      <a href="#contacto" class="nm-pri nm-cta hidden px-6 py-3 text-sm sm:inline-flex">Contacto</a>
       <button type="button" id="mobBtn" class="nm-btn h-11 w-11 lg:hidden" aria-expanded="false" aria-controls="mobMenu" aria-label="Abrir menú">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       </button>
@@ -348,10 +352,9 @@
       <a href="#inicio" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Inicio</a>
       <a href="#catering" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Nuestras cocinas</a>
       <a href="#nosotros" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Nosotros</a>
-      <a href="#contacto" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Contacto</a>
     </div>
     <div class="mt-5 grid">
-      <a href="#contacto/cotizar" data-close-mob class="nm-pri nm-cta px-4 py-3.5 text-sm">Cotizar</a>
+      <a href="#contacto" data-close-mob class="nm-pri nm-cta px-4 py-3.5 text-sm">Contacto</a>
     </div>
   </div>
 </header>
@@ -485,12 +488,18 @@
       </dl>
     </div>
     <form id="cForm" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
-      <h2 class="ttl text-[32px] text-bosque">Escríbenos o cotiza</h2>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 id="cTit" class="ttl text-[32px] text-bosque">Escríbenos</h2>
+        <div class="c-modo nm-in inline-flex gap-1 p-1.5" role="tablist" aria-label="Tipo de mensaje">
+          <button type="button" role="tab" data-modo="mensaje" class="nm-btn px-5 py-2.5 text-sm">Mensaje</button>
+          <button type="button" role="tab" data-modo="cotizar" class="nm-btn px-5 py-2.5 text-sm">Cotizar</button>
+        </div>
+      </div>
       <div class="mt-6 grid gap-5 sm:grid-cols-2">
         <label class="f-lbl">Nombre<input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre"></label>
         <label class="f-lbl">Correo<input name="correo" type="email" required autocomplete="email" inputmode="email" class="f-in" placeholder="Para responderte"></label>
         <label class="f-lbl">Teléfono<input name="tel" type="tel" autocomplete="tel" class="f-in" placeholder="Opcional"></label>
-        <label class="f-lbl">¿Qué necesitas?<select name="linea" id="cLinea" class="f-in"></select></label>
+        <label class="f-lbl" id="cTemaBox">¿Qué quieres cotizar?<select name="linea" id="cLinea" class="f-in"></select></label>
         <div id="cCat" class="c-extra grid gap-5 sm:col-span-2 sm:grid-cols-2" hidden>
           <label class="f-lbl">Empresa<input name="empresa" autocomplete="organization" class="f-in" placeholder="Nombre de la empresa"></label>
           <label class="f-lbl">Cantidad de trabajadores<input name="personas" type="number" min="1" inputmode="numeric" class="f-in" placeholder="Aproximado"></label>
@@ -595,6 +604,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202701021308"></script>
+<script src="assets/web/sitio.js?v=202701021311"></script>
 </body>
 </html>
