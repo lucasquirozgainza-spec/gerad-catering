@@ -617,7 +617,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- Secciones: cada botón abre su propia vista con su fondo ---------- */
-const VIEW_BG = { inicio: '#F6F1E7', cotizar: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#F6B81F', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#FBF8F1' };
+const VIEW_BG = { inicio: '#F6F1E7', cotizar: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#F6B81F', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#EFE3CF' };
 const TITLES = { inicio: 'Gurú Catering', cotizar: 'Cotizar · Gurú Catering', nosotros: 'Nosotros · Gurú Catering', contacto: 'Contacto · Gurú Catering' };
 function route() {
   let [v, sub] = location.hash.slice(1).split('/');
