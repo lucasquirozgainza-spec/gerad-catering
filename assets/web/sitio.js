@@ -281,7 +281,7 @@ ${d.id === 'grill' ? `        <span class="gp-marca">${LOGO_GP}</span>
       ${`      <div class="mt-10 flex flex-col gap-5 border-t pt-8 sm:flex-row sm:items-center sm:justify-between ${T.line}">
         <p class="text-[15px] ${T.b}"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
         <div class="flex flex-wrap gap-3">
-          ${d.id === 'catering' || d.id === 'eventos' ? `<a href="#cotizar${d.id === 'eventos' ? '/reservar' : ''}" class="${CTA_CLS()}">Cotizar</a>` : `<button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>`}
+          ${d.id === 'catering' || d.id === 'eventos' ? `<a href="#contacto/${d.id === 'eventos' ? 'evento' : 'cotizar'}" class="${CTA_CLS()}">Cotizar</a>` : `<button type="button" data-quote="${d.id}" class="${CTA_CLS()}">${d.cta}</button>`}
           <a href="${waLink(`Hola Gurú ${d.name}, quisiera más información.`)}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>
       </div>`}
@@ -341,7 +341,7 @@ function renderEventosMas(ideal) {
       <div class="ev-serv__foot">
         <p class="text-[15px] text-tinta-2"><span class="font-semibold acc-text">Ideal para:</span> ${ideal}.</p>
         <div class="flex flex-wrap gap-3">
-          <a href="#cotizar/reservar" class="${CTA_CLS()}">Cotizar mi evento</a>
+          <a href="#contacto/evento" class="${CTA_CLS()}">Cotizar mi evento</a>
           <a href="${waLink('Hola Gurú Eventos, quisiera más información.')}" target="_blank" rel="noopener" class="nm-btn whitespace-nowrap px-7 py-4 text-[15px]">WhatsApp</a>
         </div>
       </div>
@@ -549,82 +549,19 @@ document.addEventListener('keydown', (e) => {
 const field = (lbl, inner, cls = '') => `<label class="f-lbl ${cls}">${lbl}${inner}</label>`;
 const idealDe = (id) => { const d = DIVS.find((x) => x.id === id); return d.ideal.map((t, i, a) => (i === 0 ? t : (i === a.length - 1 ? ' y ' : ', ') + t.toLowerCase())).join(''); };
 const idealP = (id) => `<p class="mt-5 text-[16px] leading-relaxed text-tinta-2"><span class="font-semibold text-bosque">Ideal para:</span> ${idealDe(id)}.</p>`;
-const formCatering = () => `<div id="contratar" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:items-center lg:gap-16" data-line>
-      <div class="lg:col-span-5">
-        <h2 class="ttl mt-3 text-[40px] text-bosque">Almuerzo diario para tu equipo</h2>
-        ${idealP('catering')}
-      </div>
-      <form data-form="catering" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
-        <div class="grid gap-5 sm:grid-cols-2">
-          ${field('Empresa', '<input name="empresa" required autocomplete="organization" class="f-in" placeholder="Nombre de la empresa">')}
-          ${field('Persona de contacto', '<input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre">')}
-          ${field('Teléfono', '<input name="tel" type="tel" autocomplete="tel" class="f-in" placeholder="Para coordinar">')}
-          ${field('Cantidad de trabajadores', '<input name="personas" type="number" min="1" inputmode="numeric" class="f-in" placeholder="Aproximado">')}
-          ${field('Zona o dirección de entrega', '<input name="lugar" class="f-in" placeholder="Barrio, avenida o edificio">', 'sm:col-span-2')}
-          ${field('Hora de entrega', '<input name="hora" type="time" class="f-in" value="12:30">')}
-          ${field('Desde cuándo', '<input name="inicio" type="date" class="f-in">')}
-          ${field('Comentarios', '<textarea name="mensaje" rows="3" class="f-in resize-none" placeholder="Turnos, dietas especiales, lo que debamos saber"></textarea>', 'sm:col-span-2')}
-        </div>
-        <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Escribe el nombre de la empresa y tu nombre.</p>
-        <button class="nm-pri mt-6 w-full px-6 py-4 text-[15px]">Enviar por WhatsApp</button>
-      </form>
-    </div>`;
-const formEvento = () => `<div id="fecha" class="mt-20 grid scroll-mt-28 gap-12 border-t pt-16 lg:grid-cols-12 lg:items-center lg:gap-16" data-line>
-      <div class="lg:col-span-5">
-        <h2 class="ttl mt-3 text-[40px] text-bosque">Catering para tu evento</h2>
-        ${idealP('eventos')}
-      </div>
-      <form data-form="evento" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
-        <div class="grid gap-5 sm:grid-cols-2">
-          ${field('Fecha del evento', '<input name="fecha" type="date" required class="f-in">')}
-          ${field('Tipo de evento', '<select name="tipo" class="f-in"><option>Matrimonio</option><option>Aniversario</option><option>Cumpleaños</option><option>Evento corporativo</option><option>Coffee break</option><option>Otro</option></select>')}
-          ${field('Cantidad de invitados', '<input name="personas" type="number" min="1" inputmode="numeric" class="f-in" placeholder="Aproximado">')}
-          ${field('Lugar', '<input name="lugar" class="f-in" placeholder="Salón, casa, empresa">')}
-          ${field('Tu nombre', '<input name="nombre" required autocomplete="name" class="f-in" placeholder="Nombre y apellido">')}
-          ${field('Teléfono', '<input name="tel" type="tel" autocomplete="tel" class="f-in" placeholder="Para confirmarte">')}
-          ${field('Detalles', '<textarea name="mensaje" rows="3" class="f-in resize-none" placeholder="Horario, estilo, lo que imaginas"></textarea>', 'sm:col-span-2')}
-        </div>
-        <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Elige la fecha y escribe tu nombre.</p>
-        <button class="nm-pri mt-6 w-full px-6 py-4 text-[15px]">Enviar por WhatsApp</button>
-      </form>
-    </div>`;
 function renderExtra() {
   const box = $('#extra');
   box.innerHTML = ''; // los formularios viven solo en Cotizar
 }
-const COT_BG = { cat: 'var(--g-crema)', evt: 'var(--g-hueso)' };
-let cotShown = null;
-function renderCotizar(sub) {
-  const res = sub === 'reservar'; const key = res ? 'evt' : 'cat';
-  const bg = COT_BG[key];
-  document.body.style.backgroundColor = bg; document.body.style.setProperty('--g-neu-bg', bg);
-  [['tabCot', !res], ['tabRes', res]].forEach(([id, on]) => { const t = $('#' + id); t.className = `nm-btn px-5 py-3 text-sm${on ? '' : ' !shadow-none'}`; t.setAttribute('aria-selected', String(on)); });
-  const box = $('#cotBox');
-  if (cotShown === key && box.innerHTML) return;
-  const side = $('#cotSide');
-  const put = () => {
-    box.innerHTML = res ? formEvento() : formCatering();
-    side.innerHTML = box.firstElementChild.firstElementChild.innerHTML; // título e «Ideal para» del formulario
-    requestAnimationFrame(() => { box.classList.remove('is-out'); side.classList.remove('is-out-side'); });
-  };
-  if (cotShown === null || !box.innerHTML) put(); else { box.classList.add('is-out'); side.classList.add('is-out-side'); setTimeout(put, 220); }
-  cotShown = key;
-}
-// Las pestañas cambian el formulario sin mover la página
-document.addEventListener('click', (e) => {
-  const t = e.target.closest('#tabCot, #tabRes'); if (!t) return;
-  e.preventDefault();
-  const res = t.id === 'tabRes';
-  history.replaceState(null, '', res ? '#cotizar/reservar' : '#cotizar');
-  renderCotizar(res ? 'reservar' : '');
-});
-
 /* ---------- Secciones: cada botón abre su propia vista con su fondo ---------- */
-const VIEW_BG = { inicio: '#F6F1E7', cotizar: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#ECB23A', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#EFE3CF' };
-const TITLES = { inicio: 'Gurú Catering', cotizar: 'Cotizar · Gurú Catering', nosotros: 'Nosotros · Gurú Catering', contacto: 'Contacto · Gurú Catering' };
+const VIEW_BG = { inicio: '#F6F1E7', catering: '#F2EEE3', grill: '#242424', fastfood: '#ECB23A', light: '#F1F0E6', eventos: '#FBF8F1', nosotros: '#F6F1E7', contacto: '#EFE3CF' };
+const TITLES = { inicio: 'Gurú Catering', nosotros: 'Nosotros · Gurú Catering', contacto: 'Contacto · Gurú Catering' };
 function route() {
   let [v, sub] = location.hash.slice(1).split('/');
   if (!v) v = 'inicio';
+  // Cotizar vive dentro de Contacto (los enlaces viejos #cotizar siguen funcionando)
+  if (v === 'cotizar') { sub = sub === 'reservar' ? 'evento' : 'cotizar'; history.replaceState(null, '', `#contacto/${sub}`); v = 'contacto'; }
+  if (v === 'contacto') { setTema(sub === 'evento' ? 'evento' : sub === 'cotizar' ? 'catering' : null); sub = ''; document.querySelectorAll('#cForm .f-ok, #cForm .f-err').forEach((x) => x.classList.add('hidden')); }
   if (!VIEW_BG[v]) { const el = document.getElementById(v); sub = el ? v : ''; v = el && el.closest('[data-view]') ? el.closest('[data-view]').dataset.view : 'inicio'; }
   const isDiv = DIVS.some((d) => d.id === v);
   document.querySelectorAll('[data-view]').forEach((sec) => { sec.hidden = !(sec.dataset.view === v || (isDiv && sec.dataset.view === 'division')); });
@@ -632,7 +569,6 @@ function route() {
   document.body.style.backgroundColor = VIEW_BG[v]; document.body.style.setProperty('--g-neu-bg', VIEW_BG[v]);
   document.body.dataset.page = v;
   if (isDiv) { current = v; renderTabs(); renderPanel(true); renderExtra(); }
-  if (v === 'cotizar') { renderCotizar(sub); sub = ''; } else { cotShown = null; }
   const d = DIVS.find((x) => x.id === v);
   document.title = d ? `Gurú ${d.name}` : TITLES[v];
   document.querySelectorAll('[data-nav]').forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === v || (a.dataset.nav === 'divisiones' && isDiv))));
@@ -646,6 +582,17 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 function select(id) { location.hash = id; }
+
+/* Contacto y cotización en un solo formulario: según lo que elijas aparecen los datos que hacen falta */
+const TEMAS = [['catering', 'Cotizar catering para mi empresa'], ['evento', 'Cotizar un evento'], ['grill', 'Gurú Grill'], ['fastfood', 'Gurú Fast Food'], ['light', 'Gurú Light'], ['otro', 'Otro tema']];
+const TEMA_MSG = { catering: 'Turnos, dietas especiales, lo que debamos saber', evento: 'Horario, estilo, lo que imaginas', otro: 'Cuéntanos en pocas palabras' };
+function setTema(k) {
+  const sel = document.getElementById('cLinea'); if (!sel) return;
+  if (k) sel.value = k; k = sel.value;
+  document.getElementById('cCat').hidden = k !== 'catering';
+  document.getElementById('cEvt').hidden = k !== 'evento';
+  document.getElementById('cMsg').placeholder = TEMA_MSG[k] || 'Cuéntanos qué te gustaría pedir';
+}
 
 /* Guarda el mensaje de Contacto en la base (clave pública; la base solo deja insertar por esta función) */
 const SB_WEB = { url: 'https://yvyddztxkwkgsgiggubv.supabase.co', key: 'sb_publishable_hY3uTzhhY0qDYAkIjskJcw_Fmsd1fNs' };
@@ -663,16 +610,21 @@ document.addEventListener('submit', (e) => {
   const err = form.querySelector('.f-err');
   const okMsg = form.querySelector('.f-ok'); if (okMsg) okMsg.classList.add('hidden');
   const correoOk = kind !== 'contacto' || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(g('correo'));
-  const ok = kind === 'catering' ? g('empresa') && g('nombre') : kind === 'evento' ? g('fecha') && g('nombre') : g('nombre') && correoOk;
-  if (!ok) { err.textContent = kind === 'contacto' && g('nombre') ? 'Revisa tu correo para continuar.' : kind === 'contacto' ? 'Escribe tu nombre y tu correo para continuar.' : err.textContent; err.classList.remove('hidden'); return; }
+  const tema = kind === 'contacto' ? form.linea.value : '';
+  const falta = kind !== 'contacto' ? '' : !g('nombre') || !g('correo') ? 'Escribe tu nombre y tu correo para continuar.' : !correoOk ? 'Revisa tu correo para continuar.'
+    : tema === 'catering' && !g('empresa') ? 'Escribe el nombre de la empresa.' : tema === 'evento' && !g('fecha') ? 'Elige la fecha del evento.' : '';
+  if (falta) { err.textContent = falta; err.classList.remove('hidden'); return; }
+  const fechaBo = (x) => (x ? new Date(x + 'T12:00').toLocaleDateString('es-BO', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  const detalle = tema === 'catering' ? [`Empresa: ${g('empresa')}`, g('personas') && `Trabajadores: ${g('personas')}`, g('lugar') && `Entrega en: ${g('lugar')}`, g('hora') && `Hora de entrega: ${g('hora')}`, g('inicio') && `Desde: ${fechaBo(g('inicio'))}`]
+    : tema === 'evento' ? [`Fecha: ${fechaBo(g('fecha'))}`, `Evento: ${g('tipo')}`, g('invitados') && `Invitados: ${g('invitados')}`, g('lugar_evt') && `Lugar: ${g('lugar_evt')}`] : [];
   err.classList.add('hidden');
   /* Contacto: el mensaje queda guardado con el correo, vaya o no por WhatsApp */
   if (kind === 'contacto') {
     const via = e.submitter?.value === 'correo' ? 'correo' : 'whatsapp';
-    const envio = guardarContacto({ p_nombre: g('nombre'), p_correo: g('correo'), p_tel: g('tel') || null, p_tema: form.linea.selectedOptions[0].textContent, p_mensaje: g('mensaje') || null, p_via: via });
+    const envio = guardarContacto({ p_nombre: g('nombre'), p_correo: g('correo'), p_tel: g('tel') || null, p_tema: form.linea.selectedOptions[0].textContent, p_mensaje: [...detalle, g('mensaje')].filter(Boolean).join('\n') || null, p_via: via });
     if (via === 'correo') {
       const btns = form.querySelectorAll('button'); btns.forEach((b) => { b.disabled = true; });
-      envio.then(() => { okMsg.textContent = `Listo, ${g('nombre').split(' ')[0]}. Te escribiremos a ${g('correo')}.`; okMsg.classList.remove('hidden'); form.reset(); })
+      envio.then(() => { okMsg.textContent = `Listo, ${g('nombre').split(' ')[0]}. Te escribiremos a ${g('correo')}.`; okMsg.classList.remove('hidden'); const t0 = form.linea.value; form.reset(); setTema(t0); })
         .catch((x) => { err.textContent = x.message || 'No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.'; err.classList.remove('hidden'); })
         .finally(() => btns.forEach((b) => { b.disabled = false; }));
       return;
@@ -682,14 +634,16 @@ document.addEventListener('submit', (e) => {
   let lines = [];
   if (kind === 'catering') lines = ['Hola Gurú, quiero contratar catering empresarial.', `Empresa: ${g('empresa')}`, `Contacto: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('personas') && `Trabajadores: ${g('personas')}`, g('lugar') && `Entrega en: ${g('lugar')}`, g('hora') && `Hora de entrega: ${g('hora')}`, g('inicio') && `Desde: ${g('inicio')}`, g('mensaje') && `Comentarios: ${g('mensaje')}`];
   else if (kind === 'evento') lines = ['Hola Gurú Eventos, quiero guardar una fecha.', `Fecha: ${g('fecha')}`, `Evento: ${g('tipo')}`, g('personas') && `Invitados: ${g('personas')}`, g('lugar') && `Lugar: ${g('lugar')}`, `Nombre: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Detalles: ${g('mensaje')}`];
-  else lines = [`Hola Gurú, escribo por: ${form.linea.selectedOptions[0].textContent}.`, `Nombre: ${g('nombre')}`, g('correo') && `Correo: ${g('correo')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Mensaje: ${g('mensaje')}`];
+  else lines = [tema === 'catering' ? 'Hola Gurú, quiero cotizar catering para mi empresa.' : tema === 'evento' ? 'Hola Gurú Eventos, quiero cotizar un evento.' : `Hola Gurú, escribo por: ${form.linea.selectedOptions[0].textContent}.`, `Nombre: ${g('nombre')}`, g('correo') && `Correo: ${g('correo')}`, g('tel') && `Teléfono: ${g('tel')}`, ...detalle, g('mensaje') && `Mensaje: ${g('mensaje')}`];
   window.open(waLink(lines.filter(Boolean).join('\n')), '_blank', 'noopener');
-  form.reset();
+  const t0 = form.linea?.value; form.reset(); if (t0) setTema(t0);
 });
 
 /* ---------- Inicio ---------- */
 renderNav(); renderBento();
-$('#cLinea').innerHTML = '<option>Catering empresarial</option>' + DIVS.filter((d) => d.id !== 'catering').map((d) => `<option>Gurú ${d.name}</option>`).join('') + '<option>Otro tema</option>';
+$('#cLinea').innerHTML = TEMAS.map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
+$('#cLinea').addEventListener('change', () => setTema($('#cLinea').value));
+setTema('catering');
 $('#cWa').href = waLink('Hola Gurú, quisiera más información.'); $('#cWa').textContent = CONTACTO.whatsappTexto;
 $('#cMail').href = `mailto:${CONTACTO.email}`; $('#cMail').textContent = CONTACTO.email; $('#cCity').textContent = CONTACTO.ciudad;
 route();

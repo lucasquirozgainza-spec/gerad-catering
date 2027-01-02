@@ -16,8 +16,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202701021300">
-<link rel="stylesheet" href="assets/web/web.css?v=202701021300">
+<link rel="stylesheet" href="assets/tokens.css?v=202701021308">
+<link rel="stylesheet" href="assets/web/web.css?v=202701021308">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -336,7 +336,7 @@
     </div>
 
     <div class="ml-auto flex items-center gap-2 lg:ml-3">
-      <a href="#cotizar" class="nm-pri nm-cta hidden px-6 py-3 text-sm sm:inline-flex">Cotizar</a>
+      <a href="#contacto/cotizar" class="nm-pri nm-cta hidden px-6 py-3 text-sm sm:inline-flex">Cotizar</a>
       <button type="button" id="mobBtn" class="nm-btn h-11 w-11 lg:hidden" aria-expanded="false" aria-controls="mobMenu" aria-label="Abrir menú">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       </button>
@@ -351,7 +351,7 @@
       <a href="#contacto" data-close-mob class="nav-l w-full px-4 py-3.5 text-[15px]">Contacto</a>
     </div>
     <div class="mt-5 grid">
-      <a href="#cotizar" data-close-mob class="nm-pri nm-cta px-4 py-3.5 text-sm">Cotizar</a>
+      <a href="#contacto/cotizar" data-close-mob class="nm-pri nm-cta px-4 py-3.5 text-sm">Cotizar</a>
     </div>
   </div>
 </header>
@@ -368,7 +368,7 @@
       </p>
       <div class="reveal mt-9 flex flex-wrap gap-3">
         <a href="#divisiones" class="nm-pri px-7 py-4 text-[15px]">Ver nuestras cocinas</a>
-        <a href="#cotizar" class="nm-btn px-7 py-4 text-[15px]">Cotizar ahora</a>
+        <a href="#contacto/cotizar" class="nm-btn px-7 py-4 text-[15px]">Cotizar ahora</a>
       </div>
     </div>
 
@@ -472,45 +472,39 @@
   </div>
 </section>
 
-<!-- ============ COTIZAR Y RESERVAR ============ -->
-<section id="v-cotizar" data-view="cotizar" hidden class="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
-  <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
-    <div class="lg:col-span-5 lg:pt-6">
-      <h1 class="ttl text-[44px] text-bosque sm:text-[56px]">¿Qué quieres cotizar?</h1>
-      <div class="nm-in mt-8 inline-flex gap-1 p-1.5" style="border-radius:var(--g-r-cta)" role="tablist" aria-label="Tipo de solicitud">
-        <a href="#cotizar" id="tabCot" role="tab" class="nav-l px-5 py-3">Catering empresarial</a>
-        <a href="#cotizar/reservar" id="tabRes" role="tab" class="nav-l px-5 py-3">Catering para eventos</a>
-      </div>
-      <div id="cotSide" class="cot-side mt-10 border-t pt-8" data-line></div>
-    </div>
-    <div id="cotBox" class="lg:col-span-7"></div>
-  </div>
-</section>
-
 <!-- ============ CONTACTO ============ -->
 <section id="v-contacto" data-view="contacto" hidden>
   <div class="mx-auto grid max-w-7xl items-start gap-14 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-28">
     <div class="lg:col-span-5">
       <h1 class="ttl text-[56px] text-bosque sm:text-[76px]">Hablemos.</h1>
-      <p class="mt-6 max-w-md text-[17px] leading-relaxed text-tinta-2">Cuéntanos qué necesitas: el almuerzo diario de tu equipo, un pedido grande o un evento. Te respondemos con una propuesta.</p>
+      <p class="mt-6 max-w-md text-[17px] leading-relaxed text-tinta-2">Escríbenos o pide tu cotización: el almuerzo diario de tu equipo, un evento o un pedido grande. Te respondemos con una propuesta.</p>
       <dl class="mt-12 grid gap-6 border-t border-linea pt-8 text-[15px]">
         <div class="grid grid-cols-[96px_1fr] items-baseline"><dt class="text-tinta-2">WhatsApp</dt><dd><a id="cWa" target="_blank" rel="noopener" class="font-semibold text-bosque hover:underline"></a></dd></div>
         <div class="grid grid-cols-[96px_1fr] items-baseline"><dt class="text-tinta-2">Correo</dt><dd><a id="cMail" class="font-semibold text-bosque hover:underline"></a></dd></div>
         <div class="grid grid-cols-[96px_1fr] items-baseline"><dt class="text-tinta-2">Ciudad</dt><dd id="cCity" class="font-semibold text-bosque"></dd></div>
       </dl>
-      <div class="mt-10 grid gap-3 text-[15px]">
-        <a href="#cotizar" class="font-semibold text-bosque underline decoration-oro/50 underline-offset-4 hover:decoration-oro">¿Para tu empresa? Cotizar catering empresarial</a>
-        <a href="#cotizar/reservar" class="font-semibold text-bosque underline decoration-oro/50 underline-offset-4 hover:decoration-oro">¿Tienes un evento? Reservar una fecha</a>
-      </div>
     </div>
     <form id="cForm" class="nm p-7 sm:p-10 lg:col-span-7" novalidate>
-      <h2 class="ttl text-[32px] text-bosque">Escríbenos</h2>
+      <h2 class="ttl text-[32px] text-bosque">Escríbenos o cotiza</h2>
       <div class="mt-6 grid gap-5 sm:grid-cols-2">
         <label class="f-lbl">Nombre<input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre"></label>
         <label class="f-lbl">Correo<input name="correo" type="email" required autocomplete="email" inputmode="email" class="f-in" placeholder="Para responderte"></label>
         <label class="f-lbl">Teléfono<input name="tel" type="tel" autocomplete="tel" class="f-in" placeholder="Opcional"></label>
-        <label class="f-lbl">¿Sobre qué nos escribes?<select name="linea" id="cLinea" class="f-in"></select></label>
-        <label class="f-lbl sm:col-span-2">Mensaje<textarea name="mensaje" rows="5" class="f-in resize-none" placeholder="Cuéntanos en pocas palabras"></textarea></label>
+        <label class="f-lbl">¿Qué necesitas?<select name="linea" id="cLinea" class="f-in"></select></label>
+        <div id="cCat" class="c-extra grid gap-5 sm:col-span-2 sm:grid-cols-2" hidden>
+          <label class="f-lbl">Empresa<input name="empresa" autocomplete="organization" class="f-in" placeholder="Nombre de la empresa"></label>
+          <label class="f-lbl">Cantidad de trabajadores<input name="personas" type="number" min="1" inputmode="numeric" class="f-in" placeholder="Aproximado"></label>
+          <label class="f-lbl sm:col-span-2">Zona o dirección de entrega<input name="lugar" class="f-in" placeholder="Barrio, avenida o edificio"></label>
+          <label class="f-lbl">Hora de entrega<input name="hora" type="time" class="f-in" value="12:30"></label>
+          <label class="f-lbl">Desde cuándo<input name="inicio" type="date" class="f-in"></label>
+        </div>
+        <div id="cEvt" class="c-extra grid gap-5 sm:col-span-2 sm:grid-cols-2" hidden>
+          <label class="f-lbl">Fecha del evento<input name="fecha" type="date" class="f-in"></label>
+          <label class="f-lbl">Tipo de evento<select name="tipo" class="f-in"><option>Matrimonio</option><option>Aniversario</option><option>Cumpleaños</option><option>Evento corporativo</option><option>Coffee break</option><option>Otro</option></select></label>
+          <label class="f-lbl">Cantidad de invitados<input name="invitados" type="number" min="1" inputmode="numeric" class="f-in" placeholder="Aproximado"></label>
+          <label class="f-lbl">Lugar<input name="lugar_evt" class="f-in" placeholder="Salón, casa, empresa"></label>
+        </div>
+        <label class="f-lbl sm:col-span-2">Mensaje<textarea name="mensaje" id="cMsg" rows="4" class="f-in resize-none" placeholder="Cuéntanos en pocas palabras"></textarea></label>
       </div>
       <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Escribe tu nombre para continuar.</p>
       <p class="f-ok mt-4 hidden text-[15px] font-semibold text-bosque" role="status"></p>
@@ -601,6 +595,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202701021300"></script>
+<script src="assets/web/sitio.js?v=202701021308"></script>
 </body>
 </html>
