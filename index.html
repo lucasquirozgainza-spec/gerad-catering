@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202701021142">
-<link rel="stylesheet" href="assets/web/web.css?v=202701021142">
+<link rel="stylesheet" href="assets/tokens.css?v=202701021143">
+<link rel="stylesheet" href="assets/web/web.css?v=202701021143">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -296,6 +296,8 @@
     .nos-hero::before { background: linear-gradient(180deg, rgba(21, 49, 33, 0) 180px, #153121 340px); }
     .nos-hero__txt { margin-top: -70px; padding: 0 1.25rem 56px; }
   }
+  .eq-foto, .nos-hero__img, .mo-i img { transition: opacity .35s ease; }
+  img.cargando { opacity: 0; }
 </style>
 </head>
 <body>
@@ -404,7 +406,7 @@
 <section id="v-nosotros" data-view="nosotros" hidden class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
   <!-- La foto del equipo de fondo, con la historia encima -->
   <div class="nos-hero">
-    <img src="assets/web/equipo-guru.jpg" alt="El equipo de Gurú reunido en la mesa" class="nos-hero__img" width="1400" height="1050" decoding="async" fetchpriority="high">
+    <img src="assets/web/equipo-guru.webp" alt="El equipo de Gurú reunido en la mesa" class="nos-hero__img" width="1400" height="1050" decoding="async" fetchpriority="high">
     <div class="nos-hero__txt reveal">
       <h2 class="ttl text-[40px] sm:text-[56px]">Una cocina que empezó en la oficina.</h2>
       <p class="mt-6">Gurú nació con una tarea concreta: que los equipos de trabajo almuercen bien todos los días, sin perder tiempo. Cocinar para empresas exige puntualidad, variedad y calidad constante, todos los días.</p>
@@ -420,7 +422,7 @@
     </div>
     <div class="eq-grid">
       <figure class="eq-p reveal">
-        <img src="assets/web/gerardo-pedraza.webp" alt="Gerardo Pedraza, chef fundador de Gurú" class="eq-foto" loading="lazy" decoding="async">
+        <img src="assets/web/equipo-gerardo.webp" alt="Gerardo Pedraza, chef fundador de Gurú" class="eq-foto" width="560" height="851" decoding="async">
         <figcaption><span class="eq-n">Gerardo Pedraza</span><span class="eq-r">Chef fundador</span></figcaption>
       </figure>
       <figure class="eq-p reveal">
@@ -579,6 +581,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202701021142"></script>
+<script src="assets/web/sitio.js?v=202701021143"></script>
 </body>
 </html>

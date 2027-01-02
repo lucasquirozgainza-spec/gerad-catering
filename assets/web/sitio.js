@@ -674,3 +674,19 @@ $('#footCity').textContent = CONTACTO.ciudad;
 $('#footIg').href = CONTACTO.instagram; $('#footFb').href = CONTACTO.facebook; $('#footTk').href = CONTACTO.tiktok;
 const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold: .12 }) : null;
 document.querySelectorAll('.reveal').forEach((el) => (io ? io.observe(el) : el.classList.add('is-in')));
+
+/* Fotos de Nosotros: se bajan en segundo plano apenas la web termina de cargar,
+   y cada una aparece entera con un fundido (nunca a pedazos) */
+(() => {
+  const imgs = () => [...document.querySelectorAll('#v-nosotros img')];
+  imgs().forEach((im) => {
+    if (im.complete && im.naturalWidth) return;
+    im.classList.add('cargando');
+    const ok = () => im.classList.remove('cargando');
+    im.addEventListener('load', ok, { once: true });
+    im.addEventListener('error', ok, { once: true });
+  });
+  const pre = () => imgs().forEach((im) => { im.loading = 'eager'; const x = new Image(); x.decoding = 'async'; x.src = im.currentSrc || im.src; });
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+  if (document.readyState === 'complete') idle(pre); else window.addEventListener('load', () => idle(pre), { once: true });
+})();
