@@ -16,6 +16,7 @@
 
   /* ---------- Iconos (trazo simple, 24px) ---------- */
   const P = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     bars: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
     wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="17" height="11" rx="2"/><path d="M16 13.5h2"/>',
     box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
@@ -91,7 +92,7 @@
   };
 
   /* Marca: logotipo manuscrito GERAD + «CATERING» */
-  const logo = (href = '#menu') => `<a class="logo-mark" href="${href}" aria-label="Gurú Catering"><img src="assets/logo-guru.png?v=202701021219" alt="Gurú"><small>Catering</small></a>`;
+  const logo = (href = '#menu') => `<a class="logo-mark" href="${href}" aria-label="Gurú Catering"><img src="assets/logo-guru.png?v=202701021230" alt="Gurú"><small>Catering</small></a>`;
   /* Configuración del negocio: se edita en el panel (Configuración) y el portal la usa al instante */
   const CONFIG = {
     deadline: '10:30',
@@ -282,6 +283,7 @@
         LIVE.recAdmin = rec.map((r) => ({ ...r, who: pf[r.usuario_id] ? fullName(pf[r.usuario_id]) : 'Cliente', cid: pf[r.usuario_id]?.empresa_id, img: urls[r.archivo] || '', saldo: LIVE.wallet[pf[r.usuario_id]?.email] || 0 }));
         const docs = must(await SB.from('documentos').select('clave, datos'));
         LIVE.recon = docs.find((d) => d.clave === 'conciliacion')?.datos || null;
+        try { LIVE.contactos = must(await SB.from('contactos').select('*').order('creado', { ascending: false }).limit(300)); } catch (e) { console.warn('contactos', e); LIVE.contactos = []; }
         window.__geradInvDoc = docs.find((d) => d.clave === 'inventario')?.datos || null;
       }
       await signPrivate();
@@ -948,7 +950,7 @@
     document.title = 'Gurú Catering · Cocina';
     const ok = state.session === 'admin';
     if (!ok) { state.after = 'cocina'; setTimeout(() => go('admin'), 0); return ''; } // entra con la misma cuenta de administración
-    if (TODAY < 0 || TODAY > 4) return `<div class="kds kds--login"><div class="kds-login"><img src="assets/logo-guru-marfil.png?v=202701021219" alt="Gurú"><h1>Hoy no hay servicio</h1><p>La pantalla muestra los pedidos de lunes a viernes.</p></div></div>`;
+    if (TODAY < 0 || TODAY > 4) return `<div class="kds kds--login"><div class="kds-login"><img src="assets/logo-guru-marfil.png?v=202701021230" alt="Gurú"><h1>Hoy no hay servicio</h1><p>La pantalla muestra los pedidos de lunes a viernes.</p></div></div>`;
     const KV = kdsVista(), day = KV.day; // desde la apertura (14:00) la cocina ya muestra los pedidos de mañana
     const L = prodFor(day), Sw = prodFor(day, true);
     const all = [...L, ...Sw];
@@ -980,7 +982,7 @@
       return `<aside class="kevt" data-act="evt-hoja" data-i="${(CONFIG.eventos || []).indexOf(e)}" role="button" tabindex="0" aria-label="Próximo evento: ${esc(e.nombre)}. Tocar para ver qué hay que preparar"><b>${d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : `${d} días`}</b><span>${d > 1 ? 'faltan para ' : ''}<strong>${esc(e.nombre)}</strong></span>${more ? `<small>y ${more} ${more === 1 ? 'evento' : 'eventos'} más</small>` : ''}</aside>`; })();
     return `<div class="kds">
       <header class="kds__head">
-        <div class="kds__brand"><img src="assets/logo-guru.png?v=202701021219" alt="Gurú" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}${day !== TODAY ? ' · mañana' : ''}</span></div></div>
+        <div class="kds__brand"><img src="assets/logo-guru.png?v=202701021230" alt="Gurú" class="kds__logo"><div class="kds__day"><b>Cocina</b><span>${esc(dayLong(day).replace(/^./, (c) => c.toUpperCase()))}${day !== TODAY ? ' · mañana' : ''}</span></div></div>
         <div class="kds__cd" id="kdsCd" data-fin="${KV.fin}" data-modo="${KV.modo}">${kdsCdHtml(KV.fin, KV.modo)}</div>
         <div class="kds__end"><div class="kds__live"><i></i><b>En vivo</b> <span id="kdsClock">${new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span></div>
         <div class="kds__tools"><button class="icon-btn" data-act="kds-sound" aria-pressed="${state.kdsSound !== false}" title="${state.kdsSound !== false ? 'Sonido activado' : 'Activar sonido de aviso'}">${ico(state.kdsSound !== false ? 'check' : 'info')}<span>${state.kdsSound ? 'Sonido' : 'Sin sonido'}</span></button><button class="icon-btn" data-act="kds-full" title="Pantalla completa">${ico('eye')}<span>Pantalla completa</span></button></div></div>
@@ -1047,10 +1049,10 @@
   const aShell = (route, html) => {
     const nav = [
       ['admin-dashboard', 'Dashboard', 'chart'], ['admin-produccion', 'Producción', 'pot'], ['admin-pedidos', 'Pedidos', 'list'],
-      ['admin-comprobantes', 'Comprobantes', 'receipt'], ['admin-empresas', 'Empresas', 'building'], ['admin-menus', 'Menús', 'book'], ['admin-eventos', 'Eventos', 'cal'],
+      ['admin-comprobantes', 'Comprobantes', 'receipt'], ['admin-empresas', 'Empresas', 'building'], ['admin-menus', 'Menús', 'book'], ['admin-eventos', 'Eventos', 'cal'], ['admin-mensajes', 'Mensajes', 'mail'],
     ];
     const rc = reviewCount();
-    const TIT = { 'admin-dashboard': 'Dashboard', 'admin-produccion': 'Producción', 'admin-pedidos': 'Pedidos', 'admin-comprobantes': 'Comprobantes', 'admin-empresas': 'Empresas', 'admin-trabajadores': 'Empresas', 'admin-menus': 'Menús', 'admin-eventos': 'Eventos', 'admin-finanzas': 'Finanzas', 'admin-inventario': 'Inventario', 'admin-config': 'Configuración' };
+    const TIT = { 'admin-dashboard': 'Dashboard', 'admin-produccion': 'Producción', 'admin-pedidos': 'Pedidos', 'admin-comprobantes': 'Comprobantes', 'admin-empresas': 'Empresas', 'admin-trabajadores': 'Empresas', 'admin-menus': 'Menús', 'admin-eventos': 'Eventos', 'admin-mensajes': 'Mensajes de la web', 'admin-finanzas': 'Finanzas', 'admin-inventario': 'Inventario', 'admin-config': 'Configuración' };
     /* En el celular: barra con las tres rayas y el menú lateral que se despliega */
     const mbar = (home) => `<header class="a-mbar"><button class="icon-btn a-burger" data-act="a-menu" aria-label="Abrir menú" aria-controls="aSide" aria-expanded="false">${ico('bars')}</button>${logo().replace('href="#inicio"', `href="#${home}"`)}<span class="a-mbar__t">${esc(TIT[route] || '')}</span></header><div class="a-scrim" data-act="a-menu-close" aria-hidden="true"></div>`;
     const finNav = `<a href="#admin-finanzas"${route === 'admin-finanzas' ? ' aria-current="page"' : ''}>${ico('wallet')}Finanzas${window.GeradFin?.badge() ? `<span class="badge">${window.GeradFin.badge()}</span>` : ''}</a>`;
@@ -1071,7 +1073,7 @@
           <span class="a-nav__lbl">Operación del día</span>
           ${nav.slice(0, 4).map(([r, t, i]) => `<a href="#${r}"${r === route ? ' aria-current="page"' : ''}>${ico(i)}${t}${r === 'admin-comprobantes' && rc ? `<span class="badge">${rc}</span>` : ''}${r === 'admin-pedidos' && LIVE.claims.some((c) => c.status === 'abierto') ? `<span class="badge">${LIVE.claims.filter((c) => c.status === 'abierto').length}</span>` : ''}</a>`).join('')}
           <span class="a-nav__lbl">Gestión</span>
-          ${nav.slice(4).map(([r, t, i]) => `<a href="#${r}"${r === route || (r === 'admin-empresas' && route === 'admin-trabajadores') ? ' aria-current="page"' : ''}>${ico(i)}${t}</a>`).join('')}
+          ${nav.slice(4).map(([r, t, i]) => `<a href="#${r}"${r === route || (r === 'admin-empresas' && route === 'admin-trabajadores') ? ' aria-current="page"' : ''}>${ico(i)}${t}${r === 'admin-mensajes' && (LIVE.contactos || []).some((c) => !c.visto) ? `<span class="badge">${LIVE.contactos.filter((c) => !c.visto).length}</span>` : ''}</a>`).join('')}
           <span class="a-nav__lbl">Finanzas</span>
           ${finNav}
           <span class="a-nav__lbl">Almacén</span>
@@ -1353,6 +1355,34 @@
     </div>`;
   };
 
+  /* Admin · Mensajes que llegan del formulario de Contacto de la web (con el correo de cada persona) */
+  const MSG_TABS = [['nuevo', 'Nuevos'], ['visto', 'Vistos']];
+  const vMensajes = () => {
+    const all = LIVE.contactos || [], f = state.msgTab || 'nuevo';
+    const pool = all.filter((c) => (f === 'visto') === !!c.visto);
+    if (!pool.find((c) => c.id === state.msgSel)) state.msgSel = pool[0]?.id || null;
+    const c = all.find((x) => x.id === state.msgSel);
+    const cuando = (t) => new Date(t).toLocaleString('es-BO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const wa = (t) => `https://wa.me/${String(t).replace(/\D/g, '').replace(/^(?!591)(\d{8})$/, '591$1')}`;
+    const detail = c ? `<div class="card rv__detail msg-detail"><div class="rv__info">
+        <div class="who"><span class="avatar">${esc(initials(c.nombre))}</span><span><b style="font-size:17px">${esc(c.nombre)}</b><small>${esc(c.tema || 'Sin tema')} · ${cuando(c.creado)}</small></span></div>
+        <div class="kv msg-kv" style="padding:0">
+          <div><span>Correo</span><b><a href="mailto:${esc(c.correo)}">${esc(c.correo)}</a></b></div>
+          <div><span>Teléfono</span><b>${c.tel ? `<a href="${wa(c.tel)}" target="_blank" rel="noopener">${esc(c.tel)}</a>` : 'No dejó'}</b></div>
+          <div><span>Quiere respuesta por</span><b>${c.via === 'correo' ? 'Correo' : 'WhatsApp'}</b></div>
+        </div>
+        <p style="white-space:pre-wrap;line-height:1.6;margin:0">${c.mensaje ? esc(c.mensaje) : '<span class="muted">No escribió mensaje.</span>'}</p>
+        <div class="rv__actions"><a class="btn" href="mailto:${esc(c.correo)}?subject=${encodeURIComponent('Gurú Catering · ' + (c.tema || 'Tu mensaje'))}">${ico('mail')} Responder por correo</a><button class="btn btn--ghost" data-act="msg-visto" data-id="${c.id}" data-v="${c.visto ? '0' : '1'}">${ico(c.visto ? 'history' : 'check')} ${c.visto ? 'Volver a nuevos' : 'Marcar como visto'}</button></div>
+      </div></div>`
+      : `<div class="card empty"><span class="empty__ico">${ico('mail')}</span><h2 class="h3">Nada en esta lista</h2><p class="muted">Los mensajes del formulario de Contacto de la web llegan aquí.</p></div>`;
+    return `
+    ${aTop('Gestión', 'Mensajes de la web', `<div class="seg" role="group" aria-label="Filtro">${MSG_TABS.map(([k, t]) => `<button data-act="msg-tab" data-v="${k}" aria-pressed="${k === f}">${t} · ${all.filter((x) => (k === 'visto') === !!x.visto).length}</button>`).join('')}</div>`)}
+    <div class="rv">
+      <div class="rv__list" role="listbox" aria-label="Mensajes">${pool.length ? pool.map((x) => `<button class="rv__item" role="option" data-act="msg-sel" data-id="${x.id}" aria-selected="${x.id === state.msgSel}"><b>${esc(x.nombre)}</b><span class="muted">${cuando(x.creado)}</span><small class="muted" style="grid-column:1/-1">${esc(x.correo)}</small></button>`).join('') : ''}</div>
+      ${detail}
+    </div>`;
+  };
+
   /* Admin 5 · Empresas: cada empresa tiene adentro a sus trabajadores */
   const filteredWorkers = () => {
     const q = state.w.q.trim().toLowerCase();
@@ -1525,7 +1555,7 @@
     if (pdfBusy) return; pdfBusy = true;
     toast('Preparando la hoja de cocina…', 'download');
     try {
-      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021219');
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021230');
       const day = state.prodDay ?? SDAY(); const L = prodFor(day), S = prodFor(day, true); const cos = cosIn([...L, ...S]);
       const doc = new jsPDF({ unit: 'mm', format: 'a4' });
       let y = pdfHead(doc, logo, 'Hoja de cocina', `${cap(dayLong(day))} · cierre de pedidos ${CONFIG.deadline}`);
@@ -1558,7 +1588,7 @@
     try {
       const day = state.prodDay ?? SDAY(); const L = prodFor(day), S = prodFor(day, true); const cos = cosIn([...L, ...S]);
       if (!cos.length) { toast('No hay pedidos para ese día', 'info'); pdfBusy = false; return; }
-      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021219');
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021230');
       const doc = new jsPDF({ unit: 'mm', format: 'a4' }); const W = doc.internal.pageSize.getWidth();
       cos.forEach((c, i) => {
         if (i) doc.addPage();
@@ -1614,7 +1644,7 @@
     if (pdfBusy) return; pdfBusy = true;
     toast('Preparando el PDF de pedidos…', 'download');
     try {
-      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021219');
+      const jsPDF = await libsPDF(); const logo = await imgData('assets/logo-guru.png?v=202701021230');
       const list = filteredOrders();
       const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
       const f = state.f || {}; const dayTxt = f.day !== undefined && f.day !== '' ? cap(dayLong(+f.day)) : 'Toda la semana';
@@ -1793,7 +1823,7 @@
     'admin-dashboard': () => aShell('admin-dashboard', vDash()), 'admin-produccion': () => aShell('admin-produccion', vProd()),
     'admin-pedidos': () => aShell('admin-pedidos', vPedidos()), 'admin-comprobantes': () => aShell('admin-comprobantes', vComprobantes()),
     'admin-empresas': () => aShell('admin-empresas', vEmpresas()), 'admin-trabajadores': () => aShell('admin-empresas', vEmpresas()),
-    'admin-menus': () => aShell('admin-menus', vMenus()), 'admin-config': () => aShell('admin-config', vConfig()), 'admin-eventos': () => aShell('admin-eventos', vEventos()),
+    'admin-menus': () => aShell('admin-menus', vMenus()), 'admin-config': () => aShell('admin-config', vConfig()), 'admin-eventos': () => aShell('admin-eventos', vEventos()), 'admin-mensajes': () => aShell('admin-mensajes', vMensajes()),
     'admin-inventario': () => aShell('admin-inventario', vInventario()),
     'admin-finanzas': () => aShell('admin-finanzas', window.GeradFin ? window.GeradFin.view() : '<p class="muted">Cargando finanzas…</p>'),
   };
@@ -2143,6 +2173,14 @@
       case 'ped-tab': state.pedTab = el.dataset.v; render(true); break;
       case 'cb-tab': state.cbTab = el.dataset.v; render(true); break;
       case 'rec-tab': state.recTab = el.dataset.v; state.recSel = null; render(true); break;
+      case 'msg-tab': state.msgTab = el.dataset.v; state.msgSel = null; render(true); break;
+      case 'msg-sel': state.msgSel = el.dataset.id; render(true); break;
+      case 'msg-visto': {
+        const id = el.dataset.id, v = el.dataset.v === '1';
+        SB.rpc('contacto_visto', { p_id: id, p_visto: v }).then(({ error }) => { if (error) throw error; const c = (LIVE.contactos || []).find((x) => x.id === id); if (c) c.visto = v; state.msgSel = null; render(true); toast(v ? 'Marcado como visto' : 'Vuelve a nuevos'); })
+          .catch((e) => toast(e.message || 'No se pudo guardar', 'info'));
+        break;
+      }
       case 'rec-sel': state.recSel = el.dataset.id; render(true); break;
       case 'rec-ok': {
         const r = (LIVE.recAdmin || []).find((x) => x.id === el.dataset.id); const m = +($('#recM')?.value || 0); if (!r) break;
@@ -2599,7 +2637,7 @@
       l.remove();
       document.querySelectorAll('.view, .view *').forEach((v) => { const c = getComputedStyle(v); if (c.animationName !== 'none' && !c.animationIterationCount.includes('infinite')) v.style.animation = 'none'; });
     };
-    const ANIM = 'assets/logo-anim.webp?v=202701021219', STILL = 'assets/logo-final.png?v=202701021219', ANIM_MS = 3770;
+    const ANIM = 'assets/logo-anim.webp?v=202701021230', STILL = 'assets/logo-final.png?v=202701021230', ANIM_MS = 3770;
     // En la app instalada la ventana tarda en mostrarse: se espera a que se vea de verdad
     const whenVisible = () => new Promise((r) => {
       const done = () => setTimeout(r, 120);

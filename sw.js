@@ -1,7 +1,7 @@
 /* Gurú · la app instalada abre al instante, aunque el internet sea lento o no haya señal.
    Cada versión publicada guarda sus propios archivos en el teléfono; al llegar una versión nueva
    se descarga en segundo plano y la anterior se borra entera, así nunca se mezclan. */
-const V = '202701021219';
+const V = '202701021230';
 const CACHE = 'guru-' + V;
 // Archivos que usa la pantalla de carga y la cabecera (además de todo lo que nombra portal.html)
 const EXTRA = ['assets/logo-anim.webp', 'assets/logo-final.png', 'assets/logo-guru.png', 'assets/logo-guru-marfil.png', 'manifest.json'];
@@ -46,7 +46,9 @@ self.addEventListener('fetch', (e) => {
   if (r.mode === 'navigate' && path.endsWith('/portal.html')) {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
-      const hit = await c.match('portal.html');
+      // Si la página pide una versión más nueva que la guardada (la actualización automática), va directo al servidor
+      const pide = url.searchParams.get('v');
+      const hit = pide && pide !== V ? null : await c.match('portal.html');
       if (hit) return hit;
       const res = await fetch(r, { cache: 'no-cache' });
       if (res.ok) c.put('portal.html', res.clone());

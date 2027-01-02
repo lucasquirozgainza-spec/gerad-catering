@@ -2139,3 +2139,8 @@ body.calm .view, body.calm .view * { animation: none !important; }
 .kfoot .ksp-q { width: 1%; white-space: nowrap; }
 .kfoot .ksp-d { white-space: nowrap; }
 .kfoot .ksp-n { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+
+/* Mensajes de la web (admin) */
+.msg-detail { grid-template-columns: minmax(0, 1fr); }
+.msg-kv { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.msg-kv b { overflow-wrap: anywhere; }

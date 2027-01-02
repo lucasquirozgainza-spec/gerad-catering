@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202701021219">
-<link rel="stylesheet" href="assets/web/web.css?v=202701021219">
+<link rel="stylesheet" href="assets/tokens.css?v=202701021230">
+<link rel="stylesheet" href="assets/web/web.css?v=202701021230">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -498,13 +498,16 @@
       <h2 class="ttl text-[32px] text-bosque">Escríbenos</h2>
       <div class="mt-6 grid gap-5 sm:grid-cols-2">
         <label class="f-lbl">Nombre<input name="nombre" required autocomplete="name" class="f-in" placeholder="Tu nombre"></label>
-        <label class="f-lbl">Teléfono<input name="tel" type="tel" autocomplete="tel" class="f-in" placeholder="Para responderte"></label>
-        <label class="f-lbl sm:col-span-2">¿Sobre qué nos escribes?<select name="linea" id="cLinea" class="f-in"></select></label>
+        <label class="f-lbl">Correo<input name="correo" type="email" required autocomplete="email" inputmode="email" class="f-in" placeholder="Para responderte"></label>
+        <label class="f-lbl">Teléfono<input name="tel" type="tel" autocomplete="tel" class="f-in" placeholder="Opcional"></label>
+        <label class="f-lbl">¿Sobre qué nos escribes?<select name="linea" id="cLinea" class="f-in"></select></label>
         <label class="f-lbl sm:col-span-2">Mensaje<textarea name="mensaje" rows="5" class="f-in resize-none" placeholder="Cuéntanos en pocas palabras"></textarea></label>
       </div>
       <p class="f-err mt-4 hidden text-sm font-semibold text-tomate" role="alert">Escribe tu nombre para continuar.</p>
-      <button class="nm-pri mt-6 w-full px-6 py-4 text-[15px]">Enviar por WhatsApp</button>
-      <p class="mt-3 text-center text-xs text-tinta-2">Se abre WhatsApp con tu mensaje listo para enviar.</p>
+      <p class="f-ok mt-4 hidden text-[15px] font-semibold text-bosque" role="status"></p>
+      <button class="nm-pri mt-6 w-full px-6 py-4 text-[15px]" value="whatsapp">Enviar por WhatsApp</button>
+      <button class="nm-btn mt-3 w-full px-6 py-4 text-[15px]" value="correo">Prefiero que me respondan por correo</button>
+      <p class="mt-3 text-center text-xs text-tinta-2">Con WhatsApp se abre tu mensaje listo para enviar. Si prefieres, te respondemos a tu correo.</p>
     </form>
   </div>
 </section>
@@ -589,6 +592,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202701021219"></script>
+<script src="assets/web/sitio.js?v=202701021230"></script>
 </body>
 </html>

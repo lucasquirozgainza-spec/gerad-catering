@@ -643,6 +643,13 @@ function route() {
 window.addEventListener('hashchange', route);
 function select(id) { location.hash = id; }
 
+/* Guarda el mensaje de Contacto en la base (clave pública; la base solo deja insertar por esta función) */
+const SB_WEB = { url: 'https://yvyddztxkwkgsgiggubv.supabase.co', key: 'sb_publishable_hY3uTzhhY0qDYAkIjskJcw_Fmsd1fNs' };
+function guardarContacto(datos) {
+  return fetch(`${SB_WEB.url}/rest/v1/rpc/enviar_contacto`, { method: 'POST', keepalive: true, headers: { apikey: SB_WEB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+    .then(async (r) => { if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch { /* sin detalle */ } throw new Error(m || 'No se pudo enviar.'); } });
+}
+
 /* Envío de formularios por WhatsApp */
 document.addEventListener('submit', (e) => {
   const form = e.target; const kind = form.dataset.form || (form.id === 'cForm' ? 'contacto' : null);
@@ -650,13 +657,28 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   const f = new FormData(form); const g = (k) => (f.get(k) || '').toString().trim();
   const err = form.querySelector('.f-err');
-  const ok = kind === 'catering' ? g('empresa') && g('nombre') : kind === 'evento' ? g('fecha') && g('nombre') : g('nombre');
-  if (!ok) { err.classList.remove('hidden'); return; }
+  const okMsg = form.querySelector('.f-ok'); if (okMsg) okMsg.classList.add('hidden');
+  const correoOk = kind !== 'contacto' || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(g('correo'));
+  const ok = kind === 'catering' ? g('empresa') && g('nombre') : kind === 'evento' ? g('fecha') && g('nombre') : g('nombre') && correoOk;
+  if (!ok) { err.textContent = kind === 'contacto' && g('nombre') ? 'Revisa tu correo para continuar.' : kind === 'contacto' ? 'Escribe tu nombre y tu correo para continuar.' : err.textContent; err.classList.remove('hidden'); return; }
   err.classList.add('hidden');
+  /* Contacto: el mensaje queda guardado con el correo, vaya o no por WhatsApp */
+  if (kind === 'contacto') {
+    const via = e.submitter?.value === 'correo' ? 'correo' : 'whatsapp';
+    const envio = guardarContacto({ p_nombre: g('nombre'), p_correo: g('correo'), p_tel: g('tel') || null, p_tema: form.linea.selectedOptions[0].textContent, p_mensaje: g('mensaje') || null, p_via: via });
+    if (via === 'correo') {
+      const btns = form.querySelectorAll('button'); btns.forEach((b) => { b.disabled = true; });
+      envio.then(() => { okMsg.textContent = `Listo, ${g('nombre').split(' ')[0]}. Te escribiremos a ${g('correo')}.`; okMsg.classList.remove('hidden'); form.reset(); })
+        .catch((x) => { err.textContent = x.message || 'No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.'; err.classList.remove('hidden'); })
+        .finally(() => btns.forEach((b) => { b.disabled = false; }));
+      return;
+    }
+    envio.catch(() => {}); // si falla el guardado, igual sigue por WhatsApp
+  }
   let lines = [];
   if (kind === 'catering') lines = ['Hola Gurú, quiero contratar catering empresarial.', `Empresa: ${g('empresa')}`, `Contacto: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('personas') && `Trabajadores: ${g('personas')}`, g('lugar') && `Entrega en: ${g('lugar')}`, g('hora') && `Hora de entrega: ${g('hora')}`, g('inicio') && `Desde: ${g('inicio')}`, g('mensaje') && `Comentarios: ${g('mensaje')}`];
   else if (kind === 'evento') lines = ['Hola Gurú Eventos, quiero guardar una fecha.', `Fecha: ${g('fecha')}`, `Evento: ${g('tipo')}`, g('personas') && `Invitados: ${g('personas')}`, g('lugar') && `Lugar: ${g('lugar')}`, `Nombre: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Detalles: ${g('mensaje')}`];
-  else lines = [`Hola Gurú, escribo por: ${form.linea.selectedOptions[0].textContent}.`, `Nombre: ${g('nombre')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Mensaje: ${g('mensaje')}`];
+  else lines = [`Hola Gurú, escribo por: ${form.linea.selectedOptions[0].textContent}.`, `Nombre: ${g('nombre')}`, g('correo') && `Correo: ${g('correo')}`, g('tel') && `Teléfono: ${g('tel')}`, g('mensaje') && `Mensaje: ${g('mensaje')}`];
   window.open(waLink(lines.filter(Boolean).join('\n')), '_blank', 'noopener');
   form.reset();
 });
