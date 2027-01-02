@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-slab@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/400.css">
-<link rel="stylesheet" href="assets/tokens.css?v=202612311029">
-<link rel="stylesheet" href="assets/web/web.css?v=202612311029">
+<link rel="stylesheet" href="assets/tokens.css?v=202701021139">
+<link rel="stylesheet" href="assets/web/web.css?v=202701021139">
 <style>
 @layer components {
   /* Logotipo GERAD como máscara: un solo archivo, toma el color del texto (verde, marfil o el acento de cada división) */
@@ -282,6 +282,7 @@
   .mo-i--ancho { grid-column: span 2; }
   @media (max-width: 900px) { .eq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } .eq-n { font-size: 22px; } }
   @media (max-width: 640px) { .mo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 180px; gap: 12px; } .mo-i--ancho { grid-column: span 1; } .mo-i:last-child { grid-column: span 2; } .eq-foto, .mo-i { border-radius: 18px; } }
+  .nos-grupo { display: block; width: 100%; aspect-ratio: 4 / 3; object-position: center 35%; border-radius: 28px; box-shadow: 0 30px 60px -26px rgba(20, 14, 6, .5); }
 </style>
 </head>
 <body>
@@ -395,10 +396,7 @@
       <p class="mt-4 text-[17px] leading-relaxed text-tinta-2">Con esa misma exigencia nacieron las demás líneas: la parrilla a leña, la comida rápida bien hecha, la cocina ligera y los eventos. Cambia el formato, no cambia la forma de trabajar.</p>
     </div>
     <figure class="reveal lg:col-span-6 lg:col-start-7">
-      <div class="duo">
-        <img src="assets/web/6a10bbeb64.jpg" alt="Fuego de leña en la cocina de Gurú" class="ph duo-a">
-        <img src="assets/web/ca6d07bd3d.jpg" alt="Almuerzo de Gurú Catering" class="ph duo-b">
-      </div>
+      <img src="assets/web/equipo-guru.jpg" alt="El equipo de Gurú reunido en la mesa" class="ph nos-grupo" width="1400" height="1050" decoding="async">
     </figure>
   </div>
 
@@ -569,6 +567,6 @@
   </form>
 </dialog>
 
-<script src="assets/web/sitio.js?v=202612311029"></script>
+<script src="assets/web/sitio.js?v=202701021139"></script>
 </body>
 </html>
